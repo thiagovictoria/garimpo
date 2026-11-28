@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ABAS, CAND_COLS, LISTA_COLS, REC, SITUACOES, STATUS, sb } from "./config.js";
+import { ABAS, CAND_COLS, LISTA_COLS, PLATAFORMAS, REC, SITUACOES, STATUS, nomePlataforma, sb } from "./config.js";
 import Kanban from "./components/Kanban.jsx";
 import { fLocal, fModalidade, guardar, ms } from "./format.js";
 import Login from "./components/Login.jsx";
@@ -32,6 +32,7 @@ export default function App() {
   const [selVisao, setSelVisao] = useState(semSelecao);
   const [loc, setLoc] = useState("todas");
   const [mod, setMod] = useState("todos");
+  const [plat, setPlat] = useState("todas");
   const [atualizadoEm, setAtualizadoEm] = useState(null);
   const [menu, setMenu] = useState(false);
   const [rec, setRec] = useState(() => { const r = guardar.get("rec", "todas"); return r === "eliminado" ? "todas" : r; });
@@ -53,16 +54,21 @@ export default function App() {
     setCarregando(true);
     const todos = [];
     for (let de = 0; ; de += 1000) {
-      const { data, error } = await sb.from("candidaturas").select(LISTA_COLS).range(de, de + 999);
+      const { data, error } = await sb.from("garimpo_candidaturas").select(LISTA_COLS).range(de, de + 999);
       if (error) { setErro(error.message); setCarregando(false); return; }
       todos.push(...data.filter((x) => x.vaga));
       if (data.length < 1000) break;
     }
-    const { data: ex } = await sb.from("execucoes")
-      .select("ciclo,terminado_em,sucesso,novas_aprovadas,erros")
-      .order("ciclo", { ascending: false }).limit(1);
+    // ultima coleta do robo (a mais recente entre as plataformas)
+    const ex = [];
+    for (const t of ["gupy_execucoes", "solides_execucoes"]) {
+      const { data } = await sb.from(t).select("ciclo,terminado_em,sucesso,novas_aprovadas,erros")
+        .order("ciclo", { ascending: false }).limit(1);
+      if (data && data[0]) ex.push(data[0]);
+    }
+    ex.sort((a, b) => ms(b.terminado_em || b.ciclo) - ms(a.terminado_em || a.ciclo));
     setItens(todos);
-    setUltima((ex && ex[0]) || null);
+    setUltima(ex[0] || null);
     setErro("");
     setAtualizadoEm(new Date());
     setCarregando(false);
@@ -88,7 +94,7 @@ export default function App() {
   }
 
   async function gravar(chave, patch) {
-    const { data, error } = await sb.from("candidaturas").update(patch).eq("chave_unica", chave).select(CAND_COLS);
+    const { data, error } = await sb.from("garimpo_candidaturas").update(patch).eq("chave_unica", chave).select(CAND_COLS);
     if (error || !data || !data.length) {
       avisar("Não foi possível salvar" + (error ? ": " + error.message : " (sem permissão)"));
       return null;
@@ -126,6 +132,8 @@ export default function App() {
   const itensPeriodo = useMemo(() => noPeriodo(itens, periodo), [itens, periodo]);
   const itensVisao = useMemo(() => aplicarSelecao(itensPeriodo, periodo, selVisao), [itensPeriodo, periodo, selVisao]);
   const localidades = useMemo(() => unicos(itens.map((i) => fLocal(i.vaga))), [itens]);
+  const plataformas = useMemo(() => [...new Set(itens.map((i) => i.vaga.plataforma).filter(Boolean))]
+    .sort((a, b) => nomePlataforma({ plataforma: a }).localeCompare(nomePlataforma({ plataforma: b }), "pt-BR")), [itens]);
   const modelos = useMemo(() => unicos(itens.map((i) => fModalidade(i.vaga.modalidade) || "Não informado")), [itens]);
 
   const visiveis = useMemo(() => {
@@ -134,9 +142,10 @@ export default function App() {
     if (aba === "vagas" && rec !== "todas") a = a.filter((i) => i.vaga.match_recomendacao === rec);
     if (loc !== "todas") a = a.filter((i) => fLocal(i.vaga) === loc);
     if (mod !== "todos") a = a.filter((i) => (fModalidade(i.vaga.modalidade) || "Não informado") === mod);
+    if (plat !== "todas") a = a.filter((i) => i.vaga.plataforma === plat);
     if (q) a = a.filter((i) => `${i.vaga.titulo || ""} ${i.vaga.empresa || ""}`.toLowerCase().includes(q));
     return [...a].sort(ORDENS[ordem] || ORDENS.nota);
-  }, [itens, porSit, aba, sit, rec, loc, mod, busca, ordem]);
+  }, [itens, porSit, aba, sit, rec, loc, mod, plat, busca, ordem]);
 
   const escolher = (setter, chave) => (valor) => { setter(valor); guardar.set(chave, valor); };
   const escolherAba = escolher(setAba, "tab");
@@ -148,12 +157,12 @@ export default function App() {
   if (!sessao) return <Login />;
 
   const linha = (it) => <VagaLinha key={it.chave_unica} it={it} onMudar={mudar} onAbrir={setAberta} />;
-  const filtrando = busca.trim() || (aba === "vagas" && rec !== "todas") || loc !== "todas" || mod !== "todos";
+  const filtrando = busca.trim() || (aba === "vagas" && rec !== "todas") || loc !== "todas" || mod !== "todos" || plat !== "todas";
   const vazio = filtrando
     ? "Nada encontrado com esses filtros."
-    : aba === "candidaturas" ? "Nenhuma candidatura ainda. Depois de se candidatar na Gupy, clique em “Inscrito” na vaga."
+    : aba === "candidaturas" ? "Nenhuma candidatura ainda. Depois de se candidatar na plataforma da vaga, clique em “Inscrito” na vaga."
     : { avaliar: "Nenhuma vaga esperando avaliação.", eliminadas: "Nenhuma vaga eliminada.", encerradas: "Nenhuma vaga encerrada antes de você decidir.", descartadas: "Nenhuma vaga descartada." }[sit];
-  const limpar = () => { setBusca(""); escolherRec("todas"); setLoc("todas"); setMod("todos"); };
+  const limpar = () => { setBusca(""); escolherRec("todas"); setLoc("todas"); setMod("todos"); setPlat("todas"); };
   const itemAberto = aberta && itens.find((x) => x.chave_unica === aberta.chave_unica);
 
   return (
@@ -230,6 +239,12 @@ export default function App() {
               <select value={mod} onChange={(e) => setMod(e.target.value)}>
                 <option value="todos">Todos</option>
                 {modelos.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+            </label>
+            <label>Plataforma
+              <select value={plat} onChange={(e) => setPlat(e.target.value)}>
+                <option value="todas">Todas</option>
+                {plataformas.map((p) => <option key={p} value={p}>{PLATAFORMAS[p] || p}</option>)}
               </select>
             </label>
             {aba === "vagas" && <label>Ordenar por

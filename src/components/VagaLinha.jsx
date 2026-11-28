@@ -1,4 +1,4 @@
-import { COR_REC, ESCOLHAS_STATUS, GRUPOS_CAND, REC, STATUS, encerrada } from "../config.js";
+import { COR_REC, ESCOLHAS_STATUS, GRUPOS_CAND, REC, STATUS, encerrada, nomePlataforma, soDia } from "../config.js";
 import { fData, fLocal, fModalidade, fRel, fSal } from "../format.js";
 import { Anel } from "./graficos.jsx";
 
@@ -16,11 +16,11 @@ export default function VagaLinha({ it, onMudar, onAbrir }) {
   const modelo = fModalidade(v.modalidade);
 
   let acoes = null;
-  // "Inscrito": voce se candidatou na Gupy e confirma aqui
+  // "Inscrito": voce se candidatou na plataforma da vaga e confirma aqui
   if ((it.status === "nova" && !fechada) || it.status === "aprovada")
     acoes = (
       <>
-        <button className="btn sm inscrever" onClick={() => onMudar(it, "em_analise")} title="Clique depois de se candidatar na Gupy: a vaga vai para Candidaturas, em análise">
+        <button className="btn sm inscrever" onClick={() => onMudar(it, "em_analise")} title="Clique depois de se candidatar na plataforma da vaga: a vaga vai para Candidaturas, em análise">
           <span className="a">Inscrever</span><span className="b">✓ Inscrito</span>
         </button>
         <button className="btn sm warn" onClick={() => onMudar(it, "descartada")}>Descartar</button>
@@ -44,10 +44,11 @@ export default function VagaLinha({ it, onMudar, onAbrir }) {
         <button className="ttl" type="button" onClick={() => onAbrir(it)}>{v.titulo}</button>
         <div className="co"><Recomendacao valor={v.match_recomendacao} /><span>{v.empresa}</span></div>
         <div className="pills">
+          <span className="pill plat" title="Plataforma de origem da vaga">{nomePlataforma(v)}</span>
           <span className="pill">{local}</span>
           {modelo && modelo !== local && <span className="pill">{modelo}</span>}
           <span className="pill">{fSal(v)}</span>
-          <span className="pill">Publicada {fRel(v.publicado_em)}</span>
+          <span className="pill">Publicada {soDia(v) ? "em " + fData(v.publicado_em) : fRel(v.publicado_em)}</span>
           {fechada && <span className="pill alert">Encerrada {fData(v.encerrada_detectada_em)}</span>}
           {v.prazo_inscricao && <span className="pill">Prazo {fData(v.prazo_inscricao)}</span>}
           {it.data_inscricao && <span className="pill">Inscrita em {fData(it.data_inscricao)}</span>}

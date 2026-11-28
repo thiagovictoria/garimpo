@@ -123,7 +123,7 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .chip .n{font-weight:600;font-size:12px;padding:0 7px;border-radius:99px;background:var(--surface-2);color:var(--mute)}
 .chip[aria-pressed=true]{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-text)}
 .chip[aria-pressed=true] .n{background:var(--primary);color:var(--primary-ink)}
-.filtros{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.filtros{display:grid;grid-template-columns:minmax(0,2fr) repeat(5,minmax(0,1fr));gap:10px;align-items:end}
 .filtros input,.filtros select{width:100%}
 
 /* cartoes de vaga */
@@ -141,6 +141,7 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .co{color:var(--mute);font-size:14px;margin-top:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .pill{font-size:12.5px;padding:3px 10px;border-radius:99px;background:var(--surface-2);color:var(--mute);white-space:nowrap}
+.pill.plat{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
 .pill.alert{background:var(--alert-soft);color:var(--alert-ink);font-weight:600}
 .why{font-size:14px;margin-top:10px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .elim{font-size:14px;margin-top:10px;color:var(--alert-ink)}
@@ -313,7 +314,7 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .kpe select{flex:1;min-height:34px;padding:4px 8px;font-size:13px}
 .kpe .btn{min-height:34px}
 .kvazio{margin:0;padding:18px 8px;text-align:center;font-size:13px;color:var(--faint);border:1px dashed var(--line);border-radius:10px}
-.filtros.f3{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
+.filtros.f3{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}
 @media(max-width:760px){.kanban{grid-template-columns:repeat(5,minmax(78vw,1fr))}.filtros.f3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .btn.soft:disabled{opacity:.4;cursor:default;border-color:transparent}
