@@ -178,6 +178,15 @@ export default function App() {
               </button>
             ))}
           </nav>
+          <label className="plat-sel" title="Mostra só as vagas desta plataforma em todo o painel">
+            <span>Plataforma</span>
+            <select value={plat} onChange={(e) => { setPlat(e.target.value); guardar.set("plat", e.target.value); setSelVisao(semSelecao); }}>
+              <option value="todas">Todas ({todos.length})</option>
+              {plataformas.map((p) => (
+                <option key={p} value={p}>{PLATAFORMAS[p] || p} ({todos.filter((i) => i.vaga.plataforma === p).length})</option>
+              ))}
+            </select>
+          </label>
           <div className="who">
             <span className={"live" + (carregando ? " on" : "")}
               title={`Atualiza sozinho a cada ${RECARREGAR_MIN} minutos` + (ultima ? ` · última coleta do robô: ${new Date(ultima.terminado_em || ultima.ciclo).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "")}>
@@ -198,18 +207,6 @@ export default function App() {
         </div>
       </header>
       {/* numeros sempre no mesmo lugar; na Visao geral seguem o periodo e os filtros dos graficos */}
-      <div className="wrap plat-bar">
-        <span className="rot">Plataforma</span>
-        <div className="chips" role="group" aria-label="Plataforma">
-          {["todas", ...plataformas].map((p) => (
-            <button key={p} className="chip" type="button" aria-pressed={plat === p}
-              onClick={() => { setPlat(p); guardar.set("plat", p); setSelVisao(semSelecao); }}>
-              {p === "todas" ? "Todas" : PLATAFORMAS[p] || p}
-              <b className="n">{p === "todas" ? todos.length : todos.filter((i) => i.vaga.plataforma === p).length}</b>
-            </button>
-          ))}
-        </div>
-      </div>
       <Resumo itens={aba === "visao" ? itensVisao : itens} />
 
       <main className="wrap" onClick={() => menu && setMenu(false)}>
