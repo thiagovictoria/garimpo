@@ -181,10 +181,8 @@ export default function App() {
           <label className="plat-sel" title="Mostra só as vagas desta plataforma em todo o painel">
             <span>Plataforma</span>
             <select value={plat} onChange={(e) => { setPlat(e.target.value); guardar.set("plat", e.target.value); setSelVisao(semSelecao); }}>
-              <option value="todas">Todas ({todos.length})</option>
-              {plataformas.map((p) => (
-                <option key={p} value={p}>{PLATAFORMAS[p] || p} ({todos.filter((i) => i.vaga.plataforma === p).length})</option>
-              ))}
+              <option value="todas">Todas</option>
+              {plataformas.map((p) => <option key={p} value={p}>{PLATAFORMAS[p] || p}</option>)}
             </select>
           </label>
           <div className="who">
