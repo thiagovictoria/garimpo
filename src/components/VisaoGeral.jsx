@@ -10,7 +10,7 @@ const MODELOS = ["Presencial", "Híbrido", "Remoto"];
  * itens ja chegam filtrados pelo periodo.
  */
 // sel/setSel (filtros escolhidos) ficam no App, que usa os mesmos filtros nos numeros do topo
-export default function VisaoGeral({ itens, periodo, anos, onPeriodo, sel, setSel, onAbrir }) {
+export default function VisaoGeral({ itens, periodo, sel, setSel, onAbrir }) {
   const { cats, indice, titulo } = montarPeriodo(periodo);
   const DIM = dimensoes(periodo);
   const filtrar = (exceto) => aplicarSelecao(itens, periodo, sel, exceto);
@@ -87,13 +87,6 @@ export default function VisaoGeral({ itens, periodo, anos, onPeriodo, sel, setSe
           <section className="panel w8 l1">
             <div className="phead">
               <h3>Vagas encontradas {titulo}</h3>
-              <label className="pctl">Período
-                <select value={periodo} onChange={(e) => onPeriodo(e.target.value)}>
-                  <option value="7">Últimos 7 dias</option>
-                  <option value="30">Últimos 30 dias</option>
-                  {anos.map((a) => <option key={a} value={String(a)}>{a}</option>)}
-                </select>
-              </label>
             </div>
             <Legenda series={SERIES_REC} />
             <Colunas categorias={cats} series={SERIES_REC} selecionado={sel.tempo} onSelecionar={alternar("tempo")} />
