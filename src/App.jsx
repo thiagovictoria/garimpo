@@ -214,9 +214,8 @@ export default function App() {
                         {ultimas[p] && ultimas[p].sucesso === false && <b className="falhou"> · falhou</b>}
                       </div>
                     ))}
-                    <div className="sub">O painel se atualiza sozinho a cada {RECARREGAR_MIN} min.</div>
                   </div>
-                  <button className="btn ghost" type="button" disabled={carregando} onClick={() => carregar()}>↻ Atualizar agora</button>
+                  <button className="btn ghost atualizar" type="button" disabled={carregando} onClick={() => carregar()}>↻ Atualizar agora</button>
                   <button className="btn ghost sair" type="button" onClick={() => { setMenu(false); sb.auth.signOut(); }}>Sair</button>
                 </div>
               )}
