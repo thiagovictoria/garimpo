@@ -19,11 +19,17 @@ const ORDENS = {
 const ROTULO_ABAS = [["visao", "Visão geral"], ["vagas", "Vagas"], ["candidaturas", "Candidaturas"]];
 const unicos = (lista) => [...new Set(lista)].sort((a, b) => a.localeCompare(b, "pt-BR"));
 const RECARREGAR_MIN = 5; // busca dados novos sozinho a cada 5 minutos
+// "17:10" (ou "28/11 17:10" se nao for hoje)
+const hm = (d) => {
+  const x = new Date(d);
+  const hoje = new Date().toDateString() === x.toDateString();
+  return x.toLocaleString("pt-BR", hoje ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+};
 
 export default function App() {
   const [sessao, setSessao] = useState(undefined); // undefined = ainda verificando
   const [todos, setItens] = useState([]);   // todas as vagas; "itens" = so as da plataforma escolhida
-  const [ultima, setUltima] = useState(null);
+  const [ultimas, setUltimas] = useState({});   // ultima coleta de cada plataforma
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
   const [aba, setAba] = useState(() => { const t = guardar.get("tab", "visao"); return ROTULO_ABAS.some(([k]) => k === t) ? t : "vagas"; });
@@ -59,16 +65,15 @@ export default function App() {
       todos.push(...data.filter((x) => x.vaga));
       if (data.length < 1000) break;
     }
-    // ultima coleta do robo (a mais recente entre as plataformas)
-    const ex = [];
-    for (const t of ["gupy_execucoes", "solides_execucoes"]) {
+    // ultima coleta do robo em cada plataforma
+    const ex = {};
+    for (const [p, t] of [["gupy", "gupy_execucoes"], ["solides", "solides_execucoes"]]) {
       const { data } = await sb.from(t).select("ciclo,terminado_em,sucesso,novas_aprovadas,erros")
         .order("ciclo", { ascending: false }).limit(1);
-      if (data && data[0]) ex.push(data[0]);
+      if (data && data[0]) ex[p] = data[0];
     }
-    ex.sort((a, b) => ms(b.terminado_em || b.ciclo) - ms(a.terminado_em || a.ciclo));
     setItens(todos);
-    setUltima(ex[0] || null);
+    setUltimas(ex);
     setErro("");
     setAtualizadoEm(new Date());
     setCarregando(false);
@@ -164,6 +169,11 @@ export default function App() {
     : aba === "candidaturas" ? "Nenhuma candidatura ainda. Depois de se candidatar na plataforma da vaga, clique em “Inscrito” na vaga."
     : { avaliar: "Nenhuma vaga esperando avaliação.", eliminadas: "Nenhuma vaga eliminada.", encerradas: "Nenhuma vaga encerrada antes de você decidir.", descartadas: "Nenhuma vaga descartada." }[sit];
   const limpar = () => { setBusca(""); escolherRec("todas"); setLoc("todas"); setMod("todos"); };
+  // situacao mostrada no pontinho do botao da conta
+  const algumaFalhou = Object.values(ultimas).some((e) => e && e.sucesso === false);
+  const situacao = carregando ? { classe: "on", texto: "Atualizando…" }
+    : algumaFalhou ? { classe: "erro", texto: "A última coleta de uma plataforma falhou" }
+    : { classe: "ok", texto: atualizadoEm ? "Dados atualizados às " + hm(atualizadoEm) : "Dados atualizados" };
   const itemAberto = aberta && todos.find((x) => x.chave_unica === aberta.chave_unica);
 
   return (
@@ -186,18 +196,28 @@ export default function App() {
             </select>
           </label>
           <div className="who">
-            <span className={"live" + (carregando ? " on" : "")}
-              title={`Atualiza sozinho a cada ${RECARREGAR_MIN} minutos` + (ultima ? ` · última coleta do robô: ${new Date(ultima.terminado_em || ultima.ciclo).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "")}>
-              <i /><span>{carregando ? "Atualizando…" : atualizadoEm ? "Atualizado às " + atualizadoEm.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}</span>
-            </span>
             <div className="menu">
-              <button className="avatar" type="button" aria-label="Conta" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+              <button className="avatar" type="button" aria-label={"Conta · " + situacao.texto} title={situacao.texto}
+                aria-expanded={menu} onClick={() => setMenu(!menu)}>
                 {(sessao.user.email || "?")[0].toUpperCase()}
+                <i className={"dot " + situacao.classe} />
               </button>
               {menu && (
                 <div className="menu-pop">
                   <p>{sessao.user.email}</p>
-                  <button className="btn ghost" type="button" onClick={() => { setMenu(false); sb.auth.signOut(); }}>Sair</button>
+                  <div className="menu-info">
+                    <div className={"st " + situacao.classe}><i />{situacao.texto}</div>
+                    <div className="sub">Última coleta:</div>
+                    {Object.keys(PLATAFORMAS).map((p) => (
+                      <div key={p} className="sub">
+                        {PLATAFORMAS[p]} {ultimas[p] ? hm(ultimas[p].terminado_em || ultimas[p].ciclo) : "—"}
+                        {ultimas[p] && ultimas[p].sucesso === false && <b className="falhou"> · falhou</b>}
+                      </div>
+                    ))}
+                    <div className="sub">O painel se atualiza sozinho a cada {RECARREGAR_MIN} min.</div>
+                  </div>
+                  <button className="btn ghost" type="button" disabled={carregando} onClick={() => carregar()}>↻ Atualizar agora</button>
+                  <button className="btn ghost sair" type="button" onClick={() => { setMenu(false); sb.auth.signOut(); }}>Sair</button>
                 </div>
               )}
             </div>
