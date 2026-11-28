@@ -117,8 +117,8 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;gap:12px;padding:16px 0 12px}
 .bar-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;min-height:42px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.plat-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
-.plat-bar .rot{font-size:13px;font-weight:600;color:var(--mute)}
+.plat-sel{display:inline-flex;align-items:center;gap:8px;flex:none;font-size:13px;color:#a9bdb4;font-weight:600}
+.plat-sel select{min-height:34px;padding:2px 30px 2px 12px;font-size:14px;border-radius:99px;background-color:#123a30;color:#f1f5f2;border:1px solid #2b5a4c}
 .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:0 14px;min-height:36px;font-size:14px;font-weight:500;color:var(--ink)}
 .chip{transition:background .15s,border-color .15s,color .15s}
 .chip:not([aria-pressed=true]):hover{background:var(--surface-2);border-color:var(--primary);color:var(--primary-text)}
@@ -273,6 +273,7 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
   .topbar-in{flex-wrap:wrap;gap:0 12px;padding-top:10px}
   .brand{flex:1}
   .tabs{order:3;flex-basis:100%}
+  .plat-sel span{display:none}
   .tab{padding:0 10px}
   .who .live span{display:none}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
