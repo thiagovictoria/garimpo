@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { COR_REC, CRIT, ESCOLHAS_STATUS, STATUS, sb } from "../config.js";
+import { COR_REC, CRIT, ESCOLHAS_STATUS, STATUS, nomePlataforma, sb, soDia } from "../config.js";
 import { fData, fHora, fLocal, fModalidade, fSal } from "../format.js";
 import { Anel } from "./graficos.jsx";
 import { Recomendacao } from "./VagaLinha.jsx";
@@ -25,7 +25,7 @@ export default function Detalhe({ it, onFechar, onSalvar, aviso }) {
 
   async function carregarHistorico() {
     const { data } = await sb
-      .from("historico")
+      .from("garimpo_historico")
       .select("status_anterior,status_novo,origem,alterado_em")
       .eq("chave_unica", it.chave_unica)
       .order("alterado_em", { ascending: false });
@@ -36,7 +36,7 @@ export default function Detalhe({ it, onFechar, onSalvar, aviso }) {
     const d = dlg.current;
     if (d && !d.open) d.showModal();
     if (d) d.scrollTop = 0;
-    sb.from("vagas").select("descricao").eq("chave_unica", it.chave_unica).maybeSingle()
+    sb.from("garimpo_vagas").select("descricao").eq("chave_unica", it.chave_unica).maybeSingle()
       .then(({ data }) => setDescricao((data && data.descricao) || "Sem descrição."));
     carregarHistorico();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -75,7 +75,7 @@ export default function Detalhe({ it, onFechar, onSalvar, aviso }) {
               <span className="pill">{fSal(v)}</span>
             </div>
             <p style={{ margin: "10px 0 0" }}>
-              <a className="link" href={v.link} target="_blank" rel="noopener noreferrer">Abrir vaga na Gupy ↗</a>
+              <a className="link" href={v.link} target="_blank" rel="noopener noreferrer">Abrir vaga na {nomePlataforma(v)} ↗</a>
             </p>
           </div>
         </div>
@@ -146,10 +146,11 @@ export default function Detalhe({ it, onFechar, onSalvar, aviso }) {
               ["Modelo", fModalidade(v.modalidade)],
               ["Contrato", v.tipo_contrato],
               ["Senioridade no título", v.senioridade_titulo],
-              ["Publicada", fHora(v.publicado_em)],
+              ["Plataforma", nomePlataforma(v)],
+              ["Publicada", soDia(v) ? fData(v.publicado_em) : fHora(v.publicado_em)],
               ["Vista pela 1ª vez", fHora(v.primeiro_visto_em)],
               ["Prazo de inscrição", v.prazo_inscricao ? fData(v.prazo_inscricao) : "—"],
-              ["Situação na Gupy", v.encerrada_na_plataforma ? "Encerrada (detectada " + fHora(v.encerrada_detectada_em) + ")" : "Aberta"],
+              ["Situação na " + nomePlataforma(v), v.encerrada_na_plataforma ? "Encerrada (detectada " + fHora(v.encerrada_detectada_em) + ")" : "Aberta"],
             ].map(([a, b]) => (
               <div key={a} style={{ display: "contents" }}><dt>{a}</dt><dd>{b || "—"}</dd></div>
             ))}
