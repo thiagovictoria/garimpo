@@ -9,7 +9,7 @@ import Detalhe from "./components/Detalhe.jsx";
 import Aviso from "./components/Aviso.jsx";
 import VisaoGeral from "./components/VisaoGeral.jsx";
 import Logo from "./components/Logo.jsx";
-import { enviarFoto, removerFoto, urlFoto } from "./foto.js";
+import { enviarFoto, urlFoto } from "./foto.js";
 import { anosDasVagas, aplicarSelecao, noPeriodo, semSelecao } from "./periodo.js";
 
 const ORDENS = {
@@ -25,7 +25,6 @@ const Icone = ({ d }) => (
 const ICONES = {
   atualizar: <><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></>,
   foto: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
-  remover: <><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></>,
   sair: <><path d="M15 4h4v16h-4" /><path d="M10 8l-4 4 4 4" /><path d="M6 12h10" /></>,
 };
 const ROTULO_ABAS = [["visao", "Visão geral"], ["vagas", "Vagas"], ["candidaturas", "Candidaturas"]];
@@ -113,10 +112,6 @@ export default function App() {
     try { setFoto(await enviarFoto(uid, arq)); avisar("Foto atualizada"); }
     catch (err) { avisar("Não consegui trocar a foto: " + (err.message || err)); }
     setEnviandoFoto(false);
-  }
-  async function tirarFoto() {
-    try { await removerFoto(uid); setFoto(null); avisar("Foto removida"); }
-    catch (err) { avisar("Não consegui remover a foto: " + (err.message || err)); }
   }
   useEffect(() => { if (logado) carregar(); }, [logado, carregar]);
 
@@ -277,7 +272,6 @@ export default function App() {
                   <button className="btn ghost foto" type="button" disabled={enviandoFoto} onClick={() => arquivoFoto.current.click()}>
                     <Icone d={ICONES.foto} />{enviandoFoto ? "Enviando…" : foto ? "Trocar foto" : "Adicionar foto"}
                   </button>
-                  {foto && <button className="btn ghost remover" type="button" onClick={tirarFoto}><Icone d={ICONES.remover} />Remover foto</button>}
                   <button className="btn ghost sair" type="button" onClick={() => { setMenu(false); sb.auth.signOut(); }}><Icone d={ICONES.sair} />Sair</button>
                 </div>
               )}
