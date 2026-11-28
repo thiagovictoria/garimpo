@@ -99,7 +99,7 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .avatar{position:relative;padding:0;width:36px;height:36px;border-radius:50%;background:var(--mata-2);color:var(--areia);box-shadow:inset 0 0 0 1px #2c5a4c;font-weight:700;display:grid;place-items:center;border:0;font-size:14px}
 .menu{position:relative}
 .avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
-.menu-pop .btn.foto:hover:not(:disabled){background:var(--surface-2)}
+.menu-pop .btn.foto:hover:not(:disabled){background:color-mix(in srgb,var(--s2) 18%,transparent);color:var(--s2);border-color:transparent}
 .avatar .dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px var(--mata);background:#6fd3b4}
 .avatar .dot.on{animation:pulse 1.2s ease-out infinite}
 .avatar .dot.erro{background:#ff7b6b}
@@ -119,8 +119,9 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .coleta.erro .rel{color:var(--alert-ink);font-weight:600}
 .menu-pop{position:absolute;right:0;top:44px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:8px;min-width:240px;z-index:20}
 .menu-pop p{margin:4px 8px 8px;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
-.menu-pop .btn{width:100%;justify-content:flex-start}
-.menu-pop .btn.sair:hover{background:var(--alert-soft);color:var(--alert-ink);border-color:transparent}
+.menu-pop .btn{width:100%;justify-content:flex-start;gap:10px}
+.menu-pop .btn .ico{flex:none;opacity:.9}
+.menu-pop .btn.remover:hover,.menu-pop .btn.sair:hover{background:var(--alert-soft);color:var(--alert-ink);border-color:transparent}
 .menu-pop .btn.atualizar:hover:not(:disabled){background:color-mix(in srgb,var(--s3) 20%,transparent);color:var(--s3);border-color:transparent}
 
 /* numeros */
