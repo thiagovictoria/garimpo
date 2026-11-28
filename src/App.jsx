@@ -17,6 +17,17 @@ const ORDENS = {
   data: (x, y) => ms(y.vaga.publicado_em) - ms(x.vaga.publicado_em),
   prazo: (x, y) => (x.vaga.prazo_inscricao || "9999").localeCompare(y.vaga.prazo_inscricao || "9999"),
 };
+// Icones do menu da conta (traco fino, na cor do texto)
+const Icone = ({ d }) => (
+  <svg className="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+    strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+);
+const ICONES = {
+  atualizar: <><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></>,
+  foto: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
+  remover: <><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></>,
+  sair: <><path d="M15 4h4v16h-4" /><path d="M10 8l-4 4 4 4" /><path d="M6 12h10" /></>,
+};
 const ROTULO_ABAS = [["visao", "Visão geral"], ["vagas", "Vagas"], ["candidaturas", "Candidaturas"]];
 const unicos = (lista) => [...new Set(lista)].sort((a, b) => a.localeCompare(b, "pt-BR"));
 const RECARREGAR_MIN = 5; // busca dados novos sozinho a cada 5 minutos
@@ -261,13 +272,13 @@ export default function App() {
                       })}
                     </div>
                   </div>
-                  <button className="btn ghost atualizar" type="button" disabled={carregando} onClick={() => carregar()}>↻ Atualizar agora</button>
+                  <button className="btn ghost atualizar" type="button" disabled={carregando} onClick={() => carregar()}><Icone d={ICONES.atualizar} />Atualizar agora</button>
                   <input ref={arquivoFoto} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={trocarFoto} />
                   <button className="btn ghost foto" type="button" disabled={enviandoFoto} onClick={() => arquivoFoto.current.click()}>
-                    🖼 {enviandoFoto ? "Enviando…" : foto ? "Trocar foto" : "Adicionar foto"}
+                    <Icone d={ICONES.foto} />{enviandoFoto ? "Enviando…" : foto ? "Trocar foto" : "Adicionar foto"}
                   </button>
-                  {foto && <button className="btn ghost foto" type="button" onClick={tirarFoto}>Remover foto</button>}
-                  <button className="btn ghost sair" type="button" onClick={() => { setMenu(false); sb.auth.signOut(); }}>Sair</button>
+                  {foto && <button className="btn ghost remover" type="button" onClick={tirarFoto}><Icone d={ICONES.remover} />Remover foto</button>}
+                  <button className="btn ghost sair" type="button" onClick={() => { setMenu(false); sb.auth.signOut(); }}><Icone d={ICONES.sair} />Sair</button>
                 </div>
               )}
             </div>
