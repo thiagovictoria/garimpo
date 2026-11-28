@@ -19,6 +19,13 @@ const ORDENS = {
 const ROTULO_ABAS = [["visao", "Visão geral"], ["vagas", "Vagas"], ["candidaturas", "Candidaturas"]];
 const unicos = (lista) => [...new Set(lista)].sort((a, b) => a.localeCompare(b, "pt-BR"));
 const RECARREGAR_MIN = 5; // busca dados novos sozinho a cada 5 minutos
+// "há 34 min", "há 2 h", "há 3 dias"
+const atras = (d) => {
+  const min = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 60000));
+  if (min < 60) return `há ${min} min`;
+  if (min < 1440) return `há ${Math.floor(min / 60)} h`;
+  return `há ${Math.floor(min / 1440)} dia${min >= 2880 ? "s" : ""}`;
+};
 // "17:10" (ou "28/11 17:10" se nao for hoje)
 const hm = (d) => {
   const x = new Date(d);
@@ -188,6 +195,16 @@ export default function App() {
               </button>
             ))}
           </nav>
+          {aba === "visao" && (
+            <label className="plat-sel" title="Período de toda a Visão geral (números e gráficos)">
+              <span>Período</span>
+              <select value={periodo} onChange={(e) => { const p = e.target.value; setPeriodo(p); guardar.set("periodo", p); setSelVisao((s) => ({ ...s, tempo: null })); }}>
+                <option value="7">Últimos 7 dias</option>
+                <option value="30">Últimos 30 dias</option>
+                {anos.map((a) => <option key={a} value={String(a)}>{a}</option>)}
+              </select>
+            </label>
+          )}
           <label className="plat-sel" title="Mostra só as vagas desta plataforma em todo o painel">
             <span>Plataforma</span>
             <select value={plat} onChange={(e) => { setPlat(e.target.value); guardar.set("plat", e.target.value); setSelVisao(semSelecao); }}>
@@ -207,13 +224,22 @@ export default function App() {
                   <p>{sessao.user.email}</p>
                   <div className="menu-info">
                     <div className={"st " + situacao.classe}><i />{situacao.texto}</div>
-                    <div className="sub">Última coleta:</div>
-                    {Object.keys(PLATAFORMAS).map((p) => (
-                      <div key={p} className="sub">
-                        {PLATAFORMAS[p]} {ultimas[p] ? hm(ultimas[p].terminado_em || ultimas[p].ciclo) : "—"}
-                        {ultimas[p] && ultimas[p].sucesso === false && <b className="falhou"> · falhou</b>}
-                      </div>
-                    ))}
+                    <div className="coletas-tit">Última coleta</div>
+                    <div className="coletas">
+                      {Object.keys(PLATAFORMAS).map((p) => {
+                        const e = ultimas[p];
+                        const quando = e && (e.terminado_em || e.ciclo);
+                        const st = !e ? "sem" : e.sucesso === false ? "erro" : "ok";
+                        return (
+                          <div key={p} className={"coleta " + st}>
+                            <span className="ic" aria-hidden="true">{st === "ok" ? "✓" : st === "erro" ? "✕" : "–"}</span>
+                            <span className="nome">{PLATAFORMAS[p]}</span>
+                            <span className="hora">{quando ? hm(quando) : "sem coleta"}</span>
+                            <span className="rel">{st === "erro" ? "falhou" : quando ? atras(quando) : ""}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                   <button className="btn ghost atualizar" type="button" disabled={carregando} onClick={() => carregar()}>↻ Atualizar agora</button>
                   <button className="btn ghost sair" type="button" onClick={() => { setMenu(false); sb.auth.signOut(); }}>Sair</button>
@@ -229,9 +255,8 @@ export default function App() {
       <main className="wrap" onClick={() => menu && setMenu(false)}>
         {aba === "visao" ? (
           erro ? <p className="empty" style={{ marginTop: 16 }}>Erro ao carregar: {erro}</p>
-          : <VisaoGeral itens={itensPeriodo} periodo={periodo} anos={anos}
-            sel={selVisao} setSel={setSelVisao}
-            onPeriodo={(p) => { setPeriodo(p); guardar.set("periodo", p); setSelVisao((s) => ({ ...s, tempo: null })); }} onAbrir={setAberta} />
+          : <VisaoGeral itens={itensPeriodo} periodo={periodo}
+            sel={selVisao} setSel={setSelVisao} onAbrir={setAberta} />
         ) : (<>
         <div className="bar">
           <div className="bar-top">

@@ -105,13 +105,21 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .menu-info .st{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
 .menu-info .st i{width:8px;height:8px;border-radius:50%;background:#2f9e7a;flex:none}
 .menu-info .st.erro i{background:#d9503f}
-.menu-info .sub{color:var(--mute);padding-left:16px}
-.menu-info .falhou{color:var(--alert-ink)}
+.menu-info .coletas-tit{margin-top:8px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+.coletas{display:grid;gap:6px}
+.coleta{display:grid;grid-template-columns:22px 1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+.coleta .ic{grid-row:1/3;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--s1) 22%,transparent);color:var(--s1)}
+.coleta.erro .ic{background:var(--alert-soft);color:var(--alert-ink)}
+.coleta.sem .ic{background:var(--line);color:var(--mute)}
+.coleta .nome{font-weight:600;color:var(--ink)}
+.coleta .hora{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.coleta .rel{grid-column:2/4;font-size:12px;color:var(--mute)}
+.coleta.erro .rel{color:var(--alert-ink);font-weight:600}
 .menu-pop{position:absolute;right:0;top:44px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:8px;min-width:240px;z-index:20}
 .menu-pop p{margin:4px 8px 8px;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .menu-pop .btn{width:100%;justify-content:flex-start}
 .menu-pop .btn.sair:hover{background:var(--alert-soft);color:var(--alert-ink);border-color:transparent}
-.menu-pop .btn.atualizar:hover:not(:disabled){background:var(--primary-soft);color:var(--primary-text);border-color:transparent}
+.menu-pop .btn.atualizar:hover:not(:disabled){background:color-mix(in srgb,var(--s3) 20%,transparent);color:var(--s3);border-color:transparent}
 
 /* numeros */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:20px}
