@@ -111,7 +111,7 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .menu-pop p{margin:4px 8px 8px;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .menu-pop .btn{width:100%;justify-content:flex-start}
 .menu-pop .btn.sair:hover{background:var(--alert-soft);color:var(--alert-ink);border-color:transparent}
-.menu-pop .btn:hover{background:var(--surface-2)}
+.menu-pop .btn.atualizar:hover:not(:disabled){background:var(--primary-soft);color:var(--primary-text);border-color:transparent}
 
 /* numeros */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:20px}
