@@ -342,3 +342,10 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 @media(max-width:760px){.kanban{grid-template-columns:repeat(5,minmax(78vw,1fr))}.filtros.f3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .btn.soft:disabled{opacity:.4;cursor:default;border-color:transparent}
+
+/* estado vazio: bateia com pepita */
+.vazio-bateia{flex:1;display:grid;place-items:center;align-content:center;gap:10px;min-height:220px;color:var(--mute);text-align:center}
+.vazio-bateia p{margin:0;font-size:14px;font-weight:600;letter-spacing:.01em}
+.vazio-bateia .brilho{transform-origin:60px 30px;animation:brilho 2.8s ease-in-out infinite}
+@keyframes brilho{0%,100%{opacity:.15}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.vazio-bateia .brilho{animation:none;opacity:.8}}

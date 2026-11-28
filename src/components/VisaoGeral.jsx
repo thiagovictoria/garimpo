@@ -1,6 +1,7 @@
 import { COR_REC, REC, SERIES_REC, SITUACOES } from "../config.js";
 import { Anel, Barras, Colunas, Legenda, Rosca } from "./graficos.jsx";
 import { aplicarSelecao, dataVista, dimensoes, faixaNota, montarPeriodo, nomePeriodo, semSelecao } from "../periodo.js";
+import BateiaVazia from "./BateiaVazia.jsx";
 
 const MODELOS = ["Presencial", "Híbrido", "Remoto"];
 
@@ -111,7 +112,6 @@ export default function VisaoGeral({ itens, periodo, sel, setSel, onAbrir }) {
 
           <section className="panel w4 l1">
             <h3>Melhores para avaliar</h3>
-            <p className="sub">As de maior nota esperando sua decisão.</p>
             {melhores.length ? (
               <ul className="top5">
                 {melhores.map((it) => (
@@ -124,7 +124,7 @@ export default function VisaoGeral({ itens, periodo, sel, setSel, onAbrir }) {
                   </li>
                 ))}
               </ul>
-            ) : <p className="foot">Nada esperando avaliação com esses filtros.</p>}
+            ) : <BateiaVazia />}
           </section>
 
           <section className="panel w4 l2">
