@@ -9,6 +9,7 @@ import Detalhe from "./components/Detalhe.jsx";
 import Aviso from "./components/Aviso.jsx";
 import VisaoGeral from "./components/VisaoGeral.jsx";
 import Logo from "./components/Logo.jsx";
+import { enviarFoto, removerFoto, urlFoto } from "./foto.js";
 import { anosDasVagas, aplicarSelecao, noPeriodo, semSelecao } from "./periodo.js";
 
 const ORDENS = {
@@ -48,6 +49,9 @@ export default function App() {
   const [plat, setPlat] = useState(() => guardar.get("plat", "todas"));
   const [atualizadoEm, setAtualizadoEm] = useState(null);
   const [menu, setMenu] = useState(false);
+  const [foto, setFoto] = useState(null);
+  const [enviandoFoto, setEnviandoFoto] = useState(false);
+  const arquivoFoto = useRef();
   const [rec, setRec] = useState(() => { const r = guardar.get("rec", "todas"); return r === "eliminado" ? "todas" : r; });
   const [ordem, setOrdem] = useState(guardar.get("ord", "nota"));
   const [busca, setBusca] = useState("");
@@ -87,6 +91,22 @@ export default function App() {
   }, []);
 
   const logado = !!sessao;
+  const uid = sessao && sessao.user.id;
+  useEffect(() => { if (uid) urlFoto(uid).then(setFoto); else setFoto(null); }, [uid]);
+
+  async function trocarFoto(e) {
+    const arq = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!arq) return;
+    setEnviandoFoto(true);
+    try { setFoto(await enviarFoto(uid, arq)); avisar("Foto atualizada"); }
+    catch (err) { avisar("Não consegui trocar a foto: " + (err.message || err)); }
+    setEnviandoFoto(false);
+  }
+  async function tirarFoto() {
+    try { await removerFoto(uid); setFoto(null); avisar("Foto removida"); }
+    catch (err) { avisar("Não consegui remover a foto: " + (err.message || err)); }
+  }
   useEffect(() => { if (logado) carregar(); }, [logado, carregar]);
 
   // atualiza sozinho: ao voltar para a pagina e a cada RECARREGAR_MIN minutos (nunca com o detalhe aberto)
@@ -216,7 +236,7 @@ export default function App() {
             <div className="menu">
               <button className="avatar" type="button" aria-label={"Conta · " + situacao.texto} title={situacao.texto}
                 aria-expanded={menu} onClick={() => setMenu(!menu)}>
-                {(sessao.user.email || "?")[0].toUpperCase()}
+                {foto ? <img src={foto} alt="" onError={() => setFoto(null)} /> : (sessao.user.email || "?")[0].toUpperCase()}
                 <i className={"dot " + situacao.classe} />
               </button>
               {menu && (
@@ -242,6 +262,11 @@ export default function App() {
                     </div>
                   </div>
                   <button className="btn ghost atualizar" type="button" disabled={carregando} onClick={() => carregar()}>↻ Atualizar agora</button>
+                  <input ref={arquivoFoto} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={trocarFoto} />
+                  <button className="btn ghost foto" type="button" disabled={enviandoFoto} onClick={() => arquivoFoto.current.click()}>
+                    🖼 {enviandoFoto ? "Enviando…" : foto ? "Trocar foto" : "Adicionar foto"}
+                  </button>
+                  {foto && <button className="btn ghost foto" type="button" onClick={tirarFoto}>Remover foto</button>}
                   <button className="btn ghost sair" type="button" onClick={() => { setMenu(false); sb.auth.signOut(); }}>Sair</button>
                 </div>
               )}
