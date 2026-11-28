@@ -22,7 +22,7 @@ const RECARREGAR_MIN = 5; // busca dados novos sozinho a cada 5 minutos
 
 export default function App() {
   const [sessao, setSessao] = useState(undefined); // undefined = ainda verificando
-  const [itens, setItens] = useState([]);
+  const [todos, setItens] = useState([]);   // todas as vagas; "itens" = so as da plataforma escolhida
   const [ultima, setUltima] = useState(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
@@ -32,7 +32,7 @@ export default function App() {
   const [selVisao, setSelVisao] = useState(semSelecao);
   const [loc, setLoc] = useState("todas");
   const [mod, setMod] = useState("todos");
-  const [plat, setPlat] = useState("todas");
+  const [plat, setPlat] = useState(() => guardar.get("plat", "todas"));
   const [atualizadoEm, setAtualizadoEm] = useState(null);
   const [menu, setMenu] = useState(false);
   const [rec, setRec] = useState(() => { const r = guardar.get("rec", "todas"); return r === "eliminado" ? "todas" : r; });
@@ -123,6 +123,10 @@ export default function App() {
   }
 
   // ---------- listas ----------
+  // Filtro de plataforma vale para TUDO (numeros, visao geral, vagas e candidaturas)
+  const plataformas = useMemo(() => [...new Set(todos.map((i) => i.vaga.plataforma).filter(Boolean))]
+    .sort((a, b) => nomePlataforma({ plataforma: a }).localeCompare(nomePlataforma({ plataforma: b }), "pt-BR")), [todos]);
+  const itens = useMemo(() => (plat === "todas" ? todos : todos.filter((i) => i.vaga.plataforma === plat)), [todos, plat]);
   const porSit = useMemo(() => {
     const r = {};
     for (const k in SITUACOES) r[k] = itens.filter(SITUACOES[k].f);
@@ -132,8 +136,6 @@ export default function App() {
   const itensPeriodo = useMemo(() => noPeriodo(itens, periodo), [itens, periodo]);
   const itensVisao = useMemo(() => aplicarSelecao(itensPeriodo, periodo, selVisao), [itensPeriodo, periodo, selVisao]);
   const localidades = useMemo(() => unicos(itens.map((i) => fLocal(i.vaga))), [itens]);
-  const plataformas = useMemo(() => [...new Set(itens.map((i) => i.vaga.plataforma).filter(Boolean))]
-    .sort((a, b) => nomePlataforma({ plataforma: a }).localeCompare(nomePlataforma({ plataforma: b }), "pt-BR")), [itens]);
   const modelos = useMemo(() => unicos(itens.map((i) => fModalidade(i.vaga.modalidade) || "Não informado")), [itens]);
 
   const visiveis = useMemo(() => {
@@ -142,10 +144,9 @@ export default function App() {
     if (aba === "vagas" && rec !== "todas") a = a.filter((i) => i.vaga.match_recomendacao === rec);
     if (loc !== "todas") a = a.filter((i) => fLocal(i.vaga) === loc);
     if (mod !== "todos") a = a.filter((i) => (fModalidade(i.vaga.modalidade) || "Não informado") === mod);
-    if (plat !== "todas") a = a.filter((i) => i.vaga.plataforma === plat);
     if (q) a = a.filter((i) => `${i.vaga.titulo || ""} ${i.vaga.empresa || ""}`.toLowerCase().includes(q));
     return [...a].sort(ORDENS[ordem] || ORDENS.nota);
-  }, [itens, porSit, aba, sit, rec, loc, mod, plat, busca, ordem]);
+  }, [itens, porSit, aba, sit, rec, loc, mod, busca, ordem]);
 
   const escolher = (setter, chave) => (valor) => { setter(valor); guardar.set(chave, valor); };
   const escolherAba = escolher(setAba, "tab");
@@ -157,13 +158,13 @@ export default function App() {
   if (!sessao) return <Login />;
 
   const linha = (it) => <VagaLinha key={it.chave_unica} it={it} onMudar={mudar} onAbrir={setAberta} />;
-  const filtrando = busca.trim() || (aba === "vagas" && rec !== "todas") || loc !== "todas" || mod !== "todos" || plat !== "todas";
+  const filtrando = busca.trim() || (aba === "vagas" && rec !== "todas") || loc !== "todas" || mod !== "todos";
   const vazio = filtrando
     ? "Nada encontrado com esses filtros."
     : aba === "candidaturas" ? "Nenhuma candidatura ainda. Depois de se candidatar na plataforma da vaga, clique em “Inscrito” na vaga."
     : { avaliar: "Nenhuma vaga esperando avaliação.", eliminadas: "Nenhuma vaga eliminada.", encerradas: "Nenhuma vaga encerrada antes de você decidir.", descartadas: "Nenhuma vaga descartada." }[sit];
-  const limpar = () => { setBusca(""); escolherRec("todas"); setLoc("todas"); setMod("todos"); setPlat("todas"); };
-  const itemAberto = aberta && itens.find((x) => x.chave_unica === aberta.chave_unica);
+  const limpar = () => { setBusca(""); escolherRec("todas"); setLoc("todas"); setMod("todos"); };
+  const itemAberto = aberta && todos.find((x) => x.chave_unica === aberta.chave_unica);
 
   return (
     <>
@@ -197,6 +198,18 @@ export default function App() {
         </div>
       </header>
       {/* numeros sempre no mesmo lugar; na Visao geral seguem o periodo e os filtros dos graficos */}
+      <div className="wrap plat-bar">
+        <span className="rot">Plataforma</span>
+        <div className="chips" role="group" aria-label="Plataforma">
+          {["todas", ...plataformas].map((p) => (
+            <button key={p} className="chip" type="button" aria-pressed={plat === p}
+              onClick={() => { setPlat(p); guardar.set("plat", p); setSelVisao(semSelecao); }}>
+              {p === "todas" ? "Todas" : PLATAFORMAS[p] || p}
+              <b className="n">{p === "todas" ? todos.length : todos.filter((i) => i.vaga.plataforma === p).length}</b>
+            </button>
+          ))}
+        </div>
+      </div>
       <Resumo itens={aba === "visao" ? itensVisao : itens} />
 
       <main className="wrap" onClick={() => menu && setMenu(false)}>
@@ -239,12 +252,6 @@ export default function App() {
               <select value={mod} onChange={(e) => setMod(e.target.value)}>
                 <option value="todos">Todos</option>
                 {modelos.map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
-            </label>
-            <label>Plataforma
-              <select value={plat} onChange={(e) => setPlat(e.target.value)}>
-                <option value="todas">Todas</option>
-                {plataformas.map((p) => <option key={p} value={p}>{PLATAFORMAS[p] || p}</option>)}
               </select>
             </label>
             {aba === "vagas" && <label>Ordenar por
