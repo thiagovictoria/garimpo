@@ -202,7 +202,7 @@ export function Anel({ nota, cor, grande = false }) {
  * Rosca interativa. fatias: [{k, nome, cor, valor}]
  * Passe o mouse (ou toque) numa fatia ou na legenda: o centro mostra a quantidade e o %.
  */
-export function Rosca({ fatias, rotuloTotal = "vagas", selecionado = null, onSelecionar }) {
+export function Rosca({ fatias, rotuloTotal = "vagas", selecionado = null, onSelecionar, lado = false }) {
   const [foco, setFoco] = useState(null);
   const total = fatias.reduce((t, f) => t + f.valor, 0);
   const R = 72, C = 2 * Math.PI * R, GAP = 2.5;
@@ -212,7 +212,7 @@ export function Rosca({ fatias, rotuloTotal = "vagas", selecionado = null, onSel
   const marcado = foco || selecionado;
   const atual = marcado && fatias.find((f) => f.k === marcado);
   return (
-    <div className="rosca" onMouseLeave={() => setFoco(null)}>
+    <div className={"rosca" + (lado ? " lado" : "")} onMouseLeave={() => setFoco(null)}>
       <svg viewBox="0 0 200 200" role="img" aria-label={`Rosca com ${total} ${rotuloTotal}`}>
         <circle cx="100" cy="100" r={R} fill="none" stroke="var(--surface-2)" strokeWidth="26" />
         {visiveis.map((f) => {
