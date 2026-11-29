@@ -322,7 +322,7 @@ export default function App() {
                 ))}
               </div>
             )}
-            <button className="btn sm soft" type="button" onClick={limpar} disabled={!filtrando}>✕ Limpar filtros</button>
+            <button className={"btn sm soft" + (filtrando ? " pisca" : "")} type="button" onClick={limpar} disabled={!filtrando}>✕ Limpar filtros</button>
           </div>}
           <div className={"filtros" + (aba === "candidaturas" ? " f3" : "")}>
             <label className="busca">Buscar
@@ -347,7 +347,7 @@ export default function App() {
                 {modelos.map((m) => <option key={m} value={m}>{m} ({opMod[m]})</option>)}
               </select>
             </label>
-            {aba === "candidaturas" && <button className="btn soft limpar" type="button" onClick={limpar} disabled={!filtrando}>✕ Limpar filtros</button>}
+            {aba === "candidaturas" && <button className={"btn soft limpar" + (filtrando ? " pisca" : "")} type="button" onClick={limpar} disabled={!filtrando}>✕ Limpar filtros</button>}
             {aba === "vagas" && <label>Ordenar por
               <select value={ordem} onChange={(e) => escolherOrdem(e.target.value)}>
                 <option value="nota">Maior nota</option>
