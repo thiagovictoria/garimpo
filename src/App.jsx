@@ -10,7 +10,7 @@ import Aviso from "./components/Aviso.jsx";
 import VisaoGeral from "./components/VisaoGeral.jsx";
 import Logo from "./components/Logo.jsx";
 import { enviarFoto, urlFoto } from "./foto.js";
-import { anosDasVagas, aplicarSelecao, noPeriodo, semSelecao } from "./periodo.js";
+import { anosDasVagas, aplicarSelecao, montarPeriodo, noPeriodo, predicadoSel, semSelecao } from "./periodo.js";
 
 const ORDENS = {
   nota: (x, y) => (y.vaga.nota_match ?? -1) - (x.vaga.nota_match ?? -1) || ms(y.vaga.publicado_em) - ms(x.vaga.publicado_em),
@@ -54,18 +54,22 @@ export default function App() {
   const [aba, setAba] = useState(() => { const t = guardar.get("tab", "visao"); return ROTULO_ABAS.some(([k]) => k === t) ? t : "vagas"; });
   const [sit, setSit] = useState("avaliar");
   const [periodo, setPeriodo] = useState(guardar.get("periodo", "7"));
+  // Filtros compartilhados por todas as paginas (Visao geral, Vagas e Candidaturas): recomendacao, mes/dia,
+  // faixa de nota, modelo, localidade e busca. Plataforma e Periodo ficam no topo. Zeram a cada visita.
   const [selVisao, setSelVisao] = useState(semSelecao);
-  const [loc, setLoc] = useState("todas");
-  const [mod, setMod] = useState("todos");
-  const [plat, setPlat] = useState(() => guardar.get("plat", "todas"));
+  const sel = selVisao;
+  const setCampo = (campo, vazio) => (v) => setSelVisao((s) => ({ ...s, [campo]: v === vazio || v === "" ? null : v }));
+  const rec = sel.rec ?? "todas", setRec = setCampo("rec", "todas");
+  const loc = sel.local ?? "todas", setLoc = setCampo("local", "todas");
+  const mod = sel.modelo ?? "todos", setMod = setCampo("modelo", "todos");
+  const busca = sel.busca ?? "", setBusca = setCampo("busca", "");
+  const [plat, setPlat] = useState("todas");   // filtros zeram a cada visita
   const [atualizadoEm, setAtualizadoEm] = useState(null);
   const [menu, setMenu] = useState(false);
   const [foto, setFoto] = useState(null);
   const [enviandoFoto, setEnviandoFoto] = useState(false);
   const arquivoFoto = useRef();
-  const [rec, setRec] = useState(() => { const r = guardar.get("rec", "todas"); return r === "eliminado" ? "todas" : r; });
   const [ordem, setOrdem] = useState(guardar.get("ord", "nota"));
-  const [busca, setBusca] = useState("");
   const [aberta, setAberta] = useState(null);
   const [toast, setToast] = useState(null);
   const timer = useRef();
@@ -181,39 +185,32 @@ export default function App() {
   const baseAba = useMemo(() => (aba === "vagas" ? porSit[sit] || [] : itens.filter(ABAS.candidaturas)), [aba, porSit, sit, itens]);
   const fRec = (i) => i.vaga.match_recomendacao || "sem_nota";
   const fMod = (i) => fModalidade(i.vaga.modalidade) || "Não informado";
-  const passa = (i, exceto) => (exceto === "rec" || aba !== "vagas" || rec === "todas" || fRec(i) === rec)
-    && (exceto === "loc" || loc === "todas" || fLocal(i.vaga) === loc)
-    && (exceto === "mod" || mod === "todos" || fMod(i) === mod);
+  // Recomendacao nao vale em Candidaturas (as inscricoes ja passaram dessa etapa)
+  const selAba = aba === "candidaturas" ? { ...sel, rec: null } : sel;
   const contar = (dim, f) => {
     const n = {};
-    baseAba.filter((i) => passa(i, dim)).forEach((i) => { const k = f(i); n[k] = (n[k] || 0) + 1; });
+    baseAba.filter(predicadoSel(periodo, selAba, dim)).forEach((i) => { const k = f(i); n[k] = (n[k] || 0) + 1; });
     return n;
   };
-  const opRec = useMemo(() => contar("rec", fRec), [baseAba, loc, mod, aba]); // eslint-disable-line react-hooks/exhaustive-deps
-  const opLoc = useMemo(() => contar("loc", (i) => fLocal(i.vaga)), [baseAba, rec, mod, aba]); // eslint-disable-line react-hooks/exhaustive-deps
-  const opMod = useMemo(() => contar("mod", fMod), [baseAba, rec, loc, aba]); // eslint-disable-line react-hooks/exhaustive-deps
-  const localidades = useMemo(() => Object.keys(opLoc).sort((a, b) => a.localeCompare(b, "pt-BR")), [opLoc]);
-  const modelos = useMemo(() => Object.keys(opMod).sort((a, b) => a.localeCompare(b, "pt-BR")), [opMod]);
-  // escolha que deixou de existir na aba (ex.: trocou de situacao) volta para "Todas"
-  useEffect(() => {
-    if (!baseAba.length) return;
-    if (rec !== "todas" && !opRec[rec]) setRec("todas");
-    if (loc !== "todas" && !opLoc[loc]) setLoc("todas");
-    if (mod !== "todos" && !opMod[mod]) setMod("todos");
-  }, [baseAba, opRec, opLoc, opMod]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opRec = useMemo(() => contar("rec", fRec), [baseAba, selAba, periodo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opLoc = useMemo(() => contar("local", (i) => fLocal(i.vaga)), [baseAba, selAba, periodo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opMod = useMemo(() => contar("modelo", fMod), [baseAba, selAba, periodo]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a escolha atual fica sempre na lista (mesmo com 0 vagas nesta aba), para o seletor mostrar o filtro que esta valendo
+  const comEscolha = (op, v, vazio) => (v !== vazio && !(v in op) ? { ...op, [v]: 0 } : op);
+  const opLocV = comEscolha(opLoc, loc, "todas"), opModV = comEscolha(opMod, mod, "todos"), opRecV = comEscolha(opRec, rec, "todas");
+  const localidades = Object.keys(opLocV).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const modelos = Object.keys(opModV).sort((a, b) => a.localeCompare(b, "pt-BR"));
 
   const visiveis = useMemo(() => {
-    const q = busca.trim().toLowerCase();
-    let a = baseAba.filter((i) => passa(i, null));
+    let a = baseAba.filter(predicadoSel(periodo, selAba));
     if (aba === "candidaturas" && paradas) a = a.filter((i) => parada(i));
-    if (q) a = a.filter((i) => `${i.vaga.titulo || ""} ${i.vaga.empresa || ""}`.toLowerCase().includes(q));
     return [...a].sort(ORDENS[ordem] || ORDENS.nota);
-  }, [baseAba, aba, rec, loc, mod, busca, ordem, paradas]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [baseAba, aba, selAba, periodo, ordem, paradas]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const escolher = (setter, chave) => (valor) => { setter(valor); guardar.set(chave, valor); };
-  const escolherPlat = escolher(setPlat, "plat");   // seletor do topo e "De onde vem" (Visao geral) mudam o mesmo filtro
+  const escolherPlat = setPlat;   // seletor do topo e "De onde vem" (Visao geral) mudam o mesmo filtro
   const escolherAba = (v) => { setParadas(false); escolher(setAba, "tab")(v); };
-  const escolherRec = escolher(setRec, "rec");
+  const escolherRec = setRec;
   const escolherOrdem = escolher(setOrdem, "ord");
 
   // ---------- telas ----------
@@ -221,21 +218,25 @@ export default function App() {
   if (!sessao) return <Login />;
 
   const linha = (it) => <VagaLinha key={it.chave_unica} it={it} onMudar={mudar} onAbrir={setAberta} />;
-  const filtrando = busca.trim() || (aba === "vagas" && rec !== "todas") || loc !== "todas" || mod !== "todos" || (aba === "candidaturas" && paradas);
-  const vazio = filtrando
-    ? "Nada encontrado com esses filtros."
-    : aba === "candidaturas" ? "Nenhuma candidatura ainda. Depois de se candidatar na plataforma da vaga, clique em “Inscrito” na vaga."
-    : { avaliar: "Nenhuma vaga esperando avaliação.", eliminadas: "Nenhuma vaga eliminada.", encerradas: "Nenhuma vaga encerrada antes de você decidir.", descartadas: "Nenhuma vaga descartada." }[sit];
-  const limpar = () => { setBusca(""); escolherRec("todas"); setLoc("todas"); setMod("todos"); setParadas(false); escolherPlat("todas"); };
-  // filtros ativos das abas Vagas e Candidaturas: mesma barra flutuante da Visao geral
-  const ativosLista = aba === "visao" ? [] : [
+  // ---------- filtros ativos: a mesma barra flutuante em todas as paginas ----------
+  const { cats: catsPer, titulo: tituloPer } = montarPeriodo(periodo);
+  const tirar = (campo) => () => setSelVisao((s) => ({ ...s, [campo]: null }));
+  const ativosLista = [
     plat !== "todas" && ["plat", `Plataforma: ${nomePlataforma({ plataforma: plat })}`, () => escolherPlat("todas")],
-    busca.trim() && ["busca", `Busca: “${busca.trim()}”`, () => setBusca("")],
-    aba === "vagas" && rec !== "todas" && ["rec", `Recomendação: ${REC[rec] || "Aguardando IA"}`, () => escolherRec("todas")],
-    loc !== "todas" && ["loc", `Localidade: ${loc}`, () => setLoc("todas")],
-    mod !== "todos" && ["mod", `Modelo: ${mod}`, () => setMod("todos")],
+    sel.rec && ["rec", `Recomendação: ${REC[sel.rec] || "Aguardando IA"}`, tirar("rec"), aba === "candidaturas"],
+    sel.tempo != null && catsPer[sel.tempo] && ["tempo", `${tituloPer === "por dia" ? "Dia" : "Mês"}: ${catsPer[sel.tempo].dica}`, tirar("tempo")],
+    sel.nota != null && ["nota", `Nota: ${sel.nota * 10} a ${sel.nota === 9 ? 100 : sel.nota * 10 + 9}`, tirar("nota")],
+    sel.modelo && ["modelo", `Modelo: ${sel.modelo}`, tirar("modelo")],
+    sel.local && ["local", `Localidade: ${sel.local}`, tirar("local")],
+    sel.busca && sel.busca.trim() && ["busca", `Busca: “${sel.busca.trim()}”`, tirar("busca")],
     aba === "candidaturas" && paradas && ["paradas", "Paradas há +21 dias", () => setParadas(false)],
   ].filter(Boolean);
+  const filtrando = ativosLista.some((a) => !a[3]);
+  const vazio = filtrando
+    ? "Nada encontrado com esses filtros. Veja os filtros ativos no rodapé."
+    : aba === "candidaturas" ? "Nenhuma candidatura ainda. Depois de se candidatar na plataforma da vaga, clique em “Inscrito” na vaga."
+    : { avaliar: "Nenhuma vaga esperando avaliação.", eliminadas: "Nenhuma vaga eliminada.", encerradas: "Nenhuma vaga encerrada antes de você decidir.", descartadas: "Nenhuma vaga descartada." }[sit];
+  const limpar = () => { setSelVisao(semSelecao()); setParadas(false); escolherPlat("todas"); };
   // situacao mostrada no pontinho do botao da conta
   const algumaFalhou = Object.values(ultimas).some((e) => e && e.sucesso === false);
   const situacao = carregando ? { classe: "on", texto: "Atualizando…" }
@@ -267,7 +268,7 @@ export default function App() {
           )}
           <label className="plat-sel" title="Mostra só as vagas desta plataforma em todo o painel">
             <span>Plataforma</span>
-            <select value={plat} onChange={(e) => { escolherPlat(e.target.value); setSelVisao(semSelecao); }}>
+            <select value={plat} onChange={(e) => escolherPlat(e.target.value)}>
               <option value="todas">Todas</option>
               {plataformas.map((p) => <option key={p} value={p}>{PLATAFORMAS[p] || p}</option>)}
             </select>
@@ -314,7 +315,21 @@ export default function App() {
         </div>
       </header>
       {/* numeros do topo: Visao geral (periodo e filtros dos graficos) e Candidaturas (processo seletivo); Vagas nao tem */}
-      <Resumo aba={aba} itens={aba === "visao" ? itensVisao : itens} paradas={paradas} onParadas={setParadas} />
+      <Resumo aba={aba} itens={aba === "visao" ? itensVisao : aba === "candidaturas" ? aplicarSelecao(itens, periodo, selAba) : itens} paradas={paradas} onParadas={setParadas} />
+
+      {/* filtros ativos: barra flutuante no rodape, igual em todas as paginas */}
+      {ativosLista.length > 0 && (
+        <div className="filtros-ativos" role="region" aria-label="Filtros ativos">
+          <span className="rot">Filtros</span>
+          {ativosLista.map(([k, txt, tirarF, naoVale]) => (
+            <button key={k} type="button" className={"chip" + (naoVale ? " na" : "")} aria-pressed="true" onClick={tirarF}
+              title={naoVale ? "Não se aplica nesta aba (as inscrições já passaram dessa etapa)" : "Tirar este filtro"}>
+              {txt} <span aria-hidden="true">✕</span>
+            </button>
+          ))}
+          <button type="button" className="btn sm soft" onClick={limpar}>Limpar</button>
+        </div>
+      )}
 
       <main className="wrap" onClick={() => menu && setMenu(false)}>
         {aba === "visao" ? (
@@ -342,20 +357,20 @@ export default function App() {
             {aba === "vagas" && <label>Recomendação
               <select value={rec} onChange={(e) => escolherRec(e.target.value)}>
                 <option value="todas">Todas</option>
-                {[...Object.keys(REC), "sem_nota"].filter((k) => opRec[k]).map((k) => (
-                  <option key={k} value={k}>{(REC[k] || "Aguardando IA")} ({opRec[k]})</option>))}
+                {[...Object.keys(REC), "sem_nota"].filter((k) => k in opRecV).map((k) => (
+                  <option key={k} value={k}>{(REC[k] || "Aguardando IA")} ({opRecV[k]})</option>))}
               </select>
             </label>}
             <label>Localidade
               <select value={loc} onChange={(e) => setLoc(e.target.value)}>
                 <option value="todas">Todas</option>
-                {localidades.map((l) => <option key={l} value={l}>{l} ({opLoc[l]})</option>)}
+                {localidades.map((l) => <option key={l} value={l}>{l} ({opLocV[l]})</option>)}
               </select>
             </label>
             <label>Modelo de trabalho
               <select value={mod} onChange={(e) => setMod(e.target.value)}>
                 <option value="todos">Todos</option>
-                {modelos.map((m) => <option key={m} value={m}>{m} ({opMod[m]})</option>)}
+                {modelos.map((m) => <option key={m} value={m}>{m} ({opModV[m]})</option>)}
               </select>
             </label>
             {aba === "vagas" && <label>Ordenar por
@@ -367,18 +382,6 @@ export default function App() {
             </label>}
           </div>
         </div>
-
-        {ativosLista.length > 0 && (
-          <div className="filtros-ativos" role="region" aria-label="Filtros ativos">
-            <span className="rot">Filtros</span>
-            {ativosLista.map(([k, txt, tirar]) => (
-              <button key={k} type="button" className="chip" aria-pressed="true" onClick={tirar}>
-                {txt} <span aria-hidden="true">✕</span>
-              </button>
-            ))}
-            <button type="button" className="btn sm soft" onClick={limpar}>Limpar</button>
-          </div>
-        )}
 
         <div className="lista" aria-live="polite">
           {erro && <p className="empty">Erro ao carregar: {erro}</p>}

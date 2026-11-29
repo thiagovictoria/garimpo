@@ -1,6 +1,6 @@
-import { COR_REC, REC, SERIES_REC, SITUACOES, nomePlataforma } from "../config.js";
+import { COR_REC, REC, SERIES_REC, SERIE_SEM_NOTA, SITUACOES, nomePlataforma } from "../config.js";
 import { Anel, Barras, Colunas, Legenda, Rosca } from "./graficos.jsx";
-import { aplicarSelecao, dataVista, dimensoes, faixaNota, montarPeriodo, nomePeriodo, semSelecao } from "../periodo.js";
+import { aplicarSelecao, dataVista, dimensoes, faixaNota, montarPeriodo, nomePeriodo } from "../periodo.js";
 import BateiaVazia from "./BateiaVazia.jsx";
 
 const MODELOS = ["Presencial", "Híbrido", "Remoto"];
@@ -33,7 +33,7 @@ function Origens({ itens, recDe, plat, onPlat }) {
             onClick={alternar} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } }}>
             <span className="nm">{p}</span>
             <div className="ob" style={{ width: `${Math.max((c.total / maior) * 100, 4)}%` }}>
-              {SERIES_REC.filter((x) => c[x.k]).map((x) => (
+              {[...SERIES_REC, SERIE_SEM_NOTA].filter((x) => c[x.k]).map((x) => (
                 <i key={x.k} style={{ flex: c[x.k], background: x.cor }} title={`${p} · ${x.nome}: ${c[x.k]}`} />
               ))}
             </div>
@@ -70,7 +70,10 @@ export default function VisaoGeral({ itens, periodo, todasOrigens = itens, plat 
 
   // --- rosca por recomendacao ---
   const paraRosca = filtrar("rec");
-  const fatias = SERIES_REC.map((s) => ({ ...s, valor: paraRosca.filter((i) => DIM.rec(i) === s.k).length }));
+  const fatias = [...SERIES_REC, SERIE_SEM_NOTA].map((s) => ({ ...s, valor: paraRosca.filter((i) => DIM.rec(i) === s.k).length }))
+    .filter((f) => f.k !== "sem_nota" || f.valor > 0);   // "Aguardando IA" so aparece quando existe
+  // series das colunas por periodo: as 4 da IA + "Aguardando IA" se houver vaga sem nota
+  const series = filtrar(null).some((i) => DIM.rec(i) === "sem_nota") ? [...SERIES_REC, SERIE_SEM_NOTA] : SERIES_REC;
 
   // --- distribuicao das notas ---
   const faixas = Array.from({ length: 10 }, (_, i) => ({
@@ -108,31 +111,8 @@ export default function VisaoGeral({ itens, periodo, todasOrigens = itens, plat 
       dica: resto.map((x) => `${x.rotulo}: ${x.valor}`).join("\n") });
   }
 
-  // --- filtros ativos ---
-  const ativos = [
-    sel.rec && ["rec", `Recomendação: ${REC[sel.rec]}`],
-    sel.tempo !== null && cats[sel.tempo] && ["tempo", `${titulo === "por dia" ? "Dia" : "Mês"}: ${cats[sel.tempo].dica}`],
-    sel.nota !== null && ["nota", `Nota: ${sel.nota * 10} a ${sel.nota === 9 ? 100 : sel.nota * 10 + 9}`],
-    sel.modelo && ["modelo", `Modelo: ${sel.modelo}`],
-    sel.local && ["local", `Localidade: ${sel.local}`],
-  ].filter(Boolean);
-  if (plat !== "todas") ativos.unshift(["plat", `Plataforma: ${nomePlataforma({ plataforma: plat })}`]);
-
   return (
     <>
-      {/* filtros ativos: barra flutuante no rodape (nao empurra os graficos) */}
-      {ativos.length > 0 && (
-        <div className="filtros-ativos" role="region" aria-label="Filtros ativos">
-          <span className="rot">Filtros</span>
-          {ativos.map(([d, txt]) => (
-            <button key={d} type="button" className="chip" aria-pressed="true"
-              onClick={() => (d === "plat" ? onPlat && onPlat("todas") : setSel((s) => ({ ...s, [d]: null })))}>
-              {txt} <span aria-hidden="true">✕</span>
-            </button>
-          ))}
-          <button type="button" className="btn sm soft" onClick={() => { setSel(semSelecao()); if (plat !== "todas" && onPlat) onPlat("todas"); }}>Limpar</button>
-        </div>
-      )}
 
 
       <div className="wrap">
@@ -141,19 +121,19 @@ export default function VisaoGeral({ itens, periodo, todasOrigens = itens, plat 
             <div className="phead">
               <h3>Vagas encontradas {titulo}</h3>
             </div>
-            <Legenda series={SERIES_REC} />
-            <Colunas categorias={cats} series={SERIES_REC} selecionado={sel.tempo} onSelecionar={alternar("tempo")} />
+            <Legenda series={series} />
+            <Colunas categorias={cats} series={series} selecionado={sel.tempo} onSelecionar={alternar("tempo")} />
             <details className="tabela">
               <summary>Ver em tabela</summary>
               <div className="scroll">
                 <table>
-                  <thead><tr><th>{titulo === "por dia" ? "Dia" : "Mês"}</th>{SERIES_REC.map((s) => <th key={s.k}>{s.nome}</th>)}<th>Total</th></tr></thead>
+                  <thead><tr><th>{titulo === "por dia" ? "Dia" : "Mês"}</th>{series.map((s) => <th key={s.k}>{s.nome}</th>)}<th>Total</th></tr></thead>
                   <tbody>
                     {cats.map((d) => (
                       <tr key={d.dica}>
                         <td>{d.dica}</td>
-                        {SERIES_REC.map((s) => <td key={s.k}>{d.valores[s.k] || 0}</td>)}
-                        <td>{SERIES_REC.reduce((t, s) => t + (d.valores[s.k] || 0), 0)}</td>
+                        {series.map((s) => <td key={s.k}>{d.valores[s.k] || 0}</td>)}
+                        <td>{series.reduce((t, s) => t + (d.valores[s.k] || 0), 0)}</td>
                       </tr>
                     ))}
                   </tbody>

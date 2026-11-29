@@ -52,13 +52,13 @@ export function noPeriodo(itens, periodo) {
 
 // ---------- filtro cruzado da Visao geral ----------
 export const faixaNota = (n) => (n == null ? null : Math.min(9, Math.floor(n / 10)));
-export const semSelecao = () => ({ rec: null, tempo: null, nota: null, modelo: null, local: null });
+export const semSelecao = () => ({ rec: null, tempo: null, nota: null, modelo: null, local: null, busca: null });
 
 // as dimensoes que os graficos podem filtrar
 export function dimensoes(periodo) {
   const { indice } = montarPeriodo(periodo);
   return {
-    rec: (it) => it.vaga.match_recomendacao || "pular",
+    rec: (it) => it.vaga.match_recomendacao || "sem_nota",
     tempo: (it) => indice(dataVista(it)),
     nota: (it) => faixaNota(it.vaga.nota_match),
     modelo: (it) => fModalidade(it.vaga.modalidade) || "Não informado",
@@ -66,8 +66,16 @@ export function dimensoes(periodo) {
   };
 }
 
+// teste de uma vaga contra os filtros escolhidos (menos o da dimensao "exceto"); a busca procura no cargo e na empresa
+export function predicadoSel(periodo, sel, exceto = null) {
+  const DIM = dimensoes(periodo);
+  const q = exceto === "busca" ? "" : (sel.busca || "").trim().toLowerCase();
+  const dims = Object.keys(DIM).filter((d) => d !== exceto && sel[d] != null);
+  return (it) => dims.every((d) => DIM[d](it) === sel[d])
+    && (!q || `${it.vaga.titulo || ""} ${it.vaga.empresa || ""}`.toLowerCase().includes(q));
+}
+
 // vagas que passam em todos os filtros escolhidos, menos o da dimensao "exceto"
 export function aplicarSelecao(itens, periodo, sel, exceto = null) {
-  const DIM = dimensoes(periodo);
-  return itens.filter((it) => Object.keys(DIM).every((d) => d === exceto || sel[d] === null || DIM[d](it) === sel[d]));
+  return itens.filter(predicadoSel(periodo, sel, exceto));
 }
