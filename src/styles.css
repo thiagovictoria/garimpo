@@ -155,7 +155,7 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .chip .n{font-weight:600;font-size:12px;padding:0 7px;border-radius:99px;background:var(--surface-2);color:var(--mute)}
 .chip[aria-pressed=true]{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-text)}
 .chip[aria-pressed=true] .n{background:var(--primary);color:var(--primary-ink)}
-.filtros{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto minmax(0,1fr);gap:10px;align-items:end}
+.filtros{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;align-items:end}
 .filtros .limpar{white-space:nowrap}
 .filtros input,.filtros select{width:100%}
 
