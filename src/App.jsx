@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ABAS, CAND_COLS, LISTA_COLS, PLATAFORMAS, REC, SITUACOES, STATUS, nomePlataforma, sb } from "./config.js";
+import { ABAS, CAND_COLS, LISTA_COLS, PLATAFORMAS, REC, SITUACOES, STATUS, nomePlataforma, parada, sb } from "./config.js";
 import Kanban from "./components/Kanban.jsx";
 import { fLocal, fModalidade, guardar, ms } from "./format.js";
 import Login from "./components/Login.jsx";
@@ -50,6 +50,7 @@ export default function App() {
   const [ultimas, setUltimas] = useState({});   // ultima coleta de cada plataforma
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
+  const [paradas, setParadas] = useState(false);   // card "Paradas" da aba Candidaturas filtra o kanban
   const [aba, setAba] = useState(() => { const t = guardar.get("tab", "visao"); return ROTULO_ABAS.some(([k]) => k === t) ? t : "vagas"; });
   const [sit, setSit] = useState("avaliar");
   const [periodo, setPeriodo] = useState(guardar.get("periodo", "7"));
@@ -203,12 +204,13 @@ export default function App() {
   const visiveis = useMemo(() => {
     const q = busca.trim().toLowerCase();
     let a = baseAba.filter((i) => passa(i, null));
+    if (aba === "candidaturas" && paradas) a = a.filter((i) => parada(i));
     if (q) a = a.filter((i) => `${i.vaga.titulo || ""} ${i.vaga.empresa || ""}`.toLowerCase().includes(q));
     return [...a].sort(ORDENS[ordem] || ORDENS.nota);
-  }, [baseAba, aba, rec, loc, mod, busca, ordem]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [baseAba, aba, rec, loc, mod, busca, ordem, paradas]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const escolher = (setter, chave) => (valor) => { setter(valor); guardar.set(chave, valor); };
-  const escolherAba = escolher(setAba, "tab");
+  const escolherAba = (v) => { setParadas(false); escolher(setAba, "tab")(v); };
   const escolherRec = escolher(setRec, "rec");
   const escolherOrdem = escolher(setOrdem, "ord");
 
@@ -217,12 +219,12 @@ export default function App() {
   if (!sessao) return <Login />;
 
   const linha = (it) => <VagaLinha key={it.chave_unica} it={it} onMudar={mudar} onAbrir={setAberta} />;
-  const filtrando = busca.trim() || (aba === "vagas" && rec !== "todas") || loc !== "todas" || mod !== "todos";
+  const filtrando = busca.trim() || (aba === "vagas" && rec !== "todas") || loc !== "todas" || mod !== "todos" || (aba === "candidaturas" && paradas);
   const vazio = filtrando
     ? "Nada encontrado com esses filtros."
     : aba === "candidaturas" ? "Nenhuma candidatura ainda. Depois de se candidatar na plataforma da vaga, clique em “Inscrito” na vaga."
     : { avaliar: "Nenhuma vaga esperando avaliação.", eliminadas: "Nenhuma vaga eliminada.", encerradas: "Nenhuma vaga encerrada antes de você decidir.", descartadas: "Nenhuma vaga descartada." }[sit];
-  const limpar = () => { setBusca(""); escolherRec("todas"); setLoc("todas"); setMod("todos"); };
+  const limpar = () => { setBusca(""); escolherRec("todas"); setLoc("todas"); setMod("todos"); setParadas(false); };
   // situacao mostrada no pontinho do botao da conta
   const algumaFalhou = Object.values(ultimas).some((e) => e && e.sucesso === false);
   const situacao = carregando ? { classe: "on", texto: "Atualizando…" }
@@ -301,7 +303,7 @@ export default function App() {
         </div>
       </header>
       {/* numeros do topo: Visao geral (periodo e filtros dos graficos) e Candidaturas (processo seletivo); Vagas nao tem */}
-      <Resumo aba={aba} itens={aba === "visao" ? itensVisao : itens} />
+      <Resumo aba={aba} itens={aba === "visao" ? itensVisao : itens} paradas={paradas} onParadas={setParadas} />
 
       <main className="wrap" onClick={() => menu && setMenu(false)}>
         {aba === "visao" ? (
@@ -310,8 +312,8 @@ export default function App() {
             sel={selVisao} setSel={setSelVisao} onAbrir={setAberta} />
         ) : (<>
         <div className="bar">
-          <div className="bar-top">
-            {aba === "vagas" ? (
+          {aba === "vagas" && <div className="bar-top">
+            {(
               <div className="chips" role="group" aria-label="Situação">
                 {Object.entries(SITUACOES).map(([k, x]) => (
                   <button key={k} className="chip" type="button" aria-pressed={sit === k} onClick={() => setSit(k)}>
@@ -319,9 +321,8 @@ export default function App() {
                   </button>
                 ))}
               </div>
-            ) : <span />}
-            <button className="btn sm soft" type="button" onClick={limpar} disabled={!filtrando}>✕ Limpar filtros</button>
-          </div>
+            )}
+          </div>}
           <div className={"filtros" + (aba === "candidaturas" ? " f3" : "")}>
             <label className="busca">Buscar
               <input type="search" placeholder="Cargo ou empresa" value={busca} onChange={(e) => setBusca(e.target.value)} />
@@ -345,6 +346,7 @@ export default function App() {
                 {modelos.map((m) => <option key={m} value={m}>{m} ({opMod[m]})</option>)}
               </select>
             </label>
+            <button className="btn soft limpar" type="button" onClick={limpar} disabled={!filtrando}>✕ Limpar filtros</button>
             {aba === "vagas" && <label>Ordenar por
               <select value={ordem} onChange={(e) => escolherOrdem(e.target.value)}>
                 <option value="nota">Maior nota</option>

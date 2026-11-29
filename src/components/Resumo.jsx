@@ -1,6 +1,5 @@
-import { ETAPA, SITUACOES } from "../config.js";
+import { DIAS_PARADA, ETAPA, SITUACOES, parada } from "../config.js";
 
-const AGUARDANDO = ["inscrita", "em_analise"];
 const AVANCOU = ["case", "entrevista", "proposta", "contratado"];
 
 // Icones simples (traço), um por número
@@ -11,7 +10,7 @@ const ICONES = {
   check: <path d="M4 12.5l5 5L20 6.5" />,
   x: <path d="M6 6l12 12M18 6L6 18" />,
   envio: <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" />,
-  ampulheta: <path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9" />,
+  relogio: <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2" />,
   sobe: <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />,
   resposta: <path d="M4 5h16v11H9l-5 4zM9 10l-2 2 2 2M7 12h8" />,
 };
@@ -43,36 +42,53 @@ function Anel({ parte, total, cor, dica = "das vagas encontradas" }) {
   );
 }
 
+// inicio da semana (segunda-feira, 00:00 no horario local)
+function inicioDaSemana(agora = new Date()) {
+  const d = new Date(agora); d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.getTime();
+}
+
 // Aba Candidaturas: numeros do processo seletivo (so as vagas em que voce se inscreveu)
-function ResumoCandidaturas({ itens }) {
+function ResumoCandidaturas({ itens, paradas, onParadas }) {
   const insc = itens.filter((i) => (ETAPA[i.status] ?? 0) >= 2);
-  const aguardando = insc.filter((i) => AGUARDANDO.includes(i.status)).length;
+  const n = insc.length, pct = (x) => (n ? Math.round((x / n) * 100) : 0);
+  const semana = inicioDaSemana();
+  const naSemana = insc.filter((i) => new Date(i.data_inscricao || i.atualizado_em).getTime() >= semana).length;
   const avancou = insc.filter((i) => AVANCOU.includes(i.status)).length;
   const retorno = avancou + insc.filter((i) => i.status === "reprovado").length;   // teve resposta, boa ou ruim
-  const n = insc.length, pct = (x) => (n ? Math.round((x / n) * 100) : 0);
-  const blocos = [
-    ["envio", "var(--primary-text)", n, "Inscrições", null],
-    ["ampulheta", "var(--ouro-text)", aguardando, "Aguardando retorno", "das inscrições sem resposta"],
-    ["sobe", "var(--ia)", avancou, "Avançaram", "das inscrições em teste, entrevista ou proposta"],
-    ["resposta", "var(--alert-ink)", pct(retorno) + "%", "Taxa de retorno", "das inscrições já tiveram resposta"],
-  ];
+  const nParadas = insc.filter((i) => parada(i)).length;
+  const alternar = () => onParadas && onParadas(!paradas);
   return (
     <section className="wrap kpis" aria-label="Resumo das candidaturas">
-      {blocos.map(([ic, cor, v, rotulo, dica]) => (
-        <div className="kpi" key={rotulo}>
-          <Icone nome={ic} cor={cor} />
-          <div><b>{v}</b><span>{rotulo}</span></div>
-          {dica && <Anel parte={rotulo === "Taxa de retorno" ? retorno : v} total={n} cor={cor} dica={dica} />}
-        </div>
-      ))}
+      <div className="kpi" title={`Total no período · ${naSemana} feitas nesta semana`}>
+        <Icone nome="envio" cor="var(--primary-text)" />
+        <div><b>{n}</b><span>Inscrições</span><small className="kpi-sub" style={{ color: "var(--primary-text)" }}>+{naSemana} nesta semana</small></div>
+      </div>
+      <div className="kpi">
+        <Icone nome="sobe" cor="var(--ia)" />
+        <div><b>{avancou}</b><span>Avançaram</span></div>
+        <Anel parte={avancou} total={n} cor="var(--ia)" dica="das inscrições chegaram a teste, entrevista ou proposta" />
+      </div>
+      <div className="kpi">
+        <Icone nome="resposta" cor="var(--alert-ink)" />
+        <div><b>{pct(retorno)}%</b><span>Taxa de retorno</span></div>
+        <Anel parte={retorno} total={n} cor="var(--alert-ink)" dica="das inscrições já tiveram resposta (avançou ou não avançou)" />
+      </div>
+      <button type="button" className={"kpi kpi-btn" + (paradas ? " ativo" : "")} aria-pressed={!!paradas} onClick={alternar}
+        title={`Em análise e sem atualização há ${DIAS_PARADA} dias ou mais · clique para ${paradas ? "mostrar todas" : "ver só essas no kanban"}`}>
+        <Icone nome="relogio" cor="var(--ouro-text)" />
+        <div><b>{nParadas}</b><span>Paradas há +{DIAS_PARADA} dias</span>
+          <small className="kpi-sub" style={{ color: "var(--ouro-text)" }}>{paradas ? "filtrando ✕" : "clique para ver"}</small></div>
+      </button>
     </section>
   );
 }
 
 // Os numeros do topo: Visao geral (ja filtrados pelo periodo) e Candidaturas; a aba Vagas nao tem
-export default function Resumo({ itens, aba = "visao" }) {
+export default function Resumo({ itens, aba = "visao", paradas, onParadas }) {
   if (aba === "vagas") return null;   // os botoes de situacao da aba ja mostram as contagens
-  if (aba === "candidaturas") return <ResumoCandidaturas itens={itens} />;
+  if (aba === "candidaturas") return <ResumoCandidaturas itens={itens} paradas={paradas} onParadas={onParadas} />;
   const paraAvaliar = itens.filter(SITUACOES.avaliar.f);
   // Desconsideradas = eliminadas + encerradas + descartadas (grupos que nao se sobrepoem)
   const desconsideradas = itens.filter((i) =>
