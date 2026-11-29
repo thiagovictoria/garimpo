@@ -174,18 +174,38 @@ export default function App() {
   }, [itens]);
   const itensPeriodo = itens;
   const itensVisao = useMemo(() => aplicarSelecao(itensPeriodo, periodo, selVisao), [itensPeriodo, periodo, selVisao]);
-  const localidades = useMemo(() => unicos(itens.map((i) => fLocal(i.vaga))), [itens]);
-  const modelos = useMemo(() => unicos(itens.map((i) => fModalidade(i.vaga.modalidade) || "Não informado")), [itens]);
+  // Opcoes dos filtros: so o que existe na aba/situacao aberta (e combinado com os outros filtros escolhidos),
+  // com a quantidade de vagas de cada opcao
+  const baseAba = useMemo(() => (aba === "vagas" ? porSit[sit] || [] : itens.filter(ABAS.candidaturas)), [aba, porSit, sit, itens]);
+  const fRec = (i) => i.vaga.match_recomendacao || "sem_nota";
+  const fMod = (i) => fModalidade(i.vaga.modalidade) || "Não informado";
+  const passa = (i, exceto) => (exceto === "rec" || aba !== "vagas" || rec === "todas" || fRec(i) === rec)
+    && (exceto === "loc" || loc === "todas" || fLocal(i.vaga) === loc)
+    && (exceto === "mod" || mod === "todos" || fMod(i) === mod);
+  const contar = (dim, f) => {
+    const n = {};
+    baseAba.filter((i) => passa(i, dim)).forEach((i) => { const k = f(i); n[k] = (n[k] || 0) + 1; });
+    return n;
+  };
+  const opRec = useMemo(() => contar("rec", fRec), [baseAba, loc, mod, aba]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opLoc = useMemo(() => contar("loc", (i) => fLocal(i.vaga)), [baseAba, rec, mod, aba]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opMod = useMemo(() => contar("mod", fMod), [baseAba, rec, loc, aba]); // eslint-disable-line react-hooks/exhaustive-deps
+  const localidades = useMemo(() => Object.keys(opLoc).sort((a, b) => a.localeCompare(b, "pt-BR")), [opLoc]);
+  const modelos = useMemo(() => Object.keys(opMod).sort((a, b) => a.localeCompare(b, "pt-BR")), [opMod]);
+  // escolha que deixou de existir na aba (ex.: trocou de situacao) volta para "Todas"
+  useEffect(() => {
+    if (!baseAba.length) return;
+    if (rec !== "todas" && !opRec[rec]) setRec("todas");
+    if (loc !== "todas" && !opLoc[loc]) setLoc("todas");
+    if (mod !== "todos" && !opMod[mod]) setMod("todos");
+  }, [baseAba, opRec, opLoc, opMod]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const visiveis = useMemo(() => {
     const q = busca.trim().toLowerCase();
-    let a = aba === "vagas" ? porSit[sit] || [] : itens.filter(ABAS.candidaturas);
-    if (aba === "vagas" && rec !== "todas") a = a.filter((i) => i.vaga.match_recomendacao === rec);
-    if (loc !== "todas") a = a.filter((i) => fLocal(i.vaga) === loc);
-    if (mod !== "todos") a = a.filter((i) => (fModalidade(i.vaga.modalidade) || "Não informado") === mod);
+    let a = baseAba.filter((i) => passa(i, null));
     if (q) a = a.filter((i) => `${i.vaga.titulo || ""} ${i.vaga.empresa || ""}`.toLowerCase().includes(q));
     return [...a].sort(ORDENS[ordem] || ORDENS.nota);
-  }, [itens, porSit, aba, sit, rec, loc, mod, busca, ordem]);
+  }, [baseAba, aba, rec, loc, mod, busca, ordem]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const escolher = (setter, chave) => (valor) => { setter(valor); guardar.set(chave, valor); };
   const escolherAba = escolher(setAba, "tab");
@@ -309,19 +329,20 @@ export default function App() {
             {aba === "vagas" && <label>Recomendação
               <select value={rec} onChange={(e) => escolherRec(e.target.value)}>
                 <option value="todas">Todas</option>
-                {Object.entries(REC).filter(([k]) => k !== "eliminado").map(([k, n]) => <option key={k} value={k}>{n}</option>)}
+                {[...Object.keys(REC), "sem_nota"].filter((k) => opRec[k]).map((k) => (
+                  <option key={k} value={k}>{(REC[k] || "Aguardando IA")} ({opRec[k]})</option>))}
               </select>
             </label>}
             <label>Localidade
               <select value={loc} onChange={(e) => setLoc(e.target.value)}>
                 <option value="todas">Todas</option>
-                {localidades.map((l) => <option key={l} value={l}>{l}</option>)}
+                {localidades.map((l) => <option key={l} value={l}>{l} ({opLoc[l]})</option>)}
               </select>
             </label>
             <label>Modelo de trabalho
               <select value={mod} onChange={(e) => setMod(e.target.value)}>
                 <option value="todos">Todos</option>
-                {modelos.map((m) => <option key={m} value={m}>{m}</option>)}
+                {modelos.map((m) => <option key={m} value={m}>{m} ({opMod[m]})</option>)}
               </select>
             </label>
             {aba === "vagas" && <label>Ordenar por
