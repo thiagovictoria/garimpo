@@ -390,3 +390,7 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .origem .ob{grid-column:1/-1;display:flex;height:6px;gap:1px;border-radius:3px;overflow:hidden;margin-top:4px}
 .origem .ob i{display:block;height:100%}
 .origens-nota{font-size:11px;color:var(--faint);margin-top:12px}
+
+/* Limpar filtros pisca de leve enquanto houver filtro ativo */
+@keyframes pisca{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 0%,transparent)}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 35%,transparent);border-color:var(--primary)}}
+@media (prefers-reduced-motion:no-preference){.btn.pisca:not(:disabled){animation:pisca 1.8s ease-in-out infinite}}
