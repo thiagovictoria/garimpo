@@ -43,10 +43,10 @@ export default function Resumo({ itens }) {
   const desconsideradas = itens.filter((i) =>
     SITUACOES.eliminadas.f(i) || SITUACOES.encerradas.f(i) || SITUACOES.descartadas.f(i));
   const blocos = [
-    ["lupa", "var(--mute)", itens.length, "Vagas encontradas", false],
-    ["x", "var(--alert-ink)", desconsideradas.length, "Vagas desconsideradas", true],
+    ["lupa", "var(--mute)", itens.length, "Encontradas", false],
+    ["x", "var(--alert-ink)", desconsideradas.length, "Desconsideradas", true],
     ["lista", "var(--ouro-text)", paraAvaliar.length, "Para avaliar", false],
-    ["check", "var(--primary-text)", itens.filter((i) => (ETAPA[i.status] ?? 0) >= 2).length, "Inscrições feitas", true],
+    ["check", "var(--primary-text)", itens.filter((i) => (ETAPA[i.status] ?? 0) >= 2).length, "Inscrições", true],
   ];
   return (
     <section className="wrap kpis" aria-label="Resumo">
