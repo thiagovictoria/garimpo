@@ -141,8 +141,8 @@ export function Barras({ itens, cor = "var(--bar)", preencher = false, seleciona
         const apagada = selecionado !== null && selecionado !== i.rotulo;
         return (
           <button type="button" className={"hb" + (selecionado === i.rotulo ? " on" : "")} key={i.rotulo}
-            title={i.dica || `${i.rotulo}: ${i.valor}`} disabled={!onSelecionar}
-            style={{ opacity: apagada ? 0.4 : 1 }} onClick={() => onSelecionar && onSelecionar(i.rotulo)}>
+            title={i.dica || `${i.rotulo}: ${i.valor}`} disabled={!onSelecionar || i.soLeitura}
+            style={{ opacity: apagada ? 0.4 : 1 }} onClick={() => onSelecionar && !i.soLeitura && onSelecionar(i.rotulo)}>
             <span>{i.rotulo}</span>
             <div className="tr"><i style={{ width: (i.valor / max) * 100 + "%", background: cor, opacity: i.valor ? 1 : 0.25 }} /></div>
             <b>{i.valor}</b>

@@ -57,6 +57,12 @@ export default function VisaoGeral({ itens, periodo, sel, setSel, onAbrir }) {
   if (sel.local && !ordemLocais.includes(sel.local)) ordemLocais.push(sel.local);
   const locaisConta = conta(filtrar("local"), DIM.local);
   const localidades = ordemLocais.map((l) => locaisConta.find((x) => x.rotulo === l) || { rotulo: l, valor: 0 });
+  // as demais cidades somadas numa barra "Outras", para o total bater com o da rosca
+  const resto = locaisConta.filter((x) => !ordemLocais.includes(x.rotulo));
+  if (resto.length) {
+    localidades.push({ rotulo: `Outras (${resto.length})`, valor: resto.reduce((t, x) => t + x.valor, 0), soLeitura: true,
+      dica: resto.map((x) => `${x.rotulo}: ${x.valor}`).join("\n") });
+  }
 
   // --- filtros ativos ---
   const ativos = [
