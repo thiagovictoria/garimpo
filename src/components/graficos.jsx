@@ -156,6 +156,24 @@ export function Barras({ itens, cor = "var(--bar)", preencher = false, seleciona
 /** Anel da nota (0 a 100), na cor da recomendacao */
 export function Anel({ nota, cor, grande = false }) {
   const r = 42, c = 2 * Math.PI * r;
+  if (nota == null) {
+    // ainda sem nota: anel tracejado girando devagar + relogio, e o aviso "Aguardando IA"
+    return (
+      <div className={"espera" + (grande ? " big" : "")} title="Aguardando a nota da IA (sai na próxima coleta)">
+        <div className={"ring" + (grande ? " big" : "")}>
+          <svg viewBox="0 0 100 100" aria-hidden="true" className="gira">
+            <circle cx="50" cy="50" r={r} fill="none" stroke="var(--faint)" strokeWidth="6" strokeDasharray="6 9" strokeLinecap="round" />
+          </svg>
+          <b className="relogio" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+            </svg>
+          </b>
+        </div>
+        <span className="espera-txt">Aguardando IA</span>
+      </div>
+    );
+  }
   const p = nota == null ? 0 : Math.max(0, Math.min(100, nota)) / 100;
   return (
     <div className={"ring" + (grande ? " big" : "")} title="Nota de match (0 a 100)">
