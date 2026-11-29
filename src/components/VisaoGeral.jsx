@@ -6,10 +6,10 @@ import BateiaVazia from "./BateiaVazia.jsx";
 const MODELOS = ["Presencial", "Híbrido", "Remoto"];
 
 // "De onde vem": uma barra fina por plataforma, dividida pela classificacao da IA (comprimento = volume)
-function Origens({ itens, recDe, selecionado, onSelecionar }) {
+function Origens({ itens, recDe, plat, onPlat }) {
   const por = {};
   for (const it of itens) {
-    const p = nomePlataforma(it.vaga);
+    const p = it.vaga.plataforma || "?";
     const k = recDe(it);
     (por[p] = por[p] || { total: 0 })[k] = (por[p][k] || 0) + 1;
     por[p].total++;
@@ -20,14 +20,17 @@ function Origens({ itens, recDe, selecionado, onSelecionar }) {
   return (
     <div className="origens">
       <div className="origens-tit"><b>De onde vêm</b><span>vagas · % boas</span></div>
-      {linhas.map(([p, c]) => {
+      {linhas.map(([cod, c]) => {
+        const p = nomePlataforma({ plataforma: cod });
+        const on = plat === cod, off = plat !== "todas" && !on;
+        const alternar = () => onPlat && onPlat(on ? "todas" : cod);
         const boas = (c.candidatar || 0) + (c.avaliar || 0);
         const pct = Math.round((boas / c.total) * 100);
         return (
-          <div className={"origem" + (selecionado === p ? " on" : "") + (selecionado && selecionado !== p ? " off" : "")} key={p}
-            role="button" tabIndex={0} aria-pressed={selecionado === p}
-            title={selecionado === p ? "Clique para tirar o filtro" : `Clique para ver só ${p}`}
-            onClick={() => onSelecionar(p)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelecionar(p); } }}>
+          <div className={"origem" + (on ? " on" : "") + (off ? " off" : "")} key={cod}
+            role="button" tabIndex={0} aria-pressed={on}
+            title={on ? "Clique para tirar o filtro" : `Clique para ver só ${p}`}
+            onClick={alternar} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } }}>
             <span className="nm">{p}</span>
             <div className="ob" style={{ width: `${Math.max((c.total / maior) * 100, 4)}%` }}>
               {SERIES_REC.filter((x) => c[x.k]).map((x) => (
@@ -50,7 +53,7 @@ function Origens({ itens, recDe, selecionado, onSelecionar }) {
  * itens ja chegam filtrados pelo periodo.
  */
 // sel/setSel (filtros escolhidos) ficam no App, que usa os mesmos filtros nos numeros do topo
-export default function VisaoGeral({ itens, periodo, sel, setSel, onAbrir }) {
+export default function VisaoGeral({ itens, periodo, todasOrigens = itens, plat = "todas", onPlat, sel, setSel, onAbrir }) {
   const { cats, indice, titulo } = montarPeriodo(periodo);
   const DIM = dimensoes(periodo);
   const filtrar = (exceto) => aplicarSelecao(itens, periodo, sel, exceto);
@@ -112,8 +115,8 @@ export default function VisaoGeral({ itens, periodo, sel, setSel, onAbrir }) {
     sel.nota !== null && ["nota", `Nota: ${sel.nota * 10} a ${sel.nota === 9 ? 100 : sel.nota * 10 + 9}`],
     sel.modelo && ["modelo", `Modelo: ${sel.modelo}`],
     sel.local && ["local", `Localidade: ${sel.local}`],
-    sel.origem && ["origem", `Origem: ${sel.origem}`],
   ].filter(Boolean);
+  if (plat !== "todas") ativos.unshift(["plat", `Plataforma: ${nomePlataforma({ plataforma: plat })}`]);
 
   return (
     <>
@@ -122,11 +125,12 @@ export default function VisaoGeral({ itens, periodo, sel, setSel, onAbrir }) {
         <div className="filtros-ativos" role="region" aria-label="Filtros ativos">
           <span className="rot">Filtros</span>
           {ativos.map(([d, txt]) => (
-            <button key={d} type="button" className="chip" aria-pressed="true" onClick={() => setSel((s) => ({ ...s, [d]: null }))}>
+            <button key={d} type="button" className="chip" aria-pressed="true"
+              onClick={() => (d === "plat" ? onPlat && onPlat("todas") : setSel((s) => ({ ...s, [d]: null })))}>
               {txt} <span aria-hidden="true">✕</span>
             </button>
           ))}
-          <button type="button" className="btn sm soft" onClick={() => setSel(semSelecao())}>Limpar</button>
+          <button type="button" className="btn sm soft" onClick={() => { setSel(semSelecao()); if (plat !== "todas" && onPlat) onPlat("todas"); }}>Limpar</button>
         </div>
       )}
 
@@ -184,7 +188,7 @@ export default function VisaoGeral({ itens, periodo, sel, setSel, onAbrir }) {
           <section className="panel w4 l2">
             <h3>Vagas encontradas</h3>
             <Rosca lado fatias={fatias} rotuloTotal={nomePeriodo(periodo)} selecionado={sel.rec} onSelecionar={alternar("rec")} />
-            <Origens itens={filtrar("origem")} recDe={DIM.rec} selecionado={sel.origem} onSelecionar={alternar("origem")} />
+            <Origens itens={aplicarSelecao(todasOrigens, periodo, sel)} recDe={DIM.rec} plat={plat} onPlat={onPlat} />
           </section>
 
           {/* dois cartoes, um abaixo do outro, na mesma coluna */}
