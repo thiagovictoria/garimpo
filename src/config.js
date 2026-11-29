@@ -42,6 +42,8 @@ export const REC = { candidatar: "Candidatar", avaliar: "Avaliar", pular: "Pular
 // cores validadas para daltonismo (claro e escuro), definidas em styles.css
 export const COR_REC = { candidatar: "var(--s1)", avaliar: "var(--s2)", pular: "var(--s3)", eliminado: "var(--s4)" };
 export const SERIES_REC = Object.keys(REC).map((k) => ({ k, nome: REC[k], cor: COR_REC[k] }));
+// vagas ainda sem nota da IA (mesmo nome em todo o painel)
+export const SERIE_SEM_NOTA = { k: "sem_nota", nome: "Aguardando IA", cor: "var(--ia)" };
 export const CRIT = {
   tecnico: ["Técnico", 35],
   area: ["Área", 25],
