@@ -25,14 +25,14 @@ function Origens({ itens, recDe }) {
         const pct = Math.round((boas / c.total) * 100);
         return (
           <div className="origem" key={p}>
-            <span className="nm">{p}</span>
-            <b>{c.total}</b>
-            <small title={`${boas} de ${c.total} para candidatar ou avaliar`}>{pct}%</small>
-            <div className="ob" style={{ width: `${Math.max((c.total / maior) * 100, 3)}%` }}>
+            <span className="nm" title={p}>{p}</span>
+            <div className="ob" style={{ width: `${Math.max((c.total / maior) * 100, 4)}%` }}>
               {SERIES_REC.filter((x) => c[x.k]).map((x) => (
                 <i key={x.k} style={{ flex: c[x.k], background: x.cor }} title={`${p} · ${x.nome}: ${c[x.k]}`} />
               ))}
             </div>
+            <b>{c.total}</b>
+            <small title={`${boas} de ${c.total} para candidatar ou avaliar`}>{pct}%</small>
           </div>
         );
       })}
@@ -179,7 +179,7 @@ export default function VisaoGeral({ itens, periodo, sel, setSel, onAbrir }) {
 
           <section className="panel w4 l2">
             <h3>Vagas encontradas</h3>
-            <Rosca fatias={fatias} rotuloTotal={nomePeriodo(periodo)} selecionado={sel.rec} onSelecionar={alternar("rec")} />
+            <Rosca lado fatias={fatias} rotuloTotal={nomePeriodo(periodo)} selecionado={sel.rec} onSelecionar={alternar("rec")} />
             <Origens itens={paraRosca} recDe={DIM.rec} />
           </section>
 
