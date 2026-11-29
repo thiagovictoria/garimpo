@@ -375,7 +375,7 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 
 /* cards do topo: linha de apoio e card clicavel (Paradas, na aba Candidaturas) */
 .kpi .kpi-sub{display:block;font-size:12px;margin-top:5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi-btn{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;transition:border-color .15s,background .15s}
+.kpi-btn{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;transition:border-color .15s,background .15s;overflow:visible}
 .kpi-btn:hover{border-color:var(--ouro)}
 .kpi-btn.ativo{border-color:var(--ouro);background:var(--ouro-soft)}
 .kpi-btn:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
@@ -394,3 +394,6 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 /* Limpar filtros pisca de leve enquanto houver filtro ativo */
 @keyframes pisca{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 0%,transparent)}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 35%,transparent);border-color:var(--primary)}}
 @media (prefers-reduced-motion:no-preference){.btn.pisca:not(:disabled){animation:pisca 1.8s ease-in-out infinite}}
+.kpi-dica{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(4px);background:var(--ink);color:var(--surface);font-size:12px;font-weight:600;padding:5px 10px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:6}
+.kpi-btn:hover .kpi-dica,.kpi-btn:focus-visible .kpi-dica{opacity:1;transform:translateX(-50%) translateY(0)}
+.kpi-x{position:absolute;top:8px;right:12px;font-size:13px;color:var(--ouro-text)}
