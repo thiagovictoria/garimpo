@@ -135,6 +135,8 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .kpi b{display:block;font:700 30px/1 Manrope,sans-serif;font-variant-numeric:tabular-nums}
 .kpi span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
 .kpi{position:relative}
+.kpi>div:not(.ic):not(.anel){min-width:0}
+.kpi>div>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .anel{margin-left:auto;position:relative;width:48px;height:48px;flex:none;display:grid;place-items:center}
 .kpi .anel svg{position:absolute;inset:0}
 .kpi .anel span{margin:0;font:700 12px/1 Manrope,sans-serif;color:var(--ink,inherit);font-variant-numeric:tabular-nums}
