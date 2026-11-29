@@ -361,7 +361,7 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .kpe select{flex:1;min-height:34px;padding:4px 8px;font-size:13px}
 .kpe .btn{min-height:34px}
 .kvazio{margin:0;padding:18px 8px;text-align:center;font-size:13px;color:var(--faint);border:1px dashed var(--line);border-radius:10px}
-.filtros.f3{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto}
+.filtros.f3{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
 @media(max-width:760px){.kanban{grid-template-columns:repeat(5,minmax(78vw,1fr))}.filtros.f3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .btn.soft:disabled{opacity:.4;cursor:default;border-color:transparent}

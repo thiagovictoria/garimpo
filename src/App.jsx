@@ -225,6 +225,14 @@ export default function App() {
     : aba === "candidaturas" ? "Nenhuma candidatura ainda. Depois de se candidatar na plataforma da vaga, clique em “Inscrito” na vaga."
     : { avaliar: "Nenhuma vaga esperando avaliação.", eliminadas: "Nenhuma vaga eliminada.", encerradas: "Nenhuma vaga encerrada antes de você decidir.", descartadas: "Nenhuma vaga descartada." }[sit];
   const limpar = () => { setBusca(""); escolherRec("todas"); setLoc("todas"); setMod("todos"); setParadas(false); };
+  // filtros ativos das abas Vagas e Candidaturas: mesma barra flutuante da Visao geral
+  const ativosLista = aba === "visao" ? [] : [
+    busca.trim() && ["busca", `Busca: “${busca.trim()}”`, () => setBusca("")],
+    aba === "vagas" && rec !== "todas" && ["rec", `Recomendação: ${REC[rec] || "Aguardando IA"}`, () => escolherRec("todas")],
+    loc !== "todas" && ["loc", `Localidade: ${loc}`, () => setLoc("todas")],
+    mod !== "todos" && ["mod", `Modelo: ${mod}`, () => setMod("todos")],
+    aba === "candidaturas" && paradas && ["paradas", "Paradas há +21 dias", () => setParadas(false)],
+  ].filter(Boolean);
   // situacao mostrada no pontinho do botao da conta
   const algumaFalhou = Object.values(ultimas).some((e) => e && e.sucesso === false);
   const situacao = carregando ? { classe: "on", texto: "Atualizando…" }
@@ -322,7 +330,6 @@ export default function App() {
                 ))}
               </div>
             )}
-            <button className={"btn sm soft" + (filtrando ? " pisca" : "")} type="button" onClick={limpar} disabled={!filtrando}>✕ Limpar filtros</button>
           </div>}
           <div className={"filtros" + (aba === "candidaturas" ? " f3" : "")}>
             <label className="busca">Buscar
@@ -347,7 +354,6 @@ export default function App() {
                 {modelos.map((m) => <option key={m} value={m}>{m} ({opMod[m]})</option>)}
               </select>
             </label>
-            {aba === "candidaturas" && <button className={"btn soft limpar" + (filtrando ? " pisca" : "")} type="button" onClick={limpar} disabled={!filtrando}>✕ Limpar filtros</button>}
             {aba === "vagas" && <label>Ordenar por
               <select value={ordem} onChange={(e) => escolherOrdem(e.target.value)}>
                 <option value="nota">Maior nota</option>
@@ -357,6 +363,18 @@ export default function App() {
             </label>}
           </div>
         </div>
+
+        {ativosLista.length > 0 && (
+          <div className="filtros-ativos" role="region" aria-label="Filtros ativos">
+            <span className="rot">Filtros</span>
+            {ativosLista.map(([k, txt, tirar]) => (
+              <button key={k} type="button" className="chip" aria-pressed="true" onClick={tirar}>
+                {txt} <span aria-hidden="true">✕</span>
+              </button>
+            ))}
+            <button type="button" className="btn sm soft pisca" onClick={limpar}>Limpar</button>
+          </div>
+        )}
 
         <div className="lista" aria-live="polite">
           {erro && <p className="empty">Erro ao carregar: {erro}</p>}
