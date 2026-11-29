@@ -19,6 +19,23 @@ function Icone({ nome, cor }) {
   );
 }
 
+// Anel com o % do total de vagas encontradas (fica a direita, sem mexer no numero)
+function Anel({ parte, total, cor }) {
+  const pct = total ? Math.round((parte / total) * 100) : 0;
+  const r = 19, c = 2 * Math.PI * r;
+  return (
+    <div className="anel" title={`${pct}% das vagas encontradas`} aria-label={`${pct}% do total`}>
+      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r={r} fill="none" stroke="var(--line)" strokeWidth="4" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke={cor} strokeWidth="4" strokeLinecap="round"
+          strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 24 24)"
+          style={{ transition: "stroke-dasharray .6s ease" }} />
+      </svg>
+      <span>{pct}<small>%</small></span>
+    </div>
+  );
+}
+
 // Os numeros do topo (na Visao geral, ja filtrados pelo periodo)
 export default function Resumo({ itens }) {
   const paraAvaliar = itens.filter(SITUACOES.avaliar.f);
@@ -26,17 +43,18 @@ export default function Resumo({ itens }) {
   const desconsideradas = itens.filter((i) =>
     SITUACOES.eliminadas.f(i) || SITUACOES.encerradas.f(i) || SITUACOES.descartadas.f(i));
   const blocos = [
-    ["lupa", "var(--mute)", itens.length, "Vagas encontradas"],
-    ["x", "var(--alert-ink)", desconsideradas.length, "Vagas desconsideradas"],
-    ["lista", "var(--ouro-text)", paraAvaliar.length, "Para avaliar"],
-    ["check", "var(--primary-text)", itens.filter((i) => (ETAPA[i.status] ?? 0) >= 2).length, "Inscrições feitas"],
+    ["lupa", "var(--mute)", itens.length, "Vagas encontradas", false],
+    ["x", "var(--alert-ink)", desconsideradas.length, "Vagas desconsideradas", true],
+    ["lista", "var(--ouro-text)", paraAvaliar.length, "Para avaliar", false],
+    ["check", "var(--primary-text)", itens.filter((i) => (ETAPA[i.status] ?? 0) >= 2).length, "Inscrições feitas", true],
   ];
   return (
     <section className="wrap kpis" aria-label="Resumo">
-      {blocos.map(([ic, cor, n, rotulo]) => (
+      {blocos.map(([ic, cor, n, rotulo, pct]) => (
         <div className="kpi" key={rotulo}>
           <Icone nome={ic} cor={cor} />
           <div><b>{n}</b><span>{rotulo}</span></div>
+          {pct && <Anel parte={n} total={itens.length} cor={cor} />}
         </div>
       ))}
     </section>
