@@ -1,9 +1,45 @@
-import { COR_REC, REC, SERIES_REC, SITUACOES } from "../config.js";
+import { COR_REC, REC, SERIES_REC, SITUACOES, nomePlataforma } from "../config.js";
 import { Anel, Barras, Colunas, Legenda, Rosca } from "./graficos.jsx";
 import { aplicarSelecao, dataVista, dimensoes, faixaNota, montarPeriodo, nomePeriodo, semSelecao } from "../periodo.js";
 import BateiaVazia from "./BateiaVazia.jsx";
 
 const MODELOS = ["Presencial", "Híbrido", "Remoto"];
+
+// "De onde vem": uma barra fina por plataforma, dividida pela classificacao da IA (comprimento = volume)
+function Origens({ itens, recDe }) {
+  const por = {};
+  for (const it of itens) {
+    const p = nomePlataforma(it.vaga);
+    const k = recDe(it);
+    (por[p] = por[p] || { total: 0 })[k] = (por[p][k] || 0) + 1;
+    por[p].total++;
+  }
+  const linhas = Object.entries(por).sort((a, b) => b[1].total - a[1].total);
+  if (!linhas.length) return null;
+  const maior = linhas[0][1].total;
+  return (
+    <div className="origens">
+      <div className="origens-tit"><b>De onde vêm</b><span>vagas · % boas</span></div>
+      {linhas.map(([p, c]) => {
+        const boas = (c.candidatar || 0) + (c.avaliar || 0);
+        const pct = Math.round((boas / c.total) * 100);
+        return (
+          <div className="origem" key={p}>
+            <span className="nm">{p}</span>
+            <b>{c.total}</b>
+            <small title={`${boas} de ${c.total} para candidatar ou avaliar`}>{pct}%</small>
+            <div className="ob" style={{ width: `${Math.max((c.total / maior) * 100, 3)}%` }}>
+              {SERIES_REC.filter((x) => c[x.k]).map((x) => (
+                <i key={x.k} style={{ flex: c[x.k], background: x.cor }} title={`${p} · ${x.nome}: ${c[x.k]}`} />
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      <div className="origens-nota">% boas = candidatar + avaliar</div>
+    </div>
+  );
+}
 
 /**
  * Visao geral com filtro cruzado: clicar numa coluna, fatia ou barra filtra os outros graficos e os numeros.
@@ -144,6 +180,7 @@ export default function VisaoGeral({ itens, periodo, sel, setSel, onAbrir }) {
           <section className="panel w4 l2">
             <h3>Vagas encontradas</h3>
             <Rosca fatias={fatias} rotuloTotal={nomePeriodo(periodo)} selecionado={sel.rec} onSelecionar={alternar("rec")} />
+            <Origens itens={paraRosca} recDe={DIM.rec} />
           </section>
 
           {/* dois cartoes, um abaixo do outro, na mesma coluna */}
