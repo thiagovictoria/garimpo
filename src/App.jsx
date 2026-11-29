@@ -300,8 +300,8 @@ export default function App() {
           </div>
         </div>
       </header>
-      {/* numeros sempre no mesmo lugar; na Visao geral seguem o periodo e os filtros dos graficos */}
-      <Resumo itens={aba === "visao" ? itensVisao : itens} />
+      {/* numeros do topo: Visao geral (periodo e filtros dos graficos) e Candidaturas (processo seletivo); Vagas nao tem */}
+      <Resumo aba={aba} itens={aba === "visao" ? itensVisao : itens} />
 
       <main className="wrap" onClick={() => menu && setMenu(false)}>
         {aba === "visao" ? (
