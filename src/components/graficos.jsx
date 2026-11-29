@@ -157,20 +157,31 @@ export function Barras({ itens, cor = "var(--bar)", preencher = false, seleciona
 export function Anel({ nota, cor, grande = false }) {
   const r = 42, c = 2 * Math.PI * r;
   if (nota == null) {
-    // ainda sem nota: anel tracejado girando devagar + relogio, e o aviso "Aguardando IA"
+    // ainda sem nota: arco roxo (cor da IA) orbitando no anel e robo balancando; o aviso aparece ao passar
+    // o mouse ou tocar (mesmo tamanho e posicao do anel das notas, para a lista ficar alinhada)
     return (
-      <div className={"espera" + (grande ? " big" : "")} title="Aguardando a nota da IA (sai na próxima coleta)">
-        <div className={"ring" + (grande ? " big" : "")}>
-          <svg viewBox="0 0 100 100" aria-hidden="true" className="gira">
-            <circle cx="50" cy="50" r={r} fill="none" stroke="var(--faint)" strokeWidth="6" strokeDasharray="6 9" strokeLinecap="round" />
+      <div className={"ring espera" + (grande ? " big" : "")} tabIndex={0} aria-label="Aguardando a nota da IA">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--soft, var(--line))" strokeWidth="9" />
+        </svg>
+        <svg viewBox="0 0 100 100" aria-hidden="true" className="orbita">
+          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--ia)" strokeWidth="9" strokeLinecap="round"
+            strokeDasharray={`${c * 0.15} ${c}`} />
+        </svg>
+        <b className="robo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" />
+            <path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" />
+            <path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" />
           </svg>
-          <b className="relogio" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
-            </svg>
-          </b>
-        </div>
-        <span className="espera-txt">Aguardando IA</span>
+        </b>
+        <span className="ia-tip" role="tooltip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" />
+            <path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M10 8v.01" /><path d="M14 8v.01" />
+          </svg>
+          Aguardando IA · nota na próxima coleta
+        </span>
       </div>
     );
   }
