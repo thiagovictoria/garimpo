@@ -161,17 +161,18 @@ export default function App() {
   }
 
   // ---------- listas ----------
-  // Filtro de plataforma vale para TUDO (numeros, visao geral, vagas e candidaturas)
+  // Filtros do topo (Periodo e Plataforma) valem para TODAS as paginas: numeros, visao geral, vagas e candidaturas
   const plataformas = useMemo(() => [...new Set(todos.map((i) => i.vaga.plataforma).filter(Boolean))]
     .sort((a, b) => nomePlataforma({ plataforma: a }).localeCompare(nomePlataforma({ plataforma: b }), "pt-BR")), [todos]);
-  const itens = useMemo(() => (plat === "todas" ? todos : todos.filter((i) => i.vaga.plataforma === plat)), [todos, plat]);
+  const itensPlat = useMemo(() => (plat === "todas" ? todos : todos.filter((i) => i.vaga.plataforma === plat)), [todos, plat]);
+  const anos = useMemo(() => anosDasVagas(itensPlat), [itensPlat]);
+  const itens = useMemo(() => noPeriodo(itensPlat, periodo), [itensPlat, periodo]);   // plataforma + periodo
   const porSit = useMemo(() => {
     const r = {};
     for (const k in SITUACOES) r[k] = itens.filter(SITUACOES[k].f);
     return r;
   }, [itens]);
-  const anos = useMemo(() => anosDasVagas(itens), [itens]);
-  const itensPeriodo = useMemo(() => noPeriodo(itens, periodo), [itens, periodo]);
+  const itensPeriodo = itens;
   const itensVisao = useMemo(() => aplicarSelecao(itensPeriodo, periodo, selVisao), [itensPeriodo, periodo, selVisao]);
   const localidades = useMemo(() => unicos(itens.map((i) => fLocal(i.vaga))), [itens]);
   const modelos = useMemo(() => unicos(itens.map((i) => fModalidade(i.vaga.modalidade) || "Não informado")), [itens]);
@@ -221,8 +222,8 @@ export default function App() {
               </button>
             ))}
           </nav>
-          {aba === "visao" && (
-            <label className="plat-sel" title="Período de toda a Visão geral (números e gráficos)">
+          {(
+            <label className="plat-sel" title="Mostra só as vagas encontradas neste período, em todo o painel">
               <span>Período</span>
               <select value={periodo} onChange={(e) => { const p = e.target.value; setPeriodo(p); guardar.set("periodo", p); setSelVisao((s) => ({ ...s, tempo: null })); }}>
                 <option value="7">Últimos 7 dias</option>
