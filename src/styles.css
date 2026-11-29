@@ -409,3 +409,7 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .rosca.lado .rosca-n{font-size:40px}
 .rosca.lado .rosca-leg li{grid-template-columns:10px minmax(0,1fr) auto 2.8em;gap:8px;font-size:13px;padding:4px 6px}
 .rosca.lado .rosca-leg i{width:10px;height:10px}
+
+/* a caixa de filtros ativos (rodape) pisca de leve enquanto existir */
+@keyframes pisca-caixa{0%,100%{border-color:var(--line);box-shadow:0 10px 40px rgba(0,0,0,.35),0 0 0 0 color-mix(in srgb,var(--primary) 0%,transparent)}50%{border-color:var(--primary);box-shadow:0 10px 40px rgba(0,0,0,.35),0 0 0 4px color-mix(in srgb,var(--primary) 30%,transparent)}}
+@media (prefers-reduced-motion:no-preference){.filtros-ativos{animation:pisca-caixa 1.8s ease-in-out infinite}}

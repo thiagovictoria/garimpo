@@ -372,7 +372,7 @@ export default function App() {
                 {txt} <span aria-hidden="true">✕</span>
               </button>
             ))}
-            <button type="button" className="btn sm soft pisca" onClick={limpar}>Limpar</button>
+            <button type="button" className="btn sm soft" onClick={limpar}>Limpar</button>
           </div>
         )}
 
