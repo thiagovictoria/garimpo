@@ -168,6 +168,7 @@ export default function App() {
   const itensPlat = useMemo(() => (plat === "todas" ? todos : todos.filter((i) => i.vaga.plataforma === plat)), [todos, plat]);
   const anos = useMemo(() => anosDasVagas(itensPlat), [itensPlat]);
   const itens = useMemo(() => noPeriodo(itensPlat, periodo), [itensPlat, periodo]);   // plataforma + periodo
+  const todasNoPeriodo = useMemo(() => noPeriodo(todos, periodo), [todos, periodo]);   // "De onde vem" mostra todas as origens
   const porSit = useMemo(() => {
     const r = {};
     for (const k in SITUACOES) r[k] = itens.filter(SITUACOES[k].f);
@@ -210,6 +211,7 @@ export default function App() {
   }, [baseAba, aba, rec, loc, mod, busca, ordem, paradas]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const escolher = (setter, chave) => (valor) => { setter(valor); guardar.set(chave, valor); };
+  const escolherPlat = escolher(setPlat, "plat");   // seletor do topo e "De onde vem" (Visao geral) mudam o mesmo filtro
   const escolherAba = (v) => { setParadas(false); escolher(setAba, "tab")(v); };
   const escolherRec = escolher(setRec, "rec");
   const escolherOrdem = escolher(setOrdem, "ord");
@@ -224,9 +226,10 @@ export default function App() {
     ? "Nada encontrado com esses filtros."
     : aba === "candidaturas" ? "Nenhuma candidatura ainda. Depois de se candidatar na plataforma da vaga, clique em “Inscrito” na vaga."
     : { avaliar: "Nenhuma vaga esperando avaliação.", eliminadas: "Nenhuma vaga eliminada.", encerradas: "Nenhuma vaga encerrada antes de você decidir.", descartadas: "Nenhuma vaga descartada." }[sit];
-  const limpar = () => { setBusca(""); escolherRec("todas"); setLoc("todas"); setMod("todos"); setParadas(false); };
+  const limpar = () => { setBusca(""); escolherRec("todas"); setLoc("todas"); setMod("todos"); setParadas(false); escolherPlat("todas"); };
   // filtros ativos das abas Vagas e Candidaturas: mesma barra flutuante da Visao geral
   const ativosLista = aba === "visao" ? [] : [
+    plat !== "todas" && ["plat", `Plataforma: ${nomePlataforma({ plataforma: plat })}`, () => escolherPlat("todas")],
     busca.trim() && ["busca", `Busca: “${busca.trim()}”`, () => setBusca("")],
     aba === "vagas" && rec !== "todas" && ["rec", `Recomendação: ${REC[rec] || "Aguardando IA"}`, () => escolherRec("todas")],
     loc !== "todas" && ["loc", `Localidade: ${loc}`, () => setLoc("todas")],
@@ -264,7 +267,7 @@ export default function App() {
           )}
           <label className="plat-sel" title="Mostra só as vagas desta plataforma em todo o painel">
             <span>Plataforma</span>
-            <select value={plat} onChange={(e) => { setPlat(e.target.value); guardar.set("plat", e.target.value); setSelVisao(semSelecao); }}>
+            <select value={plat} onChange={(e) => { escolherPlat(e.target.value); setSelVisao(semSelecao); }}>
               <option value="todas">Todas</option>
               {plataformas.map((p) => <option key={p} value={p}>{PLATAFORMAS[p] || p}</option>)}
             </select>
@@ -316,7 +319,8 @@ export default function App() {
       <main className="wrap" onClick={() => menu && setMenu(false)}>
         {aba === "visao" ? (
           erro ? <p className="empty" style={{ marginTop: 16 }}>Erro ao carregar: {erro}</p>
-          : <VisaoGeral itens={itensPeriodo} periodo={periodo}
+          : <VisaoGeral itens={itensPeriodo} periodo={periodo} todasOrigens={todasNoPeriodo}
+            plat={plat} onPlat={escolherPlat}
             sel={selVisao} setSel={setSelVisao} onAbrir={setAberta} />
         ) : (<>
         <div className="bar">
