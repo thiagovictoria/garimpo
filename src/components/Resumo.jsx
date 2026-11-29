@@ -42,44 +42,36 @@ function Anel({ parte, total, cor, dica = "das vagas encontradas" }) {
   );
 }
 
-// inicio da semana (segunda-feira, 00:00 no horario local)
-function inicioDaSemana(agora = new Date()) {
-  const d = new Date(agora); d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return d.getTime();
-}
-
 // Aba Candidaturas: numeros do processo seletivo (so as vagas em que voce se inscreveu)
 function ResumoCandidaturas({ itens, paradas, onParadas }) {
   const insc = itens.filter((i) => (ETAPA[i.status] ?? 0) >= 2);
   const n = insc.length, pct = (x) => (n ? Math.round((x / n) * 100) : 0);
-  const semana = inicioDaSemana();
-  const naSemana = insc.filter((i) => new Date(i.data_inscricao || i.atualizado_em).getTime() >= semana).length;
   const avancou = insc.filter((i) => AVANCOU.includes(i.status)).length;
   const retorno = avancou + insc.filter((i) => i.status === "reprovado").length;   // teve resposta, boa ou ruim
   const nParadas = insc.filter((i) => parada(i)).length;
   const alternar = () => onParadas && onParadas(!paradas);
   return (
     <section className="wrap kpis" aria-label="Resumo das candidaturas">
-      <div className="kpi" title={`Total no período · ${naSemana} feitas nesta semana`}>
+      <div className="kpi">
         <Icone nome="envio" cor="var(--primary-text)" />
-        <div><b>{n}</b><span>Inscrições</span><small className="kpi-sub">+{naSemana} nesta semana</small></div>
+        <div><b>{n}</b><span>Inscrições</span></div>
       </div>
       <div className="kpi">
         <Icone nome="sobe" cor="var(--ia)" />
-        <div><b>{avancou}</b><span>Avançaram</span><small className="kpi-sub">teste, entrevista ou proposta</small></div>
+        <div><b>{avancou}</b><span>Avançaram</span></div>
         <Anel parte={avancou} total={n} cor="var(--ia)" dica="das inscrições chegaram a teste, entrevista ou proposta" />
       </div>
       <div className="kpi">
         <Icone nome="resposta" cor="var(--alert-ink)" />
-        <div><b>{pct(retorno)}%</b><span>Taxa de retorno</span><small className="kpi-sub">{retorno} {retorno === 1 ? "resposta" : "respostas"} de {n}</small></div>
+        <div><b>{pct(retorno)}%</b><span>Taxa de retorno</span></div>
         <Anel parte={retorno} total={n} cor="var(--alert-ink)" dica="das inscrições já tiveram resposta (avançou ou não avançou)" />
       </div>
       <button type="button" className={"kpi kpi-btn" + (paradas ? " ativo" : "")} aria-pressed={!!paradas} onClick={alternar}
-        title={`Em análise e sem atualização há ${DIAS_PARADA} dias ou mais · clique para ${paradas ? "mostrar todas" : "ver só essas no kanban"}`}>
+        aria-label={`Paradas há mais de ${DIAS_PARADA} dias: ${nParadas}. ${paradas ? "Clique para mostrar todas" : "Clique para filtrar"}`}>
         <Icone nome="relogio" cor="var(--ouro-text)" />
-        <div><b>{nParadas}</b><span>Paradas há +{DIAS_PARADA} dias</span>
-          <small className="kpi-sub" style={{ color: "var(--ouro-text)" }}>{paradas ? "filtrando ✕" : "clique para filtrar"}</small></div>
+        <div><b>{nParadas}</b><span>Paradas há +{DIAS_PARADA} dias</span></div>
+        <span className="kpi-dica" aria-hidden="true">{paradas ? "Clique para mostrar todas" : "Clique para filtrar"}</span>
+        {paradas && <span className="kpi-x" aria-hidden="true">✕</span>}
       </button>
     </section>
   );
@@ -89,32 +81,22 @@ function ResumoCandidaturas({ itens, paradas, onParadas }) {
 export default function Resumo({ itens, aba = "visao", paradas, onParadas }) {
   if (aba === "vagas") return null;   // os botoes de situacao da aba ja mostram as contagens
   if (aba === "candidaturas") return <ResumoCandidaturas itens={itens} paradas={paradas} onParadas={onParadas} />;
-  const semana = inicioDaSemana();
-  const desde = (d) => d && new Date(d).getTime() >= semana;
   const paraAvaliar = itens.filter(SITUACOES.avaliar.f);
   // Desconsideradas = eliminadas + encerradas + descartadas (grupos que nao se sobrepoem)
-  const nElim = itens.filter(SITUACOES.eliminadas.f).length;
-  const nEnc = itens.filter(SITUACOES.encerradas.f).length;
-  const nDesc = itens.filter(SITUACOES.descartadas.f).length;
-  const desconsideradas = nElim + nEnc + nDesc;
-  const insc = itens.filter((i) => (ETAPA[i.status] ?? 0) >= 2);
-  const partes = [[nDesc, "descartadas"], [nEnc, "encerradas"], [nElim, "eliminadas"]].filter(([q]) => q).map(([q, t]) => `${q} ${t}`);
-  const bomAgora = paraAvaliar.filter((i) => i.vaga.match_recomendacao === "candidatar").length;
+  const desconsideradas = itens.filter((i) =>
+    SITUACOES.eliminadas.f(i) || SITUACOES.encerradas.f(i) || SITUACOES.descartadas.f(i));
   const blocos = [
-    ["lupa", "var(--mute)", itens.length, "Encontradas", false,
-      `+${itens.filter((i) => desde(i.vaga.primeiro_visto_em)).length} nesta semana`],
-    ["x", "var(--alert-ink)", desconsideradas, "Desconsideradas", true, partes.join(" · ") || "nenhuma"],
-    ["lista", "var(--ouro-text)", paraAvaliar.length, "Para avaliar", false,
-      paraAvaliar.length ? `${bomAgora} para candidatar` : "tudo em dia"],
-    ["check", "var(--primary-text)", insc.length, "Inscrições", true,
-      `+${insc.filter((i) => desde(i.data_inscricao || i.atualizado_em)).length} nesta semana`],
+    ["lupa", "var(--mute)", itens.length, "Encontradas", false],
+    ["x", "var(--alert-ink)", desconsideradas.length, "Desconsideradas", true],
+    ["lista", "var(--ouro-text)", paraAvaliar.length, "Para avaliar", false],
+    ["check", "var(--primary-text)", itens.filter((i) => (ETAPA[i.status] ?? 0) >= 2).length, "Inscrições", true],
   ];
   return (
     <section className="wrap kpis" aria-label="Resumo">
-      {blocos.map(([ic, cor, n, rotulo, pct, sub]) => (
+      {blocos.map(([ic, cor, n, rotulo, pct]) => (
         <div className="kpi" key={rotulo}>
           <Icone nome={ic} cor={cor} />
-          <div><b>{n}</b><span>{rotulo}</span><small className="kpi-sub">{sub}</small></div>
+          <div><b>{n}</b><span>{rotulo}</span></div>
           {pct && <Anel parte={n} total={itens.length} cor={cor} />}
         </div>
       ))}
