@@ -54,10 +54,10 @@ export const LISTA_COLS =
   "match_perfil_versao,match_modelo,match_avaliado_em)";
 
 // Plataformas de onde vem cada vaga (selo e filtro no painel)
-export const PLATAFORMAS = { gupy: "Gupy", solides: "Sólides", greenhouse: "Greenhouse", ashby: "Ashby", lever: "Lever" };
+export const PLATAFORMAS = { gupy: "Gupy", solides: "Sólides", greenhouse: "Greenhouse", ashby: "Ashby", lever: "Lever", indeed: "Indeed" };
 export const nomePlataforma = (v) => PLATAFORMAS[v.plataforma] || v.plataforma || "—";
 // plataformas que informam so o dia da publicacao (sem hora)
-export const soDia = (v) => v.plataforma === "solides";
+export const soDia = (v) => v.plataforma === "solides" || v.plataforma === "indeed";
 
 export const encerrada = (it) => !!it.vaga.encerrada_na_plataforma;
 const eliminada = (it) => it.vaga.match_recomendacao === "eliminado";
