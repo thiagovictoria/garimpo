@@ -126,7 +126,7 @@ export default function VisaoGeral({ itens, periodo, sel, setSel, onAbrir }) {
               {txt} <span aria-hidden="true">✕</span>
             </button>
           ))}
-          <button type="button" className="btn sm soft pisca" onClick={() => setSel(semSelecao())}>Limpar</button>
+          <button type="button" className="btn sm soft" onClick={() => setSel(semSelecao())}>Limpar</button>
         </div>
       )}
 
