@@ -51,12 +51,14 @@ export default function VisaoGeral({ itens, periodo, sel, setSel, onAbrir }) {
   };
   const modelosConta = conta(filtrar("modelo"), DIM.modelo);
   const modelos = MODELOS.map((m) => modelosConta.find((x) => x.rotulo === m) || { rotulo: m, valor: 0 })
-    .concat(modelosConta.filter((x) => !MODELOS.includes(x.rotulo)));
+    .concat(modelosConta.filter((x) => !MODELOS.includes(x.rotulo)))
+    .sort((a, b) => b.valor - a.valor);   // sempre do maior para o menor
   // localidades: as 5 maiores do periodo (lista fixa), contadas com os outros filtros
   const ordemLocais = conta(itens, DIM.local).slice(0, 5).map((x) => x.rotulo);
   if (sel.local && !ordemLocais.includes(sel.local)) ordemLocais.push(sel.local);
   const locaisConta = conta(filtrar("local"), DIM.local);
-  const localidades = ordemLocais.map((l) => locaisConta.find((x) => x.rotulo === l) || { rotulo: l, valor: 0 });
+  const localidades = ordemLocais.map((l) => locaisConta.find((x) => x.rotulo === l) || { rotulo: l, valor: 0 })
+    .sort((a, b) => b.valor - a.valor);   // do maior para o menor ("Outras" fica sempre por ultimo)
   // as demais cidades somadas numa barra "Outras", para o total bater com o da rosca
   const resto = locaisConta.filter((x) => !ordemLocais.includes(x.rotulo));
   if (resto.length) {
