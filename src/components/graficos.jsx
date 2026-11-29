@@ -59,6 +59,21 @@ export function Colunas({ categorias, series, altura, unidade = "vagas", selecio
   const larg = Math.max(4, Math.min(24, banda * 0.62));
   const y = (v) => topo + ih - (v / max) * ih;
   const passoRotulo = Math.max(1, Math.ceil(36 / Math.max(banda, 1)));
+  // Faixas de mes (ex.: out/2026, nov/2026): o rotulo so ocupa a largura da propria faixa,
+  // encurta para "out" se faltar espaco e some se nem isso couber (a dica do dia mostra a data).
+  const faixas = [];
+  categorias.forEach((c, i) => {
+    if (!c.grupo) return;
+    const ult = faixas[faixas.length - 1];
+    if (ult && ult.grupo === c.grupo) ult.fim = i;
+    else faixas.push({ grupo: c.grupo, ini: i, fim: i });
+  });
+  const rotuloFaixa = (f) => {
+    const largura = (f.fim - f.ini + 1) * banda - 8;
+    if (largura >= f.grupo.length * 7.2) return f.grupo;
+    const curto = f.grupo.split("/")[0];
+    return largura >= curto.length * 7.2 ? curto : "";
+  };
 
   return (
     <div className={"fig" + (altura ? "" : " auto")} ref={ref} style={altura ? { height: altura } : undefined} onMouseLeave={() => setFoco(null)}>
@@ -83,12 +98,17 @@ export function Colunas({ categorias, series, altura, unidade = "vagas", selecio
                 })}
                 {totais[i] > 0 && banda >= 16 && <text className="cap" x={cx} y={y(totais[i]) - 6} textAnchor="middle">{totais[i]}</text>}
                 {i % passoRotulo === 0 && <text x={cx} y={temGrupo ? H - 24 : H - 6} textAnchor="middle">{c.rotulo}</text>}
-                {c.grupo && (i === 0 || c.grupo !== categorias[i - 1].grupo) && (
-                  <g>
-                    <line x1={esq + banda * i + 1} x2={esq + banda * i + 1} y1={y(0)} y2={H - 2} stroke="var(--line)" />
-                    <text className="cap" x={esq + banda * i + 6} y={H - 4}>{c.grupo}</text>
-                  </g>
-                )}
+                {c.grupo && (i === 0 || c.grupo !== categorias[i - 1].grupo) && (() => {
+                  const f = faixas.find((x) => x.ini === i);
+                  return (
+                    <g>
+                      {i > 0 && <line x1={esq + banda * i} x2={esq + banda * i} y1={y(0)} y2={H - 2} stroke="var(--line)" />}
+                      <text className="cap" x={esq + banda * i + 6} y={H - 4}>
+                        <title>{c.grupo}</title>{rotuloFaixa(f)}
+                      </text>
+                    </g>
+                  );
+                })()}
                 <rect x={esq + banda * i} y={0} width={banda} height={H} fill="transparent"
                   onMouseEnter={() => setFoco(i)} onTouchStart={() => setFoco(i)}
                   onClick={() => onSelecionar && onSelecionar(i)} style={{ cursor: onSelecionar ? "pointer" : "default" }} />
