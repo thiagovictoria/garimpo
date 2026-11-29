@@ -23,6 +23,11 @@ export const PIPE = ["aprovada", "inscrita", "em_analise", "case", "entrevista",
 export const EM_PROCESSO = ["inscrita", "em_analise", "case", "entrevista", "proposta"];
 export const FIM = ["descartada", "reprovado", "sem_retorno"];
 export const GRUPOS_CAND = [...PIPE, "reprovado", "sem_retorno"];
+// Candidatura "parada": ainda aguardando retorno e sem nenhuma atualizacao ha DIAS_PARADA dias ou mais
+export const DIAS_PARADA = 21;
+export const AGUARDANDO = ["inscrita", "em_analise"];
+export const parada = (it, agora = Date.now()) => AGUARDANDO.includes(it.status)
+  && agora - new Date(it.atualizado_em || it.data_inscricao || agora).getTime() >= DIAS_PARADA * 864e5;
 // Etapas do kanban de candidaturas (poucas, de proposito). Situacoes antigas caem na etapa equivalente.
 export const ETAPAS_KANBAN = ["em_analise", "case", "entrevista", "contratado", "reprovado"];
 export const NOME_ETAPA = { em_analise: "Em análise", case: "Teste", entrevista: "Entrevista", contratado: "Contratado", reprovado: "Não avançou" };
