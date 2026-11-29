@@ -88,7 +88,7 @@ export default function App() {
     }
     // ultima coleta do robo em cada plataforma
     const ex = {};
-    for (const [p, t] of [["gupy", "gupy_execucoes"], ["solides", "solides_execucoes"], ["greenhouse", "greenhouse_execucoes"], ["ashby", "ashby_execucoes"], ["lever", "lever_execucoes"]]) {
+    for (const [p, t] of [["gupy", "gupy_execucoes"], ["solides", "solides_execucoes"], ["greenhouse", "greenhouse_execucoes"], ["ashby", "ashby_execucoes"], ["lever", "lever_execucoes"], ["indeed", "indeed_execucoes"]]) {
       const { data } = await sb.from(t).select("ciclo,terminado_em,sucesso,novas_aprovadas,erros")
         .order("ciclo", { ascending: false }).limit(1);
       if (data && data[0]) ex[p] = data[0];
