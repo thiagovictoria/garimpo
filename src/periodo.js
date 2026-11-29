@@ -1,4 +1,5 @@
 import { fLocal, fModalidade } from "./format.js";
+import { nomePlataforma } from "./config.js";
 
 // Periodo da Visao geral: ultimos 7 ou 30 dias, ou um ano inteiro (por mes)
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -52,9 +53,9 @@ export function noPeriodo(itens, periodo) {
 
 // ---------- filtro cruzado da Visao geral ----------
 export const faixaNota = (n) => (n == null ? null : Math.min(9, Math.floor(n / 10)));
-export const semSelecao = () => ({ rec: null, tempo: null, nota: null, modelo: null, local: null });
+export const semSelecao = () => ({ rec: null, tempo: null, nota: null, modelo: null, local: null, origem: null });
 
-// as 5 dimensoes que os graficos podem filtrar
+// as dimensoes que os graficos podem filtrar
 export function dimensoes(periodo) {
   const { indice } = montarPeriodo(periodo);
   return {
@@ -63,6 +64,7 @@ export function dimensoes(periodo) {
     nota: (it) => faixaNota(it.vaga.nota_match),
     modelo: (it) => fModalidade(it.vaga.modalidade) || "Não informado",
     local: (it) => fLocal(it.vaga),
+    origem: (it) => nomePlataforma(it.vaga),
   };
 }
 

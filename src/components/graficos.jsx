@@ -230,10 +230,22 @@ export function Rosca({ fatias, rotuloTotal = "vagas", selecionado = null, onSel
               onMouseEnter={() => setFoco(f.k)} onClick={() => onSelecionar && onSelecionar(f.k)} />
           );
         })}
-        <text x="100" y="98" textAnchor="middle" className="rosca-n">{atual ? atual.valor : total}</text>
-        <text x="100" y="120" textAnchor="middle" className="rosca-l">
-          {atual ? `${atual.nome} · ${pct(atual.valor)}%` : rotuloTotal}
-        </text>
+        {lado ? (() => {
+          // rosca pequena: legenda do centro em ate 2 linhas curtas, para nao passar da borda
+          const t = atual ? null : String(rotuloTotal);
+          const meio = t && t.length > 9 ? t.lastIndexOf(" ", Math.ceil(t.length / 2) + 2) : -1;
+          const linhas = atual ? [atual.nome, `${pct(atual.valor)}%`] : meio > 0 ? [t.slice(0, meio), t.slice(meio + 1)] : [t];
+          const y0 = linhas.length > 1 ? 90 : 96;
+          return (<>
+            <text x="100" y={y0} textAnchor="middle" className="rosca-n">{atual ? atual.valor : total}</text>
+            {linhas.map((l, i) => <text key={i} x="100" y={y0 + 24 + i * 19} textAnchor="middle" className="rosca-l">{l}</text>)}
+          </>);
+        })() : (<>
+          <text x="100" y="98" textAnchor="middle" className="rosca-n">{atual ? atual.valor : total}</text>
+          <text x="100" y="120" textAnchor="middle" className="rosca-l">
+            {atual ? `${atual.nome} · ${pct(atual.valor)}%` : rotuloTotal}
+          </text>
+        </>)}
       </svg>
       <ul className="rosca-leg">
         {fatias.map((f) => (
