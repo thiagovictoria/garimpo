@@ -42,21 +42,42 @@ function Anel({ parte, total, cor, dica = "das vagas encontradas" }) {
   );
 }
 
-// Ritmo do card Encontradas: media de vagas por dia nos ultimos 7 dias (no centro);
-// o anel enche conforme o dia de hoje chega nessa media
-function AnelRitmo({ itens, cor }) {
-  const dia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
-  const hoje = dia(Date.now()), inicio = hoje - 6 * 864e5;
-  let semana = 0, deHoje = 0;
-  for (const i of itens) {
-    const t = i.vaga.primeiro_visto_em && dia(i.vaga.primeiro_visto_em);
-    if (t >= inicio) semana++;
-    if (t === hoje) deHoje++;
+// Ritmo do card Encontradas: media de vagas por dia na janela que esta valendo (no centro).
+// Segue todos os filtros do painel: as vagas ja chegam filtradas (plataforma, periodo, graficos, busca)
+// e a janela de dias vem do Periodo do topo (ou do mes/dia clicado no grafico). A janela comeca, no maximo,
+// no dia da primeira vaga filtrada (ex.: uma plataforma nova nao e diluida por dias sem coleta).
+// Se a janela inclui hoje, o anel enche conforme hoje chega na media; senao fica cheio.
+function janelaDias(periodo, tempo) {
+  const zero = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const hoje = zero(Date.now());
+  if (periodo === "7" || periodo === "30") {
+    const n = Number(periodo);
+    if (tempo != null) { const d = new Date(hoje); d.setDate(d.getDate() - (n - 1 - tempo)); return [d, d]; }
+    const ini = new Date(hoje); ini.setDate(ini.getDate() - (n - 1));
+    return [ini, hoje];
   }
-  const media = Math.round(semana / 7);
-  const p = media ? Math.min(deHoje / media, 1) : 0;
+  const ano = Number(periodo);
+  const ini = new Date(ano, tempo ?? 0, 1);
+  const fim = tempo != null ? new Date(ano, tempo + 1, 0) : new Date(ano, 11, 31);
+  return [ini, fim < hoje ? fim : hoje];
+}
+
+function AnelRitmo({ itens, cor, periodo = "7", tempo = null }) {
+  const dia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+  const hoje = dia(Date.now());
+  let [ini, fim] = janelaDias(periodo, tempo).map((d) => d.getTime());
+  const datas = itens.map((i) => i.vaga.primeiro_visto_em || i.vaga.publicado_em).filter(Boolean).map(dia);
+  if (datas.length) ini = Math.max(ini, Math.min(...datas));
+  const dias = Math.max(1, Math.round((fim - ini) / 864e5) + 1);
+  const bruto = itens.length / dias;
+  const media = bruto >= 10 ? Math.round(bruto) : Math.round(bruto * 10) / 10;
+  const mostra = String(media).replace(".", ",");
+  const deHoje = datas.filter((t) => t === hoje).length;
+  const temHoje = fim >= hoje;
+  const p = !itens.length ? 0 : temHoje ? (bruto ? Math.min(deHoje / bruto, 1) : 0) : 1;
   const r = 19, c = 2 * Math.PI * r;
-  const dica = `Média de ${media} vagas por dia nos últimos 7 dias · hoje: ${deHoje}`;
+  const dica = `Média de ${mostra} vagas por dia em ${dias} ${dias === 1 ? "dia" : "dias"}`
+    + (temHoje ? ` · hoje: ${deHoje}` : "");
   return (
     <div className="anel ritmo" title={dica} aria-label={dica}>
       <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
@@ -65,7 +86,7 @@ function AnelRitmo({ itens, cor }) {
           strokeDasharray={`${p * c} ${c}`} transform="rotate(-90 24 24)"
           style={{ transition: "stroke-dasharray .6s ease" }} />
       </svg>
-      <span>{media}<small>/dia</small></span>
+      <span>{mostra}<small>/dia</small></span>
     </div>
   );
 }
@@ -106,7 +127,7 @@ function ResumoCandidaturas({ itens, paradas, onParadas }) {
 }
 
 // Os numeros do topo: Visao geral (ja filtrados pelo periodo) e Candidaturas; a aba Vagas nao tem
-export default function Resumo({ itens, aba = "visao", paradas, onParadas }) {
+export default function Resumo({ itens, aba = "visao", paradas, onParadas, periodo = "7", tempo = null }) {
   if (aba === "vagas") return null;   // os botoes de situacao da aba ja mostram as contagens
   if (aba === "candidaturas") return <ResumoCandidaturas itens={itens} paradas={paradas} onParadas={onParadas} />;
   const paraAvaliar = itens.filter(SITUACOES.avaliar.f);
@@ -125,7 +146,7 @@ export default function Resumo({ itens, aba = "visao", paradas, onParadas }) {
         <div className="kpi" key={rotulo}>
           <Icone nome={ic} cor={cor} />
           <div><b>{n}</b><span>{rotulo}</span></div>
-          {rotulo === "Encontradas" ? <AnelRitmo itens={itens} cor={cor} />
+          {rotulo === "Encontradas" ? <AnelRitmo itens={itens} cor={cor} periodo={periodo} tempo={tempo} />
             : pct && <Anel parte={n} total={itens.length} cor={cor} />}
         </div>
       ))}
