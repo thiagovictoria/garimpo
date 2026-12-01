@@ -13,8 +13,9 @@ import { enviarFoto, urlFoto } from "./foto.js";
 import { anosDasVagas, aplicarSelecao, montarPeriodo, noPeriodo, predicadoSel, semSelecao } from "./periodo.js";
 
 const ORDENS = {
-  nota: (x, y) => (y.vaga.nota_match ?? -1) - (x.vaga.nota_match ?? -1) || ms(y.vaga.publicado_em) - ms(x.vaga.publicado_em),
-  data: (x, y) => ms(y.vaga.publicado_em) - ms(x.vaga.publicado_em),
+  nota: (x, y) => (y.vaga.nota_match ?? -1) - (x.vaga.nota_match ?? -1)
+    || ms(y.vaga.publicado_em || y.vaga.primeiro_visto_em) - ms(x.vaga.publicado_em || x.vaga.primeiro_visto_em),
+  data: (x, y) => ms(y.vaga.publicado_em || y.vaga.primeiro_visto_em) - ms(x.vaga.publicado_em || x.vaga.primeiro_visto_em),
   prazo: (x, y) => (x.vaga.prazo_inscricao || "9999").localeCompare(y.vaga.prazo_inscricao || "9999"),
 };
 // Icones do menu da conta (traco fino, na cor do texto)
@@ -93,7 +94,7 @@ export default function App() {
     }
     // ultima coleta do robo em cada plataforma
     const ex = {};
-    for (const [p, t] of [["gupy", "gupy_execucoes"], ["solides", "solides_execucoes"], ["greenhouse", "greenhouse_execucoes"], ["ashby", "ashby_execucoes"], ["lever", "lever_execucoes"], ["indeed", "indeed_execucoes"]]) {
+    for (const [p, t] of [["gupy", "gupy_execucoes"], ["solides", "solides_execucoes"], ["greenhouse", "greenhouse_execucoes"], ["ashby", "ashby_execucoes"], ["lever", "lever_execucoes"], ["indeed", "indeed_execucoes"], ["firjan", "firjan_execucoes"]]) {
       const { data } = await sb.from(t).select("ciclo,terminado_em,sucesso,novas_aprovadas,erros")
         .order("ciclo", { ascending: false }).limit(1);
       if (data && data[0]) ex[p] = data[0];

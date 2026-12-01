@@ -147,7 +147,7 @@ export default function Detalhe({ it, onFechar, onSalvar, aviso }) {
               ["Contrato", v.tipo_contrato],
               ["Senioridade no título", v.senioridade_titulo],
               ["Plataforma", nomePlataforma(v)],
-              ["Publicada", soDia(v) ? fData(v.publicado_em) : fHora(v.publicado_em)],
+              ["Publicada", v.publicado_em ? (soDia(v) ? fData(v.publicado_em) : fHora(v.publicado_em)) : "Não informada"],
               ["Vista pela 1ª vez", fHora(v.primeiro_visto_em)],
               ["Prazo de inscrição", v.prazo_inscricao ? fData(v.prazo_inscricao) : "—"],
               ["Situação na " + nomePlataforma(v), v.encerrada_na_plataforma ? "Encerrada (detectada " + fHora(v.encerrada_detectada_em) + ")" : "Aberta"],
