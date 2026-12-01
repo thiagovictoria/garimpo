@@ -64,7 +64,7 @@ export const LISTA_COLS =
 export const PLATAFORMAS = { gupy: "Gupy", solides: "Sólides", greenhouse: "Greenhouse", ashby: "Ashby", lever: "Lever", indeed: "Indeed", firjan: "Firjan" };
 export const nomePlataforma = (v) => PLATAFORMAS[v.plataforma] || v.plataforma || "—";
 // plataformas que informam so o dia da publicacao (sem hora)
-export const soDia = (v) => v.plataforma === "solides" || v.plataforma === "indeed";
+export const soDia = (v) => v.plataforma === "solides" || v.plataforma === "indeed" || v.plataforma === "firjan";
 
 export const encerrada = (it) => !!it.vaga.encerrada_na_plataforma;
 const eliminada = (it) => it.vaga.match_recomendacao === "eliminado";
