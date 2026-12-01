@@ -77,6 +77,26 @@ function ResumoCandidaturas({ itens, paradas, onParadas }) {
   );
 }
 
+// Medidor de velocidade do card Encontradas: media de vagas novas por dia nos ultimos 7 dias
+function Medidor({ itens }) {
+  const desde = Date.now() - 7 * 864e5;
+  const n7 = itens.filter((i) => i.vaga.primeiro_visto_em && new Date(i.vaga.primeiro_visto_em).getTime() >= desde).length;
+  const media = Math.round(n7 / 7);
+  const escala = Math.max(30, Math.ceil(media / 10) * 10);   // ponteiro vai de 0 a 30 (ou mais, se passar disso)
+  const a = Math.PI * (1 - Math.min(media / escala, 1));
+  const x = 40 + 30 * Math.cos(a), y = 36 - 30 * Math.sin(a);
+  return (
+    <svg className="medidor" width="80" height="46" viewBox="0 0 80 46" role="img"
+      aria-label={`Média de ${media} vagas novas por dia nos últimos 7 dias`}>
+      <title>{`Média de ${media} vagas novas por dia nos últimos 7 dias (${n7} na semana)`}</title>
+      <path d="M10 36 A30 30 0 0 1 70 36" fill="none" stroke="var(--soft, var(--line))" strokeWidth="7" strokeLinecap="round" />
+      {media > 0 && <path d={`M10 36 A30 30 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}`} fill="none" stroke="var(--primary-text)" strokeWidth="7" strokeLinecap="round" />}
+      <text x="40" y="34" textAnchor="middle" className="medidor-n">{media}</text>
+      <text x="40" y="44" textAnchor="middle" className="medidor-l">por dia</text>
+    </svg>
+  );
+}
+
 // Os numeros do topo: Visao geral (ja filtrados pelo periodo) e Candidaturas; a aba Vagas nao tem
 export default function Resumo({ itens, aba = "visao", paradas, onParadas }) {
   if (aba === "vagas") return null;   // os botoes de situacao da aba ja mostram as contagens
@@ -98,6 +118,7 @@ export default function Resumo({ itens, aba = "visao", paradas, onParadas }) {
           <Icone nome={ic} cor={cor} />
           <div><b>{n}</b><span>{rotulo}</span></div>
           {pct && <Anel parte={n} total={itens.length} cor={cor} />}
+          {rotulo === "Encontradas" && <Medidor itens={itens} />}
         </div>
       ))}
     </section>
