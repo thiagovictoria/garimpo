@@ -46,7 +46,9 @@ function Anel({ parte, total, cor, dica = "das vagas encontradas" }) {
 // Segue todos os filtros do painel: as vagas ja chegam filtradas (plataforma, periodo, graficos, busca)
 // e a janela de dias vem do Periodo do topo (ou do mes/dia clicado no grafico). A janela comeca, no maximo,
 // no dia da primeira vaga filtrada (ex.: uma plataforma nova nao e diluida por dias sem coleta).
-// Se a janela inclui hoje, o anel enche conforme hoje chega na media; senao fica cheio.
+// Conta so DIAS UTEIS (seg a sex): vagas publicadas no fim de semana sao descartadas na coleta,
+// entao sabado e domingo nao entram na divisao.
+// Se a janela inclui hoje (dia util), o anel enche conforme hoje chega na media; senao fica cheio.
 function janelaDias(periodo, tempo) {
   const zero = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
   const hoje = zero(Date.now());
@@ -68,15 +70,18 @@ function AnelRitmo({ itens, cor, periodo = "7", tempo = null }) {
   let [ini, fim] = janelaDias(periodo, tempo).map((d) => d.getTime());
   const datas = itens.map((i) => i.vaga.primeiro_visto_em || i.vaga.publicado_em).filter(Boolean).map(dia);
   if (datas.length) ini = Math.max(ini, Math.min(...datas));
-  const dias = Math.max(1, Math.round((fim - ini) / 864e5) + 1);
+  let dias = 0;
+  for (let t = ini; t <= fim; t += 864e5) { const w = new Date(t).getDay(); if (w !== 0 && w !== 6) dias++; }
+  dias = Math.max(1, dias);
   const bruto = itens.length / dias;
   const media = bruto >= 10 ? Math.round(bruto) : Math.round(bruto * 10) / 10;
   const mostra = String(media).replace(".", ",");
   const deHoje = datas.filter((t) => t === hoje).length;
-  const temHoje = fim >= hoje;
+  const hojeUtil = ![0, 6].includes(new Date(hoje).getDay());
+  const temHoje = fim >= hoje && hojeUtil;
   const p = !itens.length ? 0 : temHoje ? (bruto ? Math.min(deHoje / bruto, 1) : 0) : 1;
   const r = 19, c = 2 * Math.PI * r;
-  const dica = `Média de ${mostra} vagas por dia em ${dias} ${dias === 1 ? "dia" : "dias"}`
+  const dica = `Média de ${mostra} vagas por dia útil em ${dias} ${dias === 1 ? "dia útil" : "dias úteis"}`
     + (temHoje ? ` · hoje: ${deHoje}` : "");
   return (
     <div className="anel ritmo" title={dica} aria-label={dica}>
