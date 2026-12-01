@@ -5,7 +5,22 @@ const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "o
 const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 const dd = (n) => String(n).padStart(2, "0");
 
-export const dataVista = (it) => new Date(it.vaga.primeiro_visto_em || it.vaga.publicado_em);
+// Data usada para colocar a vaga no tempo (graficos, Periodo, media do card Encontradas): quando foi encontrada.
+// Vaga encontrada no FIM DE SEMANA (ex.: carga manual num domingo) vai para a data de PUBLICACAO, se ela for de
+// ate 7 dias antes e cair em dia util; senao, para o dia util anterior. As datas das suas acoes nao mudam.
+const fimDeSemana = (d) => d.getDay() === 0 || d.getDay() === 6;
+export const dataVista = (it) => {
+  const achou = new Date(it.vaga.primeiro_visto_em || it.vaga.publicado_em);
+  if (!fimDeSemana(achou)) return achou;
+  let pub = it.vaga.publicado_em ? new Date(it.vaga.publicado_em) : null;
+  // plataformas que so informam o dia (ex.: Indeed) gravam 00:00 UTC: tratar como esse dia no horario local
+  if (pub && !pub.getUTCHours() && !pub.getUTCMinutes() && !pub.getUTCSeconds())
+    pub = new Date(pub.getUTCFullYear(), pub.getUTCMonth(), pub.getUTCDate(), 12);
+  if (pub && pub <= achou && achou - pub <= 7 * 864e5 && !fimDeSemana(pub)) return pub;
+  const d = new Date(achou);
+  while (fimDeSemana(d)) d.setDate(d.getDate() - 1);
+  return d;
+};
 
 // Categorias do grafico conforme o periodo: dias (14 ou 30) ou os 12 meses de um ano
 export function montarPeriodo(periodo) {
