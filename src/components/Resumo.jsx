@@ -68,7 +68,9 @@ function AnelRitmo({ itens, cor, periodo = "7", tempo = null }) {
   const dia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
   const hoje = dia(Date.now());
   let [ini, fim] = janelaDias(periodo, tempo).map((d) => d.getTime());
-  const datas = itens.map((i) => i.vaga.primeiro_visto_em || i.vaga.publicado_em).filter(Boolean).map(dia);
+  // so vagas encontradas em dia util (cargas manuais de fim de semana ficam no total do card, nao na media)
+  const util = (t) => { const w = new Date(t).getDay(); return w !== 0 && w !== 6; };
+  const datas = itens.map((i) => i.vaga.primeiro_visto_em || i.vaga.publicado_em).filter(Boolean).map(dia).filter(util);
   if (datas.length) ini = Math.max(ini, Math.min(...datas));
   let uteis = 0;
   for (let t = ini; t <= fim; t += 864e5) { const w = new Date(t).getDay(); if (w !== 0 && w !== 6) uteis++; }
@@ -79,7 +81,7 @@ function AnelRitmo({ itens, cor, periodo = "7", tempo = null }) {
   const a = new Date(ini), b = new Date(fim);
   const unidades = escala === "dia" ? uteis : escala === "sem" ? Math.max(1, uteis / 5)
     : Math.max(1, (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1);
-  const bruto = itens.length / unidades;
+  const bruto = datas.filter((t) => t >= ini && t <= fim).length / unidades;
   const media = bruto >= 10 ? Math.round(bruto) : Math.round(bruto * 10) / 10;
   const mostra = String(media).replace(".", ",");
   // parte "de agora": hoje, esta semana (desde segunda) ou este mes
@@ -90,7 +92,7 @@ function AnelRitmo({ itens, cor, periodo = "7", tempo = null }) {
   const atual = datas.filter((t) => t >= desde && t <= hoje).length;
   const hojeUtil = ![0, 6].includes(agora.getDay());
   const temAgora = fim >= hoje && (escala !== "dia" || hojeUtil);
-  const p = !itens.length ? 0 : temAgora ? (bruto ? Math.min(atual / bruto, 1) : 0) : 1;
+  const p = !datas.length ? 0 : temAgora ? (bruto ? Math.min(atual / bruto, 1) : 0) : 1;
   const r = 19, c = 2 * Math.PI * r;
   const nome = { dia: ["/dia", "por dia útil", "hoje"], sem: ["/sem", "por semana", "nesta semana"],
     mes: ["/mês", "por mês", "neste mês"] }[escala];
