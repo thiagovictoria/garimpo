@@ -42,6 +42,34 @@ function Anel({ parte, total, cor, dica = "das vagas encontradas" }) {
   );
 }
 
+// Ritmo do card Encontradas: media de vagas por dia nos ultimos 7 dias (no centro);
+// o anel enche conforme o dia de hoje chega nessa media
+function AnelRitmo({ itens, cor }) {
+  const dia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+  const hoje = dia(Date.now()), inicio = hoje - 6 * 864e5;
+  let semana = 0, deHoje = 0;
+  for (const i of itens) {
+    const t = i.vaga.primeiro_visto_em && dia(i.vaga.primeiro_visto_em);
+    if (t >= inicio) semana++;
+    if (t === hoje) deHoje++;
+  }
+  const media = Math.round(semana / 7);
+  const p = media ? Math.min(deHoje / media, 1) : 0;
+  const r = 19, c = 2 * Math.PI * r;
+  const dica = `Média de ${media} vagas por dia nos últimos 7 dias · hoje: ${deHoje}`;
+  return (
+    <div className="anel ritmo" title={dica} aria-label={dica}>
+      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r={r} fill="none" stroke="var(--line)" strokeWidth="4" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke={cor} strokeWidth="4" strokeLinecap="round"
+          strokeDasharray={`${p * c} ${c}`} transform="rotate(-90 24 24)"
+          style={{ transition: "stroke-dasharray .6s ease" }} />
+      </svg>
+      <span>{media}<small>/dia</small></span>
+    </div>
+  );
+}
+
 // Aba Candidaturas: numeros do processo seletivo (so as vagas em que voce se inscreveu)
 function ResumoCandidaturas({ itens, paradas, onParadas }) {
   const insc = itens.filter((i) => (ETAPA[i.status] ?? 0) >= 2);
@@ -117,7 +145,8 @@ export default function Resumo({ itens, aba = "visao", paradas, onParadas }) {
         <div className="kpi" key={rotulo}>
           <Icone nome={ic} cor={cor} />
           <div><b>{n}</b><span>{rotulo}</span></div>
-          {pct && <Anel parte={n} total={itens.length} cor={cor} />}
+          {rotulo === "Encontradas" ? <AnelRitmo itens={itens} cor={cor} />
+            : pct && <Anel parte={n} total={itens.length} cor={cor} />}
           {rotulo === "Encontradas" && <Medidor itens={itens} />}
         </div>
       ))}
