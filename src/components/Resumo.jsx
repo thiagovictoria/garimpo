@@ -49,8 +49,7 @@ function Anel({ parte, total, cor, dica = "das vagas encontradas" }) {
 // no dia da primeira vaga filtrada (ex.: uma plataforma nova nao e diluida por dias sem coleta).
 // Conta so DIAS UTEIS (seg a sex): a coleta so roda em dia util e o que foi publicado no fim de semana
 // entra na segunda (ver dataVista), entao sabado e domingo nao entram na divisao.
-// Se a janela inclui hoje (dia util), a barra mostra a parcial de agora (hoje/semana/mes) com um traco na media;
-// senao mostra so a media.
+// Se a janela inclui hoje (dia util), o anel enche conforme hoje chega na media; senao fica cheio.
 function janelaDias(periodo, tempo) {
   const zero = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
   const hoje = zero(Date.now());
@@ -66,7 +65,7 @@ function janelaDias(periodo, tempo) {
   return [ini, fim < hoje ? fim : hoje];
 }
 
-function RitmoBarra({ itens, cor, periodo = "7", tempo = null }) {
+function AnelRitmo({ itens, cor, periodo = "7", tempo = null }) {
   const dia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
   const hoje = dia(Date.now());
   let [ini, fim] = janelaDias(periodo, tempo).map((d) => d.getTime());
@@ -94,29 +93,23 @@ function RitmoBarra({ itens, cor, periodo = "7", tempo = null }) {
   const atual = datas.filter((t) => t >= desde && t <= hoje).length;
   const hojeUtil = ![0, 6].includes(agora.getDay());
   const temAgora = fim >= hoje && (escala !== "dia" || hojeUtil);
+  const p = !datas.length ? 0 : temAgora ? (bruto ? Math.min(atual / bruto, 1) : 0) : 1;
+  const r = 19, c = 2 * Math.PI * r;
   const nome = { dia: ["/dia", "por dia útil", "hoje"], sem: ["/sem", "por semana", "nesta semana"],
     mes: ["/mês", "por mês", "neste mês"] }[escala];
   const qtd = escala === "dia" ? `${uteis} ${uteis === 1 ? "dia útil" : "dias úteis"}`
     : escala === "sem" ? `${String(Math.round(unidades * 10) / 10).replace(".", ",")} semanas`
     : `${unidades} ${unidades === 1 ? "mês" : "meses"}`;
   const dica = `Média de ${mostra} vagas ${nome[1]} (${qtd})` + (temAgora ? ` · ${nome[2]}: ${atual}` : "");
-  // barra: parcial de agora (hoje/semana/mes) e um traco na media. Escala com folga para o traco nao colar na borda.
-  const teto = Math.max(atual, bruto) * 1.15 || 1;
-  const larg = temAgora ? Math.min(100, (atual / teto) * 100) : 0;
-  const marca = Math.min(100, (bruto / teto) * 100);
   return (
-    <div className="ritmo-barra" title={dica} aria-label={dica}>
-      <div className="rb-txt">
-        {temAgora
-          ? <>{nome[2]}: <strong>{atual}</strong> · média {mostra}</>
-          : <>média <strong>{mostra}</strong> {nome[1]}</>}
-      </div>
-      {temAgora && datas.length > 0 && (
-        <div className="rb-trilho">
-          <div className="rb-fill" style={{ width: `${larg}%`, background: cor }} />
-          <div className="rb-marca" style={{ left: `${marca}%` }} />
-        </div>
-      )}
+    <div className="anel ritmo" title={dica} aria-label={dica}>
+      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r={r} fill="none" stroke="var(--line)" strokeWidth="4" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke={cor} strokeWidth="4" strokeLinecap="round"
+          strokeDasharray={`${p * c} ${c}`} transform="rotate(-90 24 24)"
+          style={{ transition: "stroke-dasharray .6s ease" }} />
+      </svg>
+      <span>{mostra}<small>{nome[0]}</small></span>
     </div>
   );
 }
@@ -176,7 +169,7 @@ export default function Resumo({ itens, aba = "visao", paradas, onParadas, perio
         <div className="kpi" key={rotulo}>
           <Icone nome={ic} cor={cor} />
           <div><b>{n}</b><span>{rotulo}</span></div>
-          {rotulo === "Encontradas" ? <RitmoBarra itens={itens} cor={cor} periodo={periodo} tempo={tempo} />
+          {rotulo === "Encontradas" ? <AnelRitmo itens={itens} cor={cor} periodo={periodo} tempo={tempo} />
             : pct && <Anel parte={n} total={itens.length} cor={cor} />}
         </div>
       ))}
