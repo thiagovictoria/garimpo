@@ -315,7 +315,7 @@ export default function App() {
         </div>
       </header>
       {/* numeros do topo: Visao geral (periodo e filtros dos graficos) e Candidaturas (processo seletivo); Vagas nao tem */}
-      <Resumo aba={aba} itens={aba === "visao" ? itensVisao : aba === "candidaturas" ? aplicarSelecao(itens, periodo, selAba) : itens} paradas={paradas} onParadas={setParadas} />
+      <Resumo aba={aba} itens={aba === "visao" ? itensVisao : aba === "candidaturas" ? aplicarSelecao(itens, periodo, selAba) : itens} paradas={paradas} onParadas={setParadas} periodo={periodo} tempo={sel.tempo} />
 
       {/* filtros ativos: barra flutuante no rodape, igual em todas as paginas */}
       {ativosLista.length > 0 && (
