@@ -42,7 +42,7 @@ function Anel({ parte, total, cor, dica = "das vagas encontradas" }) {
   );
 }
 
-// Ritmo do card Encontradas: media de vagas por dia na janela que esta valendo (no centro).
+// Ritmo do card Encontradas: media de vagas na janela que esta valendo (no centro), na escala do Periodo.
 // Segue todos os filtros do painel: as vagas ja chegam filtradas (plataforma, periodo, graficos, busca)
 // e a janela de dias vem do Periodo do topo (ou do mes/dia clicado no grafico). A janela comeca, no maximo,
 // no dia da primeira vaga filtrada (ex.: uma plataforma nova nao e diluida por dias sem coleta).
@@ -70,19 +70,34 @@ function AnelRitmo({ itens, cor, periodo = "7", tempo = null }) {
   let [ini, fim] = janelaDias(periodo, tempo).map((d) => d.getTime());
   const datas = itens.map((i) => i.vaga.primeiro_visto_em || i.vaga.publicado_em).filter(Boolean).map(dia);
   if (datas.length) ini = Math.max(ini, Math.min(...datas));
-  let dias = 0;
-  for (let t = ini; t <= fim; t += 864e5) { const w = new Date(t).getDay(); if (w !== 0 && w !== 6) dias++; }
-  dias = Math.max(1, dias);
-  const bruto = itens.length / dias;
+  let uteis = 0;
+  for (let t = ini; t <= fim; t += 864e5) { const w = new Date(t).getDay(); if (w !== 0 && w !== 6) uteis++; }
+  uteis = Math.max(1, uteis);
+  // escala do anel acompanha o Periodo: 7 dias -> por dia util; 30 dias -> por semana; ano -> por mes
+  // (um dia ou mes clicado no grafico volta para "por dia util")
+  const escala = tempo != null || periodo === "7" ? "dia" : periodo === "30" ? "sem" : "mes";
+  const a = new Date(ini), b = new Date(fim);
+  const unidades = escala === "dia" ? uteis : escala === "sem" ? Math.max(1, uteis / 5)
+    : Math.max(1, (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1);
+  const bruto = itens.length / unidades;
   const media = bruto >= 10 ? Math.round(bruto) : Math.round(bruto * 10) / 10;
   const mostra = String(media).replace(".", ",");
-  const deHoje = datas.filter((t) => t === hoje).length;
-  const hojeUtil = ![0, 6].includes(new Date(hoje).getDay());
-  const temHoje = fim >= hoje && hojeUtil;
-  const p = !itens.length ? 0 : temHoje ? (bruto ? Math.min(deHoje / bruto, 1) : 0) : 1;
+  // parte "de agora": hoje, esta semana (desde segunda) ou este mes
+  const agora = new Date(hoje);
+  const desde = escala === "dia" ? hoje
+    : escala === "sem" ? hoje - ((agora.getDay() + 6) % 7) * 864e5
+    : new Date(agora.getFullYear(), agora.getMonth(), 1).getTime();
+  const atual = datas.filter((t) => t >= desde && t <= hoje).length;
+  const hojeUtil = ![0, 6].includes(agora.getDay());
+  const temAgora = fim >= hoje && (escala !== "dia" || hojeUtil);
+  const p = !itens.length ? 0 : temAgora ? (bruto ? Math.min(atual / bruto, 1) : 0) : 1;
   const r = 19, c = 2 * Math.PI * r;
-  const dica = `Média de ${mostra} vagas por dia útil em ${dias} ${dias === 1 ? "dia útil" : "dias úteis"}`
-    + (temHoje ? ` · hoje: ${deHoje}` : "");
+  const nome = { dia: ["/dia", "por dia útil", "hoje"], sem: ["/sem", "por semana", "nesta semana"],
+    mes: ["/mês", "por mês", "neste mês"] }[escala];
+  const qtd = escala === "dia" ? `${uteis} ${uteis === 1 ? "dia útil" : "dias úteis"}`
+    : escala === "sem" ? `${String(Math.round(unidades * 10) / 10).replace(".", ",")} semanas`
+    : `${unidades} ${unidades === 1 ? "mês" : "meses"}`;
+  const dica = `Média de ${mostra} vagas ${nome[1]} (${qtd})` + (temAgora ? ` · ${nome[2]}: ${atual}` : "");
   return (
     <div className="anel ritmo" title={dica} aria-label={dica}>
       <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
@@ -91,7 +106,7 @@ function AnelRitmo({ itens, cor, periodo = "7", tempo = null }) {
           strokeDasharray={`${p * c} ${c}`} transform="rotate(-90 24 24)"
           style={{ transition: "stroke-dasharray .6s ease" }} />
       </svg>
-      <span>{mostra}<small>/dia</small></span>
+      <span>{mostra}<small>{nome[0]}</small></span>
     </div>
   );
 }
