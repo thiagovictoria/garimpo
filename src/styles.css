@@ -419,3 +419,4 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .kpi .medidor{margin-left:auto;flex:none;overflow:visible}
 .medidor-n{fill:var(--ink);font:700 14px Manrope,sans-serif;font-variant-numeric:tabular-nums}
 .medidor-l{fill:var(--faint);font:500 8px Inter,sans-serif}
+.kpi .anel.ritmo span{display:flex;flex-direction:column;align-items:center;line-height:1}.kpi .anel.ritmo small{margin:2px 0 0;font-size:8px}
