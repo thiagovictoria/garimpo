@@ -48,7 +48,9 @@ export default function VagaLinha({ it, onMudar, onAbrir }) {
           <span className="pill">{local}</span>
           {modelo && modelo !== local && <span className="pill">{modelo}</span>}
           <span className="pill">{fSal(v)}</span>
-          <span className="pill">Publicada {soDia(v) ? "em " + fData(v.publicado_em) : fRel(v.publicado_em)}</span>
+          {v.publicado_em
+            ? <span className="pill">Publicada {soDia(v) ? "em " + fData(v.publicado_em) : fRel(v.publicado_em)}</span>
+            : <span className="pill">Publicação não informada</span>}
           {fechada && <span className="pill alert">Encerrada {fData(v.encerrada_detectada_em)}</span>}
           {v.prazo_inscricao && <span className="pill">Prazo {fData(v.prazo_inscricao)}</span>}
           {it.data_inscricao && <span className="pill">Inscrita em {fData(it.data_inscricao)}</span>}
