@@ -1,3 +1,4 @@
+import { dataVista } from "../periodo.js";
 import { DIAS_PARADA, ETAPA, SITUACOES, parada } from "../config.js";
 
 const AVANCOU = ["case", "entrevista", "proposta", "contratado"];
@@ -68,9 +69,9 @@ function AnelRitmo({ itens, cor, periodo = "7", tempo = null }) {
   const dia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
   const hoje = dia(Date.now());
   let [ini, fim] = janelaDias(periodo, tempo).map((d) => d.getTime());
-  // so vagas encontradas em dia util (cargas manuais de fim de semana ficam no total do card, nao na media)
+  // data de cada vaga no tempo (fim de semana ja vai para um dia util: ver dataVista); so dias uteis contam
   const util = (t) => { const w = new Date(t).getDay(); return w !== 0 && w !== 6; };
-  const datas = itens.map((i) => i.vaga.primeiro_visto_em || i.vaga.publicado_em).filter(Boolean).map(dia).filter(util);
+  const datas = itens.map((i) => dia(dataVista(i))).filter(util);
   if (datas.length) ini = Math.max(ini, Math.min(...datas));
   let uteis = 0;
   for (let t = ini; t <= fim; t += 864e5) { const w = new Date(t).getDay(); if (w !== 0 && w !== 6) uteis++; }
