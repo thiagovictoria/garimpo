@@ -294,7 +294,9 @@ export default function App() {
                         const st = !e ? "sem" : e.sucesso === false ? "erro" : "ok";
                         return (
                           <div key={p} className={"coleta " + st}>
-                            <span className="ic" aria-hidden="true">{st === "ok" ? "✓" : st === "erro" ? "✕" : "–"}</span>
+                            <span className="ic" aria-hidden="true">{st === "ok"
+                              ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                              : st === "erro" ? "✕" : "–"}</span>
                             <span className="nome">{PLATAFORMAS[p]}</span>
                             <span className="hora">{quando ? hm(quando) : "sem coleta"}</span>
                             <span className="rel">{st === "erro" ? "falhou" : quando ? atras(quando) : ""}</span>

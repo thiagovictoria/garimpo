@@ -113,15 +113,15 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .coleta{display:grid;grid-template-columns:22px 1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--mata-2);border:1px solid #234d41}
 .coleta .ic{grid-row:1/3;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--s1) 22%,transparent);color:var(--s1)}
 .coleta.erro .ic{background:var(--alert-soft);color:var(--alert-ink)}
-/* ok: "respiracao" continua e suave; cada cartao defasado para o movimento passar pela lista */
-.coleta.ok .ic{animation:coleta-respira 3.2s ease-in-out infinite}
-.coleta.ok:nth-child(2) .ic{animation-delay:.25s}.coleta.ok:nth-child(3) .ic{animation-delay:.5s}
-.coleta.ok:nth-child(4) .ic{animation-delay:.75s}.coleta.ok:nth-child(5) .ic{animation-delay:1s}
-.coleta.ok:nth-child(6) .ic{animation-delay:1.25s}.coleta.ok:nth-child(7) .ic{animation-delay:1.5s}
-.coleta.ok:nth-child(8) .ic{animation-delay:1.75s}
-@keyframes coleta-respira{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--s1) 0%,transparent);background:color-mix(in srgb,var(--s1) 22%,transparent)}
-  50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--s1) 16%,transparent);background:color-mix(in srgb,var(--s1) 34%,transparent)}}
-@media (prefers-reduced-motion:reduce){.coleta.ok .ic{animation:none}}
+/* ok: o check se desenha em loop continuo; cada cartao defasado para o movimento passar pela lista */
+.coleta.ok .ic svg{width:13px;height:13px}
+.coleta.ok .ic path{stroke-dasharray:24;stroke-dashoffset:0;animation:coleta-risca 2.6s ease-in-out infinite}
+.coleta.ok:nth-child(2) .ic path{animation-delay:.2s}.coleta.ok:nth-child(3) .ic path{animation-delay:.4s}
+.coleta.ok:nth-child(4) .ic path{animation-delay:.6s}.coleta.ok:nth-child(5) .ic path{animation-delay:.8s}
+.coleta.ok:nth-child(6) .ic path{animation-delay:1s}.coleta.ok:nth-child(7) .ic path{animation-delay:1.2s}
+.coleta.ok:nth-child(8) .ic path{animation-delay:1.4s}
+@keyframes coleta-risca{0%{stroke-dashoffset:24}35%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.coleta.ok .ic path{animation:none}}
 .coleta.sem .ic{background:var(--line);color:var(--mute)}
 .coleta .nome{font-weight:600;color:var(--ink)}
 .coleta .hora{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
