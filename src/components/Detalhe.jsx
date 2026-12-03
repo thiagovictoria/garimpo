@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { COR_REC, CRIT, ESCOLHAS_STATUS, STATUS, nomePlataforma, sb, soDia } from "../config.js";
+import { COR_REC, CRIT, ESCOLHAS_STATUS, STATUS, linkVaga, nomePlataforma, sb, soDia } from "../config.js";
 import { fData, fHora, fLocal, fModalidade, fSal } from "../format.js";
 import { Anel } from "./graficos.jsx";
 import { Recomendacao } from "./VagaLinha.jsx";
@@ -10,7 +10,7 @@ function Lista({ itens }) {
 }
 
 // Painel lateral com tudo sobre a vaga e o formulario da candidatura
-export default function Detalhe({ it, onFechar, onSalvar, aviso }) {
+export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso }) {
   const dlg = useRef(null);
   const v = it.vaga;
   const [descricao, setDescricao] = useState("Carregando…");
@@ -22,6 +22,26 @@ export default function Detalhe({ it, onFechar, onSalvar, aviso }) {
     obs: it.observacoes || "",
   });
   const [salvando, setSalvando] = useState(false);
+  // correcao manual do link de inscricao (fica na candidatura; os robos nunca mexem)
+  const [editLink, setEditLink] = useState(false);
+  const [novoLink, setNovoLink] = useState("");
+  const [erroLink, setErroLink] = useState("");
+  const [verOriginal, setVerOriginal] = useState(false);
+
+  function abrirEdicao() {
+    setNovoLink(it.link_correto || "");
+    setErroLink("");
+    setEditLink(true);
+  }
+  async function salvarLink(e) {
+    e.preventDefault();
+    const url = novoLink.trim();
+    if (!/^https?:\/\/\S+\.\S+/i.test(url)) { setErroLink("Cole um endereço completo, começando com https://"); return; }
+    if (await onLink(it, url)) setEditLink(false);
+  }
+  async function removerLink() {
+    if (await onLink(it, null)) { setEditLink(false); setVerOriginal(false); }
+  }
 
   async function carregarHistorico() {
     const { data } = await sb
@@ -75,8 +95,28 @@ export default function Detalhe({ it, onFechar, onSalvar, aviso }) {
               <span className="pill">{fSal(v)}</span>
             </div>
             <p style={{ margin: "10px 0 0" }}>
-              <a className="link" href={v.link} target="_blank" rel="noopener noreferrer">Abrir vaga na {nomePlataforma(v)} ↗</a>
+              <a className="link" href={linkVaga(it)} target="_blank" rel="noopener noreferrer">Abrir vaga na {nomePlataforma(v)} ↗</a>
+              {it.link_correto
+                ? <span className="link-tag" title={it.link_corrigido_em ? "Corrigido em " + fData(it.link_corrigido_em) : undefined}>link corrigido por você</span>
+                : !editLink && <button type="button" className="link-fix" onClick={abrirEdicao}>Link com problema? Corrigir</button>}
             </p>
+            {it.link_correto && !editLink && (
+              <p className="link-acoes">
+                <button type="button" onClick={abrirEdicao}>Editar</button> ·{" "}
+                <button type="button" onClick={() => setVerOriginal(!verOriginal)}>{verOriginal ? "Ocultar link original" : "Ver link original"}</button> ·{" "}
+                <button type="button" onClick={removerLink}>Remover correção</button>
+                {verOriginal && <a className="link-orig" href={v.link} target="_blank" rel="noopener noreferrer">{v.link || "sem link"}</a>}
+              </p>
+            )}
+            {editLink && (
+              <form className="link-form" onSubmit={salvarLink} noValidate>
+                <input type="url" value={novoLink} autoFocus placeholder="https://…" aria-label="Link correto da vaga"
+                  onChange={(e) => { setNovoLink(e.target.value); setErroLink(""); }} />
+                <button className="btn sm pri" type="submit">Salvar</button>
+                <button className="btn sm" type="button" onClick={() => setEditLink(false)}>Cancelar</button>
+                <span className={"link-dica" + (erroLink ? " erro" : "")}>{erroLink || "Cole o endereço certo da vaga (começando com https://)."}</span>
+              </form>
+            )}
           </div>
         </div>
 

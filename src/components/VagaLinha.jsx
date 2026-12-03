@@ -1,4 +1,4 @@
-import { COR_REC, ESCOLHAS_STATUS, GRUPOS_CAND, REC, STATUS, encerrada, nomePlataforma, soDia } from "../config.js";
+import { COR_REC, ESCOLHAS_STATUS, GRUPOS_CAND, REC, STATUS, encerrada, nomePlataforma, soDia, linkVaga } from "../config.js";
 import { fData, fLocal, fModalidade, fRel, fSal } from "../format.js";
 import { Anel } from "./graficos.jsx";
 
@@ -63,7 +63,7 @@ export default function VagaLinha({ it, onMudar, onAbrir }) {
       </div>
       <div className="acts">
         {acoes}
-        <a className="btn sm" href={v.link} target="_blank" rel="noopener noreferrer">Abrir ↗</a>
+        <a className="btn sm" href={linkVaga(it)} target="_blank" rel="noopener noreferrer">Abrir ↗</a>
       </div>
     </article>
   );

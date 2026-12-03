@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { COR_REC, ETAPAS_KANBAN, NOME_ETAPA, colunaKanban } from "../config.js";
+import { COR_REC, ETAPAS_KANBAN, NOME_ETAPA, colunaKanban, linkVaga } from "../config.js";
 import { fData, fLocal, ms } from "../format.js";
 import { Anel } from "./graficos.jsx";
 
@@ -50,7 +50,7 @@ export default function Kanban({ itens, onMudar, onAbrir }) {
                   <select aria-label="Mover para" value={c} onChange={(e) => onMudar(it, e.target.value)}>
                     {ETAPAS_KANBAN.map((x) => <option key={x} value={x}>{NOME_ETAPA[x]}</option>)}
                   </select>
-                  <a className="btn sm" href={it.vaga.link} target="_blank" rel="noopener noreferrer">Abrir ↗</a>
+                  <a className="btn sm" href={linkVaga(it)} target="_blank" rel="noopener noreferrer">Abrir ↗</a>
                 </div>
               </article>
             ))}
