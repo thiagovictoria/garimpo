@@ -52,7 +52,9 @@ export const CRIT = {
   local: ["Local", 10],
 };
 
-export const CAND_COLS = "chave_unica,status,etapa,inscrito_por,data_inscricao,observacoes,atualizado_em";
+export const CAND_COLS = "chave_unica,status,etapa,inscrito_por,data_inscricao,observacoes,atualizado_em,link_correto,link_corrigido_em";
+// Link que o painel abre: o corrigido a mao (candidatura) ou, se nao houver, o da plataforma (vaga)
+export const linkVaga = (it) => it.link_correto || (it.vaga && it.vaga.link) || "";
 export const LISTA_COLS =
   CAND_COLS +
   ",vaga:garimpo_vagas(plataforma,titulo,empresa,cidade,estado,modalidade,tipo_contrato,salario_label,salario_min,salario_max," +

@@ -425,3 +425,16 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .filtros-ativos .chip.na{opacity:.5;text-decoration:line-through}
 
 .kpi .anel.ritmo span{display:flex;flex-direction:column;align-items:center;line-height:1}.kpi .anel.ritmo small{margin:2px 0 0;font-size:8px}
+
+/* correcao manual do link de inscricao (Detalhe) */
+.link-fix{margin-left:10px;background:none;border:0;padding:0;font:inherit;font-size:12px;color:var(--mute);text-decoration:underline dotted;cursor:pointer}
+.link-fix:hover{color:var(--ink)}
+.link-tag{margin-left:8px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--s1) 18%,transparent);color:var(--s1);white-space:nowrap}
+.link-acoes{margin:6px 0 0;font-size:12px;color:var(--mute)}
+.link-acoes button{background:none;border:0;padding:0;font:inherit;color:var(--mute);text-decoration:underline;cursor:pointer}
+.link-acoes button:hover{color:var(--ink)}
+.link-orig{display:block;margin-top:4px;word-break:break-all;color:var(--mute)}
+.link-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.link-form input{flex:1 1 260px;min-width:0}
+.link-dica{flex-basis:100%;font-size:12px;color:var(--mute)}
+.link-dica.erro{color:var(--alert-ink);font-weight:600}
