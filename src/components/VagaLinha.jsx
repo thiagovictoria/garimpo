@@ -1,4 +1,4 @@
-import { COR_REC, ESCOLHAS_STATUS, GRUPOS_CAND, REC, STATUS, encerrada, nomePlataforma, soDia, linkVaga } from "../config.js";
+import { COR_REC, ESCOLHAS_STATUS, GRUPOS_CAND, REC, STATUS, eliminada, encerrada, nomePlataforma, soDia, linkVaga } from "../config.js";
 import { fData, fLocal, fModalidade, fRel, fSal } from "../format.js";
 import { Anel } from "./graficos.jsx";
 
@@ -17,7 +17,19 @@ export default function VagaLinha({ it, onMudar, onAbrir }) {
 
   let acoes = null;
   // "Inscrito": voce se candidatou na plataforma da vaga e confirma aqui
-  if ((it.status === "nova" && !fechada) || it.status === "aprovada")
+  // eliminada pela maquina: voce aceita (Inscrever) ou confirma (Eliminar, nao conta em nada)
+  if (it.status === "nova" && eliminada(it))
+    acoes = (
+      <>
+        {!fechada && (
+          <button className="btn sm inscrever" onClick={() => onMudar(it, "em_analise")} title="Você discorda da eliminação e se candidatou: a vaga entra no funil, em análise">
+            <span className="a">Inscrever</span><span className="b">✓ Inscrito</span>
+          </button>
+        )}
+        <button className="btn sm warn" onClick={() => onMudar(it, "eliminada")} title="Confirma a eliminação: a vaga sai da revisão e não entra em nenhuma conta">Eliminar</button>
+      </>
+    );
+  else if ((it.status === "nova" && !fechada) || it.status === "aprovada")
     acoes = (
       <>
         <button className="btn sm inscrever" onClick={() => onMudar(it, "em_analise")} title="Clique depois de se candidatar na plataforma da vaga: a vaga vai para Candidaturas, em análise">
@@ -34,6 +46,8 @@ export default function VagaLinha({ it, onMudar, onAbrir }) {
         ))}
       </select>
     );
+  else if (it.status === "eliminada")
+    acoes = <button className="btn sm" onClick={() => onMudar(it, "nova")}>Voltar para revisão</button>;
   else if (it.status === "descartada")
     acoes = <button className="btn sm" onClick={() => onMudar(it, "nova")}>Voltar para avaliação</button>;
 

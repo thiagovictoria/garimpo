@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { COR_REC, CRIT, ESCOLHAS_STATUS, STATUS, linkVaga, nomePlataforma, sb, soDia } from "../config.js";
+import { COR_REC, CRIT, STATUS, escolhasStatus, linkVaga, nomePlataforma, sb, soDia } from "../config.js";
 import { fData, fHora, fLocal, fModalidade, fSal } from "../format.js";
 import { Anel } from "./graficos.jsx";
 import { Recomendacao } from "./VagaLinha.jsx";
@@ -148,7 +148,7 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso }) {
           <form className="form" onSubmit={salvar}>
             <label>Situação
               <select {...campo("status")}>
-                {ESCOLHAS_STATUS.concat(ESCOLHAS_STATUS.includes(form.status) ? [] : [form.status]).map((s) => <option key={s} value={s}>{STATUS[s]}</option>)}
+                {escolhasStatus(it).concat(escolhasStatus(it).includes(form.status) ? [] : [form.status]).map((s) => <option key={s} value={s}>{STATUS[s]}</option>)}
               </select>
             </label>
             <label>Data da inscrição<input type="date" {...campo("data")} /></label>
