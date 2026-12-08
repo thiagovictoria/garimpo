@@ -154,9 +154,8 @@ export default function Resumo({ itens, aba = "visao", paradas, onParadas, perio
   if (aba === "vagas") return null;   // os botoes de situacao da aba ja mostram as contagens
   if (aba === "candidaturas") return <ResumoCandidaturas itens={itens} paradas={paradas} onParadas={onParadas} />;
   const paraAvaliar = itens.filter(SITUACOES.avaliar.f);
-  // Desconsideradas = eliminadas + encerradas + descartadas (grupos que nao se sobrepoem)
-  const desconsideradas = itens.filter((i) =>
-    SITUACOES.eliminadas.f(i) || SITUACOES.encerradas.f(i) || SITUACOES.descartadas.f(i));
+  // Desconsideradas = encerradas + descartadas por voce (eliminadas pela maquina ficam fora de todas as contas)
+  const desconsideradas = itens.filter((i) => SITUACOES.encerradas.f(i) || SITUACOES.descartadas.f(i));
   const blocos = [
     ["lupa", "var(--mute)", itens.length, "Encontradas", false],
     ["x", "var(--alert-ink)", desconsideradas.length, "Desconsideradas", true],

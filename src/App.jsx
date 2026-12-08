@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ABAS, CAND_COLS, LISTA_COLS, PLATAFORMAS, REC, SITUACOES, STATUS, nomePlataforma, parada, sb } from "./config.js";
+import { ABAS, CAND_COLS, LISTA_COLS, PLATAFORMAS, REC, SITUACOES, STATUS, foraDoFunil, nomePlataforma, parada, sb } from "./config.js";
 import Kanban from "./components/Kanban.jsx";
 import { fLocal, fModalidade, guardar, ms } from "./format.js";
 import Login from "./components/Login.jsx";
@@ -173,13 +173,14 @@ export default function App() {
   const itensPlat = useMemo(() => (plat === "todas" ? todos : todos.filter((i) => i.vaga.plataforma === plat)), [todos, plat]);
   const anos = useMemo(() => anosDasVagas(itensPlat), [itensPlat]);
   const itens = useMemo(() => noPeriodo(itensPlat, periodo), [itensPlat, periodo]);   // plataforma + periodo
-  const todasNoPeriodo = useMemo(() => noPeriodo(todos, periodo), [todos, periodo]);   // "De onde vem" mostra todas as origens
+  const todasNoPeriodo = useMemo(() => noPeriodo(todos, periodo).filter((i) => !foraDoFunil(i)), [todos, periodo]);   // "De onde vem" mostra todas as origens
   const porSit = useMemo(() => {
     const r = {};
     for (const k in SITUACOES) r[k] = itens.filter(SITUACOES[k].f);
     return r;
   }, [itens]);
-  const itensPeriodo = itens;
+  // numeros e graficos: so o funil (sem as eliminadas pela maquina que voce nao aceitou)
+  const itensPeriodo = useMemo(() => itens.filter((i) => !foraDoFunil(i)), [itens]);
   const itensVisao = useMemo(() => aplicarSelecao(itensPeriodo, periodo, selVisao), [itensPeriodo, periodo, selVisao]);
   // Opcoes dos filtros: so o que existe na aba/situacao aberta (e combinado com os outros filtros escolhidos),
   // com a quantidade de vagas de cada opcao
@@ -236,7 +237,7 @@ export default function App() {
   const vazio = filtrando
     ? "Nada encontrado com esses filtros. Veja os filtros ativos no rodapé."
     : aba === "candidaturas" ? "Nenhuma candidatura ainda. Depois de se candidatar na plataforma da vaga, clique em “Inscrito” na vaga."
-    : { avaliar: "Nenhuma vaga esperando avaliação.", eliminadas: "Nenhuma vaga eliminada.", encerradas: "Nenhuma vaga encerrada antes de você decidir.", descartadas: "Nenhuma vaga descartada." }[sit];
+    : { avaliar: "Nenhuma vaga esperando avaliação.", eliminadas: "Nenhuma vaga eliminada esperando revisão.", encerradas: "Nenhuma vaga encerrada antes de você decidir.", descartadas: "Nenhuma vaga descartada." }[sit];
   const limpar = () => { setSelVisao(semSelecao()); setParadas(false); escolherPlat("todas"); };
   // situacao mostrada no pontinho do botao da conta
   const algumaFalhou = Object.values(ultimas).some((e) => e && e.sucesso === false);

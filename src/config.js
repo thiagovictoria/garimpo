@@ -16,12 +16,13 @@ export const STATUS = {
   proposta: "Proposta",
   contratado: "Contratado",
   descartada: "Descartada",
+  eliminada: "Eliminada",
   reprovado: "Não avançou",
   sem_retorno: "Sem retorno",
 };
 export const PIPE = ["aprovada", "inscrita", "em_analise", "case", "entrevista", "proposta", "contratado"];
 export const EM_PROCESSO = ["inscrita", "em_analise", "case", "entrevista", "proposta"];
-export const FIM = ["descartada", "reprovado", "sem_retorno"];
+export const FIM = ["descartada", "eliminada", "reprovado", "sem_retorno"];
 export const GRUPOS_CAND = [...PIPE, "reprovado", "sem_retorno"];
 // Candidatura "parada": ainda aguardando retorno e sem nenhuma atualizacao ha DIAS_PARADA dias ou mais
 export const DIAS_PARADA = 21;
@@ -35,9 +36,12 @@ export const colunaKanban = (status) =>
   ({ aprovada: "em_analise", inscrita: "em_analise", em_analise: "em_analise", case: "case", entrevista: "entrevista",
      proposta: "entrevista", contratado: "contratado", reprovado: "reprovado", sem_retorno: "reprovado" })[status] || null;
 // escolhas no detalhe da vaga: voltar para avaliar, as etapas do kanban ou descartar
+// (vaga eliminada pela maquina: "Eliminar" no lugar de "Descartar")
 export const ESCOLHAS_STATUS = ["nova", ...ETAPAS_KANBAN, "descartada"];
+export const escolhasStatus = (it) => it.vaga?.match_recomendacao === "eliminado"
+  ? ESCOLHAS_STATUS.map((s) => (s === "descartada" ? "eliminada" : s)) : ESCOLHAS_STATUS;
 // ate que etapa cada situacao chegou (reprovado e sem retorno: ao menos inscrito)
-export const ETAPA = { nova: 0, descartada: 0, aprovada: 1, inscrita: 2, reprovado: 2, sem_retorno: 2, em_analise: 3, case: 4, entrevista: 4, proposta: 5, contratado: 6 };
+export const ETAPA = { nova: 0, descartada: 0, eliminada: 0, aprovada: 1, inscrita: 2, reprovado: 2, sem_retorno: 2, em_analise: 3, case: 4, entrevista: 4, proposta: 5, contratado: 6 };
 export const REC = { candidatar: "Candidatar", avaliar: "Avaliar", pular: "Pular", eliminado: "Eliminado" };
 // cores validadas para daltonismo (claro e escuro), definidas em styles.css
 export const COR_REC = { candidatar: "var(--s1)", avaliar: "var(--s2)", pular: "var(--s3)", eliminado: "var(--s4)" };
@@ -69,13 +73,18 @@ export const nomePlataforma = (v) => PLATAFORMAS[v.plataforma] || v.plataforma |
 export const soDia = (v) => v.plataforma === "solides" || v.plataforma === "indeed" || v.plataforma === "firjan";
 
 export const encerrada = (it) => !!it.vaga.encerrada_na_plataforma;
-const eliminada = (it) => it.vaga.match_recomendacao === "eliminado";
+export const eliminada = (it) => it.vaga.match_recomendacao === "eliminado";
+// Vaga eliminada pela maquina (filtro ou IA) fica FORA do funil: nao conta em Encontradas, Desconsideradas
+// nem Inscricoes, enquanto espera revisao (status "nova") ou depois que voce confirma ("eliminada").
+// So entra no funil se voce aceitar (Inscrever).
+export const foraDoFunil = (it) => it.status === "eliminada" || (it.status === "nova" && eliminada(it));
 
 // Situacao de cada vaga que ainda nao virou candidatura (os grupos nao se sobrepoem)
+// "Eliminadas" = so as que esperam sua revisao (fora das contas)
 export const SITUACOES = {
   avaliar: { nome: "Para avaliar", f: (it) => it.status === "nova" && !encerrada(it) && !eliminada(it) },
-  eliminadas: { nome: "Eliminadas", f: (it) => it.status === "nova" && !encerrada(it) && eliminada(it) },
-  encerradas: { nome: "Encerradas", f: (it) => it.status === "nova" && encerrada(it) },
+  eliminadas: { nome: "Eliminadas", f: (it) => it.status === "nova" && eliminada(it) },
+  encerradas: { nome: "Encerradas", f: (it) => it.status === "nova" && encerrada(it) && !eliminada(it) },
   descartadas: { nome: "Descartadas", f: (it) => it.status === "descartada" },
 };
 export const ABAS = {
