@@ -83,7 +83,7 @@ export default function VagaLinha({ it, onMudar, onAbrir, onJuntar, onNaoRepetid
             ))}
           </div>
         )}
-        {it.possivel && it.status === "nova" && (
+        {it.possivel && (
           <div className="possivel">
             <span>⚠️ <b>Possível repetida</b> de: {it.possivel.vaga.titulo} · {it.possivel.vaga.empresa} ({nomePlataforma(it.possivel.vaga)}, {STATUS[it.possivel.status] || it.possivel.status})</span>
             <span className="possivel-acoes">
