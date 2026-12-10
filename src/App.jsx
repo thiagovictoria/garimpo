@@ -423,6 +423,7 @@ export default function App() {
           onSalvar={(it, status, extra) => mudar(it, status, extra, true)}
           todos={itens}
           onJuntar={juntar}
+          onNaoRepetida={naoRepetida}
           onLink={async (it, link) => {
             const ok = await gravar(it.chave_unica, { link_correto: link, link_corrigido_em: link ? new Date().toISOString() : null });
             if (ok) avisar(link ? "Link corrigido" : "Correção removida: volta o link da plataforma");

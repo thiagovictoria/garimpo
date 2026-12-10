@@ -10,7 +10,7 @@ function Lista({ itens }) {
 }
 
 // Painel lateral com tudo sobre a vaga e o formulario da candidatura
-export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos = [], onJuntar }) {
+export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos = [], onJuntar, onNaoRepetida }) {
   const dlg = useRef(null);
   const v = it.vaga;
   const [descricao, setDescricao] = useState("Carregando…");
@@ -127,6 +127,15 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
                   </span>
                 ))}
               </p>
+            )}
+            {it.possivel && (
+              <div className="possivel">
+                <span>⚠️ <b>Possível repetida</b> de: {it.possivel.vaga.titulo} · {it.possivel.vaga.empresa} ({nomePlataforma(it.possivel.vaga)}, {STATUS[it.possivel.status] || it.possivel.status})</span>
+                <span className="possivel-acoes">
+                  <button type="button" className="btn sm" onClick={() => onJuntar(it, it.possivel)}>É a mesma</button>
+                  <button type="button" className="btn sm" onClick={() => onNaoRepetida(it)}>Não é</button>
+                </span>
+              </div>
             )}
             {!repAberto
               ? <p style={{ margin: "6px 0 0" }}><button type="button" className="link-fix" onClick={() => setRepAberto(true)}>Já vi essa vaga em outra plataforma? Juntar</button></p>

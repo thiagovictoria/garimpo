@@ -450,3 +450,4 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .rep-box{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;display:grid;gap:8px}
 .rep-topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .rep-item{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;padding:6px 0;border-top:1px solid var(--line)}
+.kpossivel{cursor:pointer;border:none;font:inherit;font-size:12px}

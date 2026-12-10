@@ -45,6 +45,10 @@ export default function Kanban({ itens, onMudar, onAbrir }) {
                   </div>
                 </div>
                 {it.data_inscricao && <span className="pill">Inscrito em {fData(it.data_inscricao)}</span>}
+                {it.possivel && (
+                  <button type="button" className="pill alert kpossivel" onClick={() => onAbrir(it)}
+                    title={"Possível repetida de: " + it.possivel.vaga.titulo + " · " + (it.possivel.vaga.empresa || "")}>⚠️ Possível repetida</button>
+                )}
                 {it.etapa && <p className="knota">{it.etapa}</p>}
                 <div className="kpe">
                   <select aria-label="Mover para" value={c} onChange={(e) => onMudar(it, e.target.value)}>
