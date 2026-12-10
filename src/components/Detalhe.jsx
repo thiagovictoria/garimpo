@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { COR_REC, CRIT, STATUS, escolhasStatus, linkVaga, nomePlataforma, sb, soDia } from "../config.js";
+import { COR_REC, CRIT, STATUS, escolhasStatus, linkVaga, nomePlataforma, sb, similaridade, soDia } from "../config.js";
 import { fData, fHora, fLocal, fModalidade, fSal } from "../format.js";
 import { Anel } from "./graficos.jsx";
 import { Recomendacao } from "./VagaLinha.jsx";
@@ -10,7 +10,7 @@ function Lista({ itens }) {
 }
 
 // Painel lateral com tudo sobre a vaga e o formulario da candidatura
-export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso }) {
+export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos = [], onJuntar }) {
   const dlg = useRef(null);
   const v = it.vaga;
   const [descricao, setDescricao] = useState("Carregando…");
@@ -27,6 +27,17 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso }) {
   const [novoLink, setNovoLink] = useState("");
   const [erroLink, setErroLink] = useState("");
   const [verOriginal, setVerOriginal] = useState(false);
+  // "É repetida?": escolher a vaga original entre as parecidas (ou buscando pelo nome)
+  const [repAberto, setRepAberto] = useState(false);
+  const [repBusca, setRepBusca] = useState("");
+  const parecidas = repAberto
+    ? todos.filter((x) => x.chave_unica !== it.chave_unica)
+        .map((x) => ({ x, s: similaridade(v.titulo, x.vaga.titulo) }))
+        .filter(({ x, s }) => repBusca.trim()
+          ? (x.vaga.titulo + " " + (x.vaga.empresa || "")).toLowerCase().includes(repBusca.trim().toLowerCase())
+          : s >= 0.3)
+        .sort((a, b) => b.s - a.s).slice(0, 8).map(({ x }) => x)
+    : [];
 
   function abrirEdicao() {
     setNovoLink(it.link_correto || "");
@@ -108,6 +119,33 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso }) {
                 {verOriginal && <a className="link-orig" href={v.link} target="_blank" rel="noopener noreferrer">{v.link || "sem link"}</a>}
               </p>
             )}
+            {it.copias?.length > 0 && (
+              <p className="copias">Também em:{" "}
+                {it.copias.map((c, i) => (
+                  <span key={c.chave_unica}>{i > 0 && " · "}
+                    <a className="link" href={linkVaga(c)} target="_blank" rel="noopener noreferrer">{nomePlataforma(c.vaga)} ↗</a>
+                  </span>
+                ))}
+              </p>
+            )}
+            {!repAberto
+              ? <p style={{ margin: "6px 0 0" }}><button type="button" className="link-fix" onClick={() => setRepAberto(true)}>Já vi essa vaga em outra plataforma? Juntar</button></p>
+              : (
+                <div className="rep-box">
+                  <div className="rep-topo">
+                    <b>Qual é a vaga original?</b>
+                    <button type="button" className="link-fix" onClick={() => { setRepAberto(false); setRepBusca(""); }}>Cancelar</button>
+                  </div>
+                  <input type="search" value={repBusca} onChange={(e) => setRepBusca(e.target.value)} placeholder="Buscar por título ou empresa" aria-label="Buscar vaga original" />
+                  {parecidas.length === 0 && <p className="link-dica">Nenhuma vaga parecida. Busque pelo nome.</p>}
+                  {parecidas.map((x) => (
+                    <div className="rep-item" key={x.chave_unica}>
+                      <span><b>{x.vaga.titulo}</b> · {x.vaga.empresa} · {nomePlataforma(x.vaga)} · {STATUS[x.status] || x.status}</span>
+                      <button type="button" className="btn sm" onClick={() => onJuntar(it, x)}>Juntar</button>
+                    </div>
+                  ))}
+                </div>
+              )}
             {editLink && (
               <form className="link-form" onSubmit={salvarLink} noValidate>
                 <input type="url" value={novoLink} autoFocus placeholder="https://…" aria-label="Link correto da vaga"

@@ -9,7 +9,7 @@ export function Recomendacao({ valor }) {
   );
 }
 
-export default function VagaLinha({ it, onMudar, onAbrir }) {
+export default function VagaLinha({ it, onMudar, onAbrir, onJuntar, onNaoRepetida }) {
   const v = it.vaga;
   const fechada = encerrada(it);
   const local = fLocal(v);
@@ -73,6 +73,24 @@ export default function VagaLinha({ it, onMudar, onAbrir }) {
           <div className="elim">{v.match_eliminatorio}</div>
         ) : (
           v.motivo_match && <div className="why">{v.motivo_match}</div>
+        )}
+        {it.copias?.length > 0 && (
+          <div className="copias">Também em:{" "}
+            {it.copias.map((c, i) => (
+              <span key={c.chave_unica}>{i > 0 && " · "}
+                <a href={linkVaga(c)} target="_blank" rel="noopener noreferrer" title={c.vaga.titulo + " · " + (c.vaga.empresa || "")}>{nomePlataforma(c.vaga)} ↗</a>
+              </span>
+            ))}
+          </div>
+        )}
+        {it.possivel && it.status === "nova" && (
+          <div className="possivel">
+            <span>⚠️ <b>Possível repetida</b> de: {it.possivel.vaga.titulo} · {it.possivel.vaga.empresa} ({nomePlataforma(it.possivel.vaga)}, {STATUS[it.possivel.status] || it.possivel.status})</span>
+            <span className="possivel-acoes">
+              <button type="button" className="btn sm" onClick={() => onJuntar(it, it.possivel)}>É a mesma</button>
+              <button type="button" className="btn sm" onClick={() => onNaoRepetida(it)}>Não é</button>
+            </span>
+          </div>
         )}
       </div>
       <div className="acts">

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ABAS, CAND_COLS, LISTA_COLS, PLATAFORMAS, REC, SITUACOES, STATUS, foraDoFunil, nomePlataforma, parada, sb } from "./config.js";
+import { ABAS, CAND_COLS, ETAPA, LISTA_COLS, PLATAFORMAS, REC, SITUACOES, STATUS, foraDoFunil, juntarRepetidas, nomePlataforma, parada, sb } from "./config.js";
 import Kanban from "./components/Kanban.jsx";
 import { fLocal, fModalidade, guardar, ms } from "./format.js";
 import Login from "./components/Login.jsx";
@@ -99,7 +99,7 @@ export default function App() {
         .order("ciclo", { ascending: false }).limit(1);
       if (data && data[0]) ex[p] = data[0];
     }
-    setItens(todos);
+    setItens(juntarRepetidas(todos));   // repetidas de outra plataforma viram uma so
     setUltimas(ex);
     setErro("");
     setAtualizadoEm(new Date());
@@ -145,6 +145,24 @@ export default function App() {
     }
     setItens((lista) => lista.map((x) => (x.chave_unica === chave ? { ...x, ...data[0] } : x)));
     return data[0];
+  }
+
+  // junta duas vagas repetidas: a mais adiantada no processo fica como original
+  async function juntar(it, outra) {
+    const [orig, copia] = (ETAPA[it.status] || 0) > (ETAPA[outra.status] || 0) ? [it, outra] : [outra, it];
+    const a = await sb.from("garimpo_candidaturas").update({ repetida_de: orig.chave_unica, repetida_origem: "manual", possivel_repetida_de: null })
+      .eq("chave_unica", copia.chave_unica).select("chave_unica");
+    if (a.error || !a.data?.length) { avisar("Não foi possível juntar" + (a.error ? ": " + a.error.message : "")); return false; }
+    await sb.from("garimpo_candidaturas").update({ repetida_de: orig.chave_unica }).eq("repetida_de", copia.chave_unica);
+    await sb.from("garimpo_candidaturas").update({ possivel_repetida_de: null }).eq("chave_unica", orig.chave_unica);
+    setAberta(null);
+    avisar("Vagas juntadas: conta uma vez só (" + orig.vaga.titulo + ")");
+    await carregar();
+    return true;
+  }
+  async function naoRepetida(it) {
+    const ok = await gravar(it.chave_unica, { possivel_repetida_de: "-" });
+    if (ok) { setItens((l) => l.map((x) => (x.chave_unica === it.chave_unica ? { ...x, possivel: null } : x))); avisar("Ok, não é repetida"); }
   }
 
   // muda a situacao (e o que mais vier em extra); silencioso = sem "Desfazer"
@@ -219,7 +237,7 @@ export default function App() {
   if (sessao === undefined) return null;
   if (!sessao) return <Login />;
 
-  const linha = (it) => <VagaLinha key={it.chave_unica} it={it} onMudar={mudar} onAbrir={setAberta} />;
+  const linha = (it) => <VagaLinha key={it.chave_unica} it={it} onMudar={mudar} onAbrir={setAberta} onJuntar={juntar} onNaoRepetida={naoRepetida} />;
   // ---------- filtros ativos: a mesma barra flutuante em todas as paginas ----------
   const { cats: catsPer, titulo: tituloPer } = montarPeriodo(periodo);
   const tirar = (campo) => () => setSelVisao((s) => ({ ...s, [campo]: null }));
@@ -403,6 +421,8 @@ export default function App() {
           it={itemAberto}
           onFechar={() => setAberta(null)}
           onSalvar={(it, status, extra) => mudar(it, status, extra, true)}
+          todos={itens}
+          onJuntar={juntar}
           onLink={async (it, link) => {
             const ok = await gravar(it.chave_unica, { link_correto: link, link_corrigido_em: link ? new Date().toISOString() : null });
             if (ok) avisar(link ? "Link corrigido" : "Correção removida: volta o link da plataforma");
