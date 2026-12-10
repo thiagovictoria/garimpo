@@ -56,7 +56,32 @@ export const CRIT = {
   local: ["Local", 10],
 };
 
-export const CAND_COLS = "chave_unica,status,etapa,inscrito_por,data_inscricao,observacoes,atualizado_em,link_correto,link_corrigido_em";
+export const CAND_COLS = "chave_unica,status,etapa,inscrito_por,data_inscricao,observacoes,atualizado_em,link_correto,link_corrigido_em," +
+  "repetida_de,repetida_origem,possivel_repetida_de";
+
+// ---------- vagas repetidas entre plataformas ----------
+const semAcento = (t) => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const palavrasTitulo = (t) => new Set(semAcento(t).replace(/[\(\[].*?[\)\]]/g, " ").replace(/[^a-z0-9&]+/g, " ")
+  .split(" ").filter((p) => p && !["de", "da", "do", "e", "em", "a", "o", "para"].includes(p)));
+export const similaridade = (a, b) => {
+  const x = palavrasTitulo(a), y = palavrasTitulo(b);
+  let i = 0; x.forEach((p) => { if (y.has(p)) i++; });
+  return i / ((x.size + y.size - i) || 1);
+};
+// Junta as repetidas: tira as copias da lista e pendura na original (it.copias); resolve a sugestao (it.possivel)
+export function juntarRepetidas(todos) {
+  const por = new Map(todos.map((x) => [x.chave_unica, x]));
+  const raiz = (x) => (x && x.repetida_de && por.get(x.repetida_de)) || x;
+  const lista = todos.filter((x) => !x.repetida_de).map((x) => ({ ...x, copias: [] }));
+  const porLista = new Map(lista.map((x) => [x.chave_unica, x]));
+  todos.forEach((x) => { if (x.repetida_de) { const o = porLista.get(raiz(x).chave_unica); if (o) o.copias.push(x); } });
+  lista.forEach((x) => {
+    const s = x.possivel_repetida_de;
+    const o = s && s !== "-" ? porLista.get(raiz(por.get(s))?.chave_unica) : null;
+    x.possivel = o && o.chave_unica !== x.chave_unica ? o : null;
+  });
+  return lista;
+}
 // Link que o painel abre: o corrigido a mao (candidatura) ou, se nao houver, o da plataforma (vaga)
 export const linkVaga = (it) => it.link_correto || (it.vaga && it.vaga.link) || "";
 export const LISTA_COLS =
