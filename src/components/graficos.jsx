@@ -58,9 +58,11 @@ export function Colunas({ categorias, series, altura, unidade = "vagas", selecio
   const banda = n ? (W - esq) / n : 0;
   const larg = Math.max(4, Math.min(24, banda * 0.62));
   const y = (v) => topo + ih - (v / max) * ih;
-  // Media: dos periodos (dias/semanas/meses) com ao menos uma vaga, ja com os filtros aplicados
-  const comVagas = totais.filter((t) => t > 0);
-  const valorMedia = media && comVagas.length ? comVagas.reduce((a, b) => a + b, 0) / comVagas.length : null;
+  // Mediana (o "dia tipico"): dos periodos (dias/semanas/meses) com ao menos uma vaga, ja com os filtros aplicados
+  const comVagas = totais.filter((t) => t > 0).sort((a, b) => a - b);
+  const meio = Math.floor(comVagas.length / 2);
+  const valorMedia = media && comVagas.length
+    ? (comVagas.length % 2 ? comVagas[meio] : (comVagas[meio - 1] + comVagas[meio]) / 2) : null;
   const fmtMedia = valorMedia === null ? "" : valorMedia.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
   const passoRotulo = Math.max(1, Math.ceil(36 / Math.max(banda, 1)));
   // Faixas de mes (ex.: out/2026, nov/2026): o rotulo so ocupa a largura da propria faixa,
@@ -122,9 +124,9 @@ export function Colunas({ categorias, series, altura, unidade = "vagas", selecio
           <line x1={esq} x2={W} y1={y(0)} y2={y(0)} stroke="var(--faint)" strokeWidth="1" />
           {valorMedia !== null && (
             <g className="media" pointerEvents="none">
-              <title>Média dos períodos com vagas: {fmtMedia}</title>
+              <title>Mediana dos períodos com vagas: {fmtMedia} (metade dos períodos ficou acima, metade abaixo)</title>
               <line x1={esq} x2={W} y1={y(valorMedia)} y2={y(valorMedia)} stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.7" />
-              <text className="media-rot" x={W - 2} y={y(valorMedia) - 5} textAnchor="end">média {fmtMedia}</text>
+              <text className="media-rot" x={W - 2} y={y(valorMedia) - 5} textAnchor="end">mediana {fmtMedia}</text>
             </g>
           )}
         </svg>
