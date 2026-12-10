@@ -4,7 +4,11 @@ import { createClient } from "@supabase/supabase-js";
 const SB_URL = "https://mjayohnvehotudjdmbwt.supabase.co";
 const SB_KEY = "sb_publishable_RabLRPw9lUqaIc8QmcJVbA_5oXXYEHj";
 
-export const sb = createClient(SB_URL, SB_KEY);
+// cache: "no-store": o navegador nunca reaproveita uma resposta antiga do banco (uma resposta de erro
+// guardada em cache fazia o painel continuar quebrado na aba normal, mesmo depois de corrigido)
+export const sb = createClient(SB_URL, SB_KEY, {
+  global: { fetch: (url, opcoes = {}) => fetch(url, { ...opcoes, cache: "no-store" }) },
+});
 
 export const STATUS = {
   nova: "Para avaliar",
