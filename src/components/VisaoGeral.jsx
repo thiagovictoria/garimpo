@@ -122,7 +122,7 @@ export default function VisaoGeral({ itens, periodo, todasOrigens = itens, plat 
               <h3>Vagas encontradas {titulo}</h3>
             </div>
             <Legenda series={series} />
-            <Colunas categorias={cats} series={series} selecionado={sel.tempo} onSelecionar={alternar("tempo")} />
+            <Colunas categorias={cats} series={series} selecionado={sel.tempo} onSelecionar={alternar("tempo")} media />
             <details className="tabela">
               <summary>Ver em tabela</summary>
               <div className="scroll">
