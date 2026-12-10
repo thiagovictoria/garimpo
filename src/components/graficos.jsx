@@ -55,7 +55,9 @@ export function Colunas({ categorias, series, altura, unidade = "vagas", selecio
   const totais = categorias.map((c) => series.reduce((s, x) => s + (c.valores[x.k] || 0), 0));
   const max = teto(Math.max(1, ...totais));
   const ih = H - base - topo;
-  const banda = n ? (W - esq) / n : 0;
+  // com a linha de mediana, reserva uma faixa a direita so para o rotulo (nunca fica sobre as colunas)
+  const dir = media ? 62 : 0;
+  const banda = n ? (W - esq - dir) / n : 0;
   const larg = Math.max(4, Math.min(24, banda * 0.62));
   const y = (v) => topo + ih - (v / max) * ih;
   // Mediana (o "dia tipico"): dos periodos (dias/semanas/meses) com ao menos uma vaga, ja com os filtros aplicados
@@ -121,12 +123,13 @@ export function Colunas({ categorias, series, altura, unidade = "vagas", selecio
               </g>
             );
           })}
-          <line x1={esq} x2={W} y1={y(0)} y2={y(0)} stroke="var(--faint)" strokeWidth="1" />
+          <line x1={esq} x2={W - dir} y1={y(0)} y2={y(0)} stroke="var(--faint)" strokeWidth="1" />
           {valorMedia !== null && (
             <g className="media" pointerEvents="none">
               <title>Mediana dos períodos com vagas: {fmtMedia} (metade dos períodos ficou acima, metade abaixo)</title>
-              <line x1={esq} x2={W} y1={y(valorMedia)} y2={y(valorMedia)} stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.7" />
-              <text className="media-rot" x={W - 2} y={y(valorMedia) - 5} textAnchor="end">mediana {fmtMedia}</text>
+              <line x1={esq} x2={W - dir + 4} y1={y(valorMedia)} y2={y(valorMedia)} stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.7" />
+              <text className="media-rot" x={W - dir + 10} y={y(valorMedia) - 3}>mediana</text>
+              <text className="media-rot" x={W - dir + 10} y={y(valorMedia) + 12}>{fmtMedia}</text>
             </g>
           )}
         </svg>
