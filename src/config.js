@@ -72,9 +72,11 @@ export const similaridade = (a, b) => {
 export function juntarRepetidas(todos) {
   const por = new Map(todos.map((x) => [x.chave_unica, x]));
   const raiz = (x) => (x && x.repetida_de && por.get(x.repetida_de)) || x;
-  const lista = todos.filter((x) => !x.repetida_de).map((x) => ({ ...x, copias: [] }));
+  // copia cuja original nao existe mais (vaga apagada) volta a aparecer sozinha
+  const ehCopia = (x) => x.repetida_de && por.has(x.repetida_de);
+  const lista = todos.filter((x) => !ehCopia(x)).map((x) => ({ ...x, copias: [] }));
   const porLista = new Map(lista.map((x) => [x.chave_unica, x]));
-  todos.forEach((x) => { if (x.repetida_de) { const o = porLista.get(raiz(x).chave_unica); if (o) o.copias.push(x); } });
+  todos.forEach((x) => { if (ehCopia(x)) { const o = porLista.get(raiz(x).chave_unica); if (o) o.copias.push(x); } });
   lista.forEach((x) => {
     const s = x.possivel_repetida_de;
     const o = s && s !== "-" ? porLista.get(raiz(por.get(s))?.chave_unica) : null;
