@@ -54,7 +54,7 @@ export default function Kanban({ itens, onMudar, onAbrir }) {
                   <select aria-label="Mover para" value={c} onChange={(e) => onMudar(it, e.target.value)}>
                     {ETAPAS_KANBAN.map((x) => <option key={x} value={x}>{NOME_ETAPA[x]}</option>)}
                   </select>
-                  <a className="btn sm" href={linkVaga(it)} target="_blank" rel="noopener noreferrer">Abrir ↗</a>
+                  <a className="btn sm abrir-ic" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title="Abrir a vaga" aria-label="Abrir a vaga">↗</a>
                 </div>
               </article>
             ))}

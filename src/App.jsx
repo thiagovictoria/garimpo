@@ -67,6 +67,12 @@ export default function App() {
   const [plat, setPlat] = useState("todas");   // filtros zeram a cada visita
   const [atualizadoEm, setAtualizadoEm] = useState(null);
   const [menu, setMenu] = useState(false);
+  const [tema, setTema] = useState(() => document.documentElement.dataset.tema || "escuro");
+  function trocarTema(t) {
+    setTema(t);
+    document.documentElement.dataset.tema = t;
+    try { localStorage.setItem("garimpo-tema", t); } catch { /* sem armazenamento: vale so nesta aba */ }
+  }
   const [foto, setFoto] = useState(null);
   const [enviandoFoto, setEnviandoFoto] = useState(false);
   const arquivoFoto = useRef();
@@ -323,6 +329,13 @@ export default function App() {
                         );
                       })}
                     </div>
+                  </div>
+                  <div className="tema">
+                    <span>Tema</span>
+                    <span className="tema-sel" role="group" aria-label="Tema">
+                      <button type="button" aria-pressed={tema === "claro"} onClick={() => trocarTema("claro")}>Claro</button>
+                      <button type="button" aria-pressed={tema === "escuro"} onClick={() => trocarTema("escuro")}>Escuro</button>
+                    </span>
                   </div>
                   <button className="btn ghost atualizar" type="button" disabled={carregando} onClick={() => carregar()}><Icone d={ICONES.atualizar} />Atualizar agora</button>
                   <input ref={arquivoFoto} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={trocarFoto} />
