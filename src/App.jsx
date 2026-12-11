@@ -67,6 +67,7 @@ export default function App() {
   const [plat, setPlat] = useState("todas");   // filtros zeram a cada visita
   const [atualizadoEm, setAtualizadoEm] = useState(null);
   const [menu, setMenu] = useState(false);
+  const [verColetas, setVerColetas] = useState(false);
   const [tema, setTema] = useState(() => document.documentElement.dataset.tema || "escuro");
   function trocarTema(t) {
     setTema(t);
@@ -312,7 +313,32 @@ export default function App() {
                   <div className="menu-info">
                     <div className={"st " + situacao.classe}><i />{situacao.texto}</div>
                     <div className="coletas-tit">Última coleta</div>
-                    <div className="coletas">
+                    {(() => {
+                      // resumo numa linha; a lista abre em "ver". O que falhou aparece sempre, logo abaixo.
+                      const lista = Object.keys(PLATAFORMAS).map((p) => {
+                        const e = ultimas[p];
+                        return { p, quando: e && (e.terminado_em || e.ciclo), st: !e ? "sem" : e.sucesso === false ? "erro" : "ok" };
+                      });
+                      const ok = lista.filter((x) => x.st === "ok").length;
+                      const ult = lista.map((x) => x.quando).filter(Boolean).sort().pop();
+                      const ruins = lista.filter((x) => x.st !== "ok");
+                      return (
+                        <>
+                          <button type="button" className={"coletas-res" + (ruins.length ? " ruim" : "")} aria-expanded={verColetas}
+                            onClick={() => setVerColetas(!verColetas)}>
+                            <span>
+                              <b>{ok} de {lista.length} coletas OK</b>
+                              <small>{ult ? `última às ${hm(ult)} · ${atras(ult)}` : "sem coletas registradas"}</small>
+                            </span>
+                            <span className="seta">{verColetas ? "ocultar ▴" : "ver ▾"}</span>
+                          </button>
+                          {!verColetas && ruins.map((x) => (
+                            <div key={x.p} className="coletas-falha">✕ {PLATAFORMAS[x.p]} {x.st === "erro" ? `falhou${x.quando ? " às " + hm(x.quando) : ""}` : "sem coleta registrada"}</div>
+                          ))}
+                        </>
+                      );
+                    })()}
+                    {verColetas && <div className="coletas">
                       {Object.keys(PLATAFORMAS).map((p) => {
                         const e = ultimas[p];
                         const quando = e && (e.terminado_em || e.ciclo);
@@ -328,7 +354,7 @@ export default function App() {
                           </div>
                         );
                       })}
-                    </div>
+                    </div>}
                   </div>
                   <div className="tema">
                     <span>Tema</span>

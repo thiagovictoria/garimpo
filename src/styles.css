@@ -484,3 +484,13 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .menu-pop .btn.atualizar .ico,.menu-pop .btn.foto .ico,.menu-pop .btn.sair .ico,.menu-pop .btn.remover .ico{color:var(--acao);opacity:1}
 .menu-pop .btn.atualizar:hover:not(:disabled),.menu-pop .btn.foto:hover:not(:disabled),.menu-pop .btn.sair:hover,.menu-pop .btn.remover:hover{
   background:color-mix(in srgb,var(--acao) 18%,transparent);color:var(--acao);border-color:transparent}
+
+/* ultima coleta: resumo numa linha (a lista abre em "ver") */
+.coletas-res{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;margin-bottom:6px;border-radius:10px;background:var(--mata-2);border:1px solid #234d41}
+.coletas-res:hover{border-color:#3b7564}
+.coletas-res:focus-visible{outline:2px solid #6fd3b4;outline-offset:2px}
+.coletas-res b{display:block;color:#6fd3b4;font-size:14px}
+.coletas-res.ruim b{color:#ff8f7d}
+.coletas-res small{display:block;color:#8fa197;font-size:12px;margin-top:1px}
+.coletas-res .seta{color:#8fa197;font-size:12px;white-space:nowrap}
+.coletas-falha{margin:0 0 6px;padding:8px 12px;border-radius:10px;background:#2c1f1b;border:1px solid #7a3a30;color:#ff8f7d;font-size:13px;font-weight:600}
