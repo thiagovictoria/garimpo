@@ -383,7 +383,7 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .btn.soft:disabled{opacity:.4;cursor:default;border-color:transparent}
 
 /* estado vazio: bateia com pepita */
-.vazio-bateia{flex:1;display:grid;place-items:center;align-content:center;gap:10px;min-height:220px;color:var(--mute);text-align:center}
+.vazio-bateia{--brilho:light-dark(#b9821a,#f7dc8a);flex:1;display:grid;place-items:center;align-content:center;gap:10px;min-height:220px;color:var(--mute);text-align:center}
 .vazio-bateia p{margin:0;font-size:14px;font-weight:600;letter-spacing:.01em}
 .vazio-bateia .brilho{transform-origin:60px 30px;animation:brilho 2.8s ease-in-out infinite}
 @keyframes brilho{0%,100%{opacity:.15}50%{opacity:1}}
@@ -464,3 +464,18 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .tema-sel{display:inline-flex;background:var(--mata-2);border:1px solid #2c5a4c;border-radius:999px;padding:3px}
 .tema-sel button{border:0;background:none;color:#a9bdb4;font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:999px}
 .tema-sel button[aria-pressed="true"]{background:var(--areia);color:var(--mata)}
+
+/* listas (select) sempre abrindo para baixo, com o visual do painel (navegadores Chromium: Edge e Chrome) */
+@supports (appearance: base-select) {
+  select, ::picker(select){appearance:base-select}
+  select{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left}
+  select::picker-icon{color:var(--mute);font-size:12px;transition:rotate .15s}
+  select:open::picker-icon{rotate:180deg}
+  ::picker(select){position-area:block-end span-inline-end;position-try-fallbacks:none;margin-block-start:4px;
+    background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:4px;
+    box-shadow:0 14px 36px rgba(0,0,0,.28);max-height:min(55vh,420px);overflow-y:auto}
+  select option{padding:8px 10px;border-radius:8px;font-size:14px;gap:8px}
+  select option:hover,select option:focus-visible{background:var(--surface-2);outline:none}
+  select option:checked{font-weight:600;color:var(--primary-text)}
+  select option::checkmark{display:none}
+}

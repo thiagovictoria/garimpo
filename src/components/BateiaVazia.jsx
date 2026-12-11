@@ -11,8 +11,8 @@ export default function BateiaVazia({ texto = "Tudo em dia" }) {
         <path d="M52 41 l6 -5 9 1 3 5 -6 3 -9 0 Z" fill="#e9b949" />
         <path d="M58 36 l9 1 -3 2 -6 0 Z" fill="#f7dc8a" />
         <g className="brilho">
-          <path d="M80 18 v8 M76 22 h8" stroke="#f7dc8a" strokeWidth="2" strokeLinecap="round" />
-          <path d="M42 22 v5 M39.5 24.5 h5" stroke="#f7dc8a" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M80 18 v8 M76 22 h8" stroke="var(--brilho)" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M42 22 v5 M39.5 24.5 h5" stroke="var(--brilho)" strokeWidth="1.8" strokeLinecap="round" />
         </g>
       </svg>
       <p>{texto}</p>
