@@ -9,6 +9,9 @@ import "@fontsource/manrope/700.css";
 import "@fontsource/manrope/800.css";
 import "./styles.css";
 
+// tema salvo neste navegador (padrao: escuro)
+try { document.documentElement.dataset.tema = localStorage.getItem("garimpo-tema") === "claro" ? "claro" : "escuro"; } catch { document.documentElement.dataset.tema = "escuro"; }
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <App />
