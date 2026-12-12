@@ -11,9 +11,9 @@ export default function Login() {
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState(false);   // "Criar conta" ainda nao existe: so avisa
   const [ver, setVer] = useState(false);   // olhinho: mostra a senha digitada
-  // ceu conforme o horario local; em teste: so aparece com ?ceu=auto ou ?ceu=<periodo> no endereco
+  // ceu conforme o horario local de quem acessa (para ver outro: ?ceu=<periodo> no endereco)
   const pedido = new URLSearchParams(location.search).get("ceu");
-  const periodo = pedido === "auto" ? periodoAgora() : PERIODOS.includes(pedido) ? pedido : null;
+  const periodo = PERIODOS.includes(pedido) ? pedido : periodoAgora();
 
   async function entrar(e) {
     e.preventDefault();

@@ -70,8 +70,11 @@ export default function App() {
   const loc = sel.local ?? "todas", setLoc = setCampo("local", "todas");
   const mod = sel.modelo ?? "todos", setMod = setCampo("modelo", "todos");
   const busca = sel.busca ?? "", setBusca = setCampo("busca", "");
-  const [plat, setPlat] = useState("todas");
-  const [folha, setFolha] = useState(false);   // celular: folha de filtros aberta   // filtros zeram a cada visita
+  const [plat, setPlat] = useState("todas");   // filtros zeram a cada visita
+  const [folha, setFolha] = useState(false);   // celular: folha de filtros aberta
+  // celular (tela estreita): muda alguns textos curtos do topo
+  const [celular, setCelular] = useState(() => matchMedia("(max-width:640px)").matches);
+  useEffect(() => { const m = matchMedia("(max-width:640px)"); const f = () => setCelular(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const [atualizadoEm, setAtualizadoEm] = useState(null);
   const [menu, setMenu] = useState(false);
   const [verColetas, setVerColetas] = useState(false);
@@ -295,16 +298,18 @@ export default function App() {
           {(
             <label className="plat-sel" title="Mostra só as vagas encontradas neste período, em todo o painel">
               <span>Período</span>
-              <select value={periodo} onChange={(e) => { const p = e.target.value; setPeriodo(p); guardar.set("periodo", p); setSelVisao((s) => ({ ...s, tempo: null })); }}>
-                <option value="7">Últimos 7 dias</option>
-                <option value="30">Últimos 30 dias</option>
+              <svg className="sel-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" /></svg>
+              <select aria-label="Período" value={periodo} onChange={(e) => { const p = e.target.value; setPeriodo(p); guardar.set("periodo", p); setSelVisao((s) => ({ ...s, tempo: null })); }}>
+                <option value="7">{celular ? "7 dias" : "Últimos 7 dias"}</option>
+                <option value="30">{celular ? "30 dias" : "Últimos 30 dias"}</option>
                 {anos.map((a) => <option key={a} value={String(a)}>{a}</option>)}
               </select>
             </label>
           )}
           <label className="plat-sel" title="Mostra só as vagas desta plataforma em todo o painel">
             <span>Plataforma</span>
-            <select value={plat} onChange={(e) => escolherPlat(e.target.value)}>
+            <svg className="sel-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" /></svg>
+            <select aria-label="Plataforma" value={plat} onChange={(e) => escolherPlat(e.target.value)}>
               <option value="todas">Todas</option>
               {plataformas.map((p) => <option key={p} value={p}>{PLATAFORMAS[p] || p}</option>)}
             </select>
