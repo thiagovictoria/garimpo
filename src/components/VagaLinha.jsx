@@ -95,7 +95,7 @@ export default function VagaLinha({ it, onMudar, onAbrir, onJuntar, onNaoRepetid
       </div>
       <div className="acts">
         {acoes}
-        <a className="btn sm h-azul" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title="Abrir a vaga na plataforma"><Globo />Vaga</a>
+        <a className="btn sm h-azul vaga-btn" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title="Abrir a vaga na plataforma"><span className="a">Vaga</span><span className="b"><Globo /></span></a>
       </div>
     </article>
   );

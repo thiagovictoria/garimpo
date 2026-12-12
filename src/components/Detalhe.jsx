@@ -91,7 +91,7 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
   const fecharRep = () => { setRepAberto(false); setRepBusca(""); };
 
   return (
-    <dialog ref={dlg} aria-labelledby="dTitle" onClose={onFechar}
+    <dialog ref={dlg} aria-labelledby="dTitle" onClose={onFechar} className={editLink || repAberto ? "travado" : undefined}
       onCancel={(e) => { if (editLink || repAberto) { e.preventDefault(); setEditLink(false); fecharRep(); } }}
       onClick={(e) => e.target === dlg.current && dlg.current.close()}>
       <div className="dh">
@@ -110,7 +110,7 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
               <span className="pill">{fSal(v)}</span>
             </div>
             <div className="dacoes">
-              <a className="btn sm h-azul" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title={"Abrir a vaga na " + nomePlataforma(v)}><Globo />Vaga</a>
+              <a className="btn sm h-azul vaga-btn" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title={"Abrir a vaga na " + nomePlataforma(v)}><span className="a">Vaga</span><span className="b"><Globo /></span></a>
               {!it.link_correto && (
                 <button type="button" className="btn sm h-ouro" onClick={abrirEdicao} title="O link não abre a vaga certa? Cole o endereço correto">Corrigir link</button>
               )}
