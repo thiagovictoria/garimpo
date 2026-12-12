@@ -95,8 +95,17 @@ export default function VagaLinha({ it, onMudar, onAbrir, onJuntar, onNaoRepetid
       </div>
       <div className="acts">
         {acoes}
-        <a className="btn sm h-azul" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title="Abrir a vaga na plataforma">Vaga ↗</a>
+        <a className="btn sm h-azul" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title="Abrir a vaga na plataforma"><Globo />Vaga</a>
       </div>
     </article>
+  );
+}
+
+// globo (internet): icone do botao que abre a vaga na plataforma
+export function Globo() {
+  return (
+    <svg className="globo" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" />
+    </svg>
   );
 }
