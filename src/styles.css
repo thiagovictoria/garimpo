@@ -606,7 +606,8 @@ dialog.travado{overflow:hidden}
   .login-art{flex:0 0 auto;min-height:0;height:clamp(170px,40dvh,340px);padding:18px 20px 0;gap:0;border-right:0}
   .login-art h1{font-size:calc(32px * var(--fs))}
   .login-art p{font-size:calc(17px * var(--fs));margin-top:6px}
-  .login-art svg.cena-garimpo{height:66%}
+  .login-art p{max-width:12ch}
+  .login-art svg.cena-garimpo{left:auto;right:-4%;width:62%;height:100%;-webkit-mask-image:linear-gradient(to right,transparent,#000 30%);mask-image:linear-gradient(to right,transparent,#000 30%)}
   .login-form{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
   .login-form h2{font-size:calc(24px * var(--fs));margin:0}
   .login-form form{gap:10px}
@@ -631,3 +632,26 @@ body:has(.login){padding-bottom:0}
 .senha-campo input{width:100%;padding-right:46px}
 .olho{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer}
 .olho:hover,.olho[aria-pressed=true]{color:var(--primary-text);background:var(--surface-2)}
+
+/* a cena nunca corta o garimpeiro: o que passa da caixa (o pulo) continua aparecendo no ceu */
+.login-art svg.cena-garimpo{overflow:visible}
+/* ceu */
+.login-art>.ceu{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ceu-noite .lua{position:absolute;right:9%;top:9%;width:clamp(30px,5vw,64px);aspect-ratio:1;border-radius:50%;box-shadow:inset -.32em .18em 0 0 #f3dfa4;font-size:clamp(30px,5vw,64px);filter:drop-shadow(0 0 18px rgba(243,223,164,.35))}
+.ceu-noite .estrela{position:absolute;border-radius:50%;background:#f6ecd0;opacity:.55;animation:brilha 3.2s ease-in-out infinite}
+@keyframes brilha{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.95;transform:scale(1.15)}}
+.ceu-noite .cadente{position:absolute;top:12%;left:20%;width:90px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(246,236,208,0),#f6ecd0);opacity:0;transform:rotate(18deg);animation:cadente 9s ease-in 2s infinite}
+@keyframes cadente{0%,88%{opacity:0;transform:translate(0,0) rotate(18deg)}90%{opacity:1}96%{opacity:0;transform:translate(160px,52px) rotate(18deg)}100%{opacity:0}}
+.ceu-dia{background:linear-gradient(180deg,rgba(217,180,90,.0) 0%,rgba(217,180,90,.10) 55%,rgba(217,180,90,.18) 72%,rgba(0,0,0,0) 100%)}
+.ceu-dia .sol{position:absolute;left:76%;top:50%;width:clamp(70px,11vw,150px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f2cf73 0 55%,rgba(242,207,115,.35) 56% 70%,rgba(242,207,115,0) 71%);transform:translateX(-50%)}
+.ceu-dia .nuvens{position:absolute;left:0;top:6%;width:100%;height:45%}
+.ceu-dia .nv{fill:#e6efe9;opacity:.22}
+.ceu-dia .nv1{animation:nuvem 38s linear infinite}.ceu-dia .nv2{animation:nuvem 52s linear infinite reverse}.ceu-dia .nv3{animation:nuvem 44s linear infinite}
+@keyframes nuvem{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+.ceu-dia .passaros{position:absolute;left:14%;top:22%;width:clamp(50px,7vw,90px);fill:none;stroke:#0d2f26;stroke-width:1.6;stroke-linecap:round;animation:voo 14s ease-in-out infinite alternate}
+@keyframes voo{from{transform:translate(0,0)}to{transform:translate(60px,-8px)}}
+@media (prefers-reduced-motion:reduce){.ceu *{animation:none!important}}
+@media(max-width:640px){.ceu-noite .lua{right:4%;top:6%;width:26px;font-size:26px}.ceu-dia .sol{left:90%;top:46%;width:60px}.ceu-dia .passaros{left:6%;top:70%}}
+/* entrada: fundo da pagina = verde em cima, escuro embaixo (o que aparece ao arrastar alem da borda) e sem o elastico */
+html:has(.login){background:linear-gradient(var(--mata) 50%,var(--bg) 50%);overscroll-behavior:none}
+body:has(.login){background:transparent;overscroll-behavior:none}
