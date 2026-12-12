@@ -142,6 +142,7 @@ function ResumoCandidaturas({ itens, paradas, onParadas }) {
         aria-label={`Paradas há mais de ${DIAS_PARADA} dias: ${nParadas}. ${paradas ? "Clique para mostrar todas" : "Clique para filtrar"}`}>
         <Icone nome="relogio" cor="var(--ouro-text)" />
         <div><b>{nParadas}</b><span>Paradas há +{DIAS_PARADA} dias</span></div>
+        <Anel parte={nParadas} total={n} cor="var(--ouro-text)" dica={`das inscrições estão sem novidade há mais de ${DIAS_PARADA} dias`} />
         <span className="kpi-dica" aria-hidden="true">{paradas ? "Clique para mostrar todas" : "Clique para filtrar"}</span>
         {paradas && <span className="kpi-x" aria-hidden="true">✕</span>}
       </button>
@@ -159,7 +160,7 @@ export default function Resumo({ itens, aba = "visao", paradas, onParadas, perio
   const blocos = [
     ["lupa", "var(--mute)", itens.length, "Encontradas", false],
     ["x", "var(--alert-ink)", desconsideradas.length, "Desconsideradas", true],
-    ["lista", "var(--ouro-text)", paraAvaliar.length, "Para avaliar", false],
+    ["lista", "var(--ouro-text)", paraAvaliar.length, "Para avaliar", true],
     ["check", "var(--primary-text)", itens.filter((i) => (ETAPA[i.status] ?? 0) >= 2).length, "Inscrições", true],
   ];
   return (
