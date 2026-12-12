@@ -178,7 +178,7 @@ export function Anel({ nota, cor, grande = false }) {
     return (
       <div className={"ring espera" + (grande ? " big" : "")} tabIndex={0} aria-label="Aguardando a nota da IA">
         <svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--soft, var(--line))" strokeWidth="9" />
+          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--line)" strokeWidth="9" />
         </svg>
         <svg viewBox="0 0 100 100" aria-hidden="true" className="orbita">
           <circle cx="50" cy="50" r={r} fill="none" stroke="var(--ia)" strokeWidth="9" strokeLinecap="round"
@@ -205,7 +205,7 @@ export function Anel({ nota, cor, grande = false }) {
   return (
     <div className={"ring" + (grande ? " big" : "")} title="Nota de match (0 a 100)">
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--soft)" strokeWidth="9" />
+        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--line)" strokeWidth="9" />
         <circle cx="50" cy="50" r={r} fill="none" stroke={cor} strokeWidth="9" strokeLinecap="round"
           strokeDasharray={`${c * p} ${c}`} />
       </svg>

@@ -143,7 +143,7 @@ export default function VisaoGeral({ itens, periodo, todasOrigens = itens, plat 
           </section>
 
           <section className="panel w4 l1 melhores">
-            <h3>Melhores para avaliar{melhores.length > 0 && <small className="h3-n"> · {melhores.length} com nota 60+</small>}</h3>
+            <h3>Melhores para avaliar</h3>
             {melhores.length ? (
               <ul className="top5">
                 {melhores.map((it) => (
