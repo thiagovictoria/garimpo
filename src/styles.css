@@ -665,7 +665,7 @@ body:has(.login){padding-bottom:0}
 @keyframes nuvem{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
 .ceu .passaros{position:absolute;left:52%;top:16%;width:clamp(50px,7vw,90px);fill:none;stroke:#10302a;stroke-width:1.6;stroke-linecap:round;animation:voo 16s ease-in-out infinite alternate}
 @keyframes voo{from{transform:translate(0,0)}to{transform:translate(80px,-10px)}}
-@media(max-width:640px){.ceu .lua{right:4%;top:6%;width:26px;font-size:26px}.ceu .passaros{left:40%;top:8%;width:46px}.ceu .sol.alto{left:91%;top:10%;width:36px}.ceu .nuvens{top:0;left:-18%}.ceu .nv1,.ceu .nv3{display:none}}
+@media(max-width:640px){.ceu .lua{right:4%;top:6%;width:26px;font-size:26px}.ceu .passaros{left:40%;top:8%;width:46px}.ceu .sol.alto{left:91%;top:10%;width:36px}.ceu .nuvens{top:-15%;left:-8%}.ceu .nv1,.ceu .nv3{display:none}}
 @media (prefers-reduced-motion:reduce){.ceu *{animation:none!important}}
 @media(max-width:640px){.ceu-noite .lua{right:4%;top:6%;width:26px;font-size:26px}.ceu-dia .sol{left:90%;top:46%;width:60px}.ceu-dia .passaros{left:6%;top:70%}}
 /* entrada: fundo da pagina = verde em cima, escuro embaixo (o que aparece ao arrastar alem da borda) e sem o elastico */
