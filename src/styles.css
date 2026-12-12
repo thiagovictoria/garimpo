@@ -603,29 +603,16 @@ dialog.travado{overflow:hidden}
 
   /* login: tudo cabe na tela, sem rolar (100dvh = a parte visivel, sem as barras do navegador) */
   .login{display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
-  .login-art{flex:0 0 auto;min-height:0;height:clamp(128px,26dvh,230px);padding:14px 20px 0;gap:0;border-right:0}
-  .login-art h1{font-size:calc(28px * var(--fs))}
-  .login-art p{font-size:calc(15px * var(--fs));margin-top:6px;max-width:15ch}
-  .login-art svg.cena-garimpo{left:auto;right:0;width:56%;height:100%;-webkit-mask-image:linear-gradient(to right,transparent,#000 35%);mask-image:linear-gradient(to right,transparent,#000 35%)}
+  .login-art{flex:0 0 auto;min-height:0;height:clamp(170px,40dvh,340px);padding:18px 20px 0;gap:0;border-right:0}
+  .login-art h1{font-size:calc(32px * var(--fs))}
+  .login-art p{font-size:calc(17px * var(--fs));margin-top:6px}
+  .login-art svg.cena-garimpo{height:66%}
   .login-form{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
-  .login-form h2{font-size:calc(22px * var(--fs));margin:0}
-  .login-form form{gap:9px}
-  .login-form label{gap:4px}
-  .login-form input{min-height:42px}
-  .login-form .btn.pri{min-height:44px}
-  .social{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .btn.social-btn{flex-direction:column;gap:3px;min-height:52px;padding:4px;font-size:calc(12px * var(--fs))}
-  .btn.social-btn .longo{display:none}
-  .criar{margin:0;font-size:calc(13px * var(--fs))}
+  .login-form h2{font-size:calc(24px * var(--fs));margin:0}
+  .login-form form{gap:10px}
+  .login-form input{min-height:44px}
   .login-form .err:empty{display:none}
 }
-/* login: entrar com outra conta */
-.social{display:grid;gap:8px}
-.btn.social-btn{justify-content:center;gap:10px;min-height:44px;background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:600}
-.btn.social-btn:hover{border-color:var(--faint);background:var(--surface-2)}
-.btn.social-btn svg{width:18px;height:18px;flex:none}
-.ou{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:calc(12.5px * var(--fs))}
-.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
 .criar{margin:4px 0 0;text-align:center;color:var(--mute);font-size:calc(14px * var(--fs))}
 .criar button{border:0;background:none;color:var(--primary-text);font-weight:600;padding:0;cursor:pointer}
 /* login: a barra de abas nao existe aqui, entao sem o espaco reservado para ela */
@@ -637,3 +624,6 @@ body:has(.login){padding-bottom:0}
   .login-form h2{font-size:calc(24px * var(--fs));margin:0}
   .login-form .err:empty{display:none}
 }
+.em-breve{margin:0;padding:10px 12px;border-radius:10px;background:var(--ouro-soft);border:1px solid var(--ouro);color:var(--ink);font-size:calc(13.5px * var(--fs));text-align:center}
+.em-breve b{color:var(--ouro-text)}
+.login-form .err:empty{display:none}
