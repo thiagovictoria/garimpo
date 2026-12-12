@@ -26,7 +26,7 @@ export default function VagaLinha({ it, onMudar, onAbrir, onJuntar, onNaoRepetid
             <span className="a">Inscrever</span><span className="b">✓ Inscrito</span>
           </button>
         )}
-        <button className="btn sm warn" onClick={() => onMudar(it, "eliminada")} title="Confirma a eliminação: a vaga sai da revisão e não entra em nenhuma conta">Eliminar</button>
+        <button className="btn sm warn h-vermelho" onClick={() => onMudar(it, "eliminada")} title="Confirma a eliminação: a vaga sai da revisão e não entra em nenhuma conta">Eliminar</button>
       </>
     );
   else if ((it.status === "nova" && !fechada) || it.status === "aprovada")
@@ -35,7 +35,7 @@ export default function VagaLinha({ it, onMudar, onAbrir, onJuntar, onNaoRepetid
         <button className="btn sm inscrever" onClick={() => onMudar(it, "em_analise")} title="Clique depois de se candidatar na plataforma da vaga: a vaga vai para Candidaturas, em análise">
           <span className="a">Inscrever</span><span className="b">✓ Inscrito</span>
         </button>
-        <button className="btn sm warn" onClick={() => onMudar(it, "descartada")}>Descartar</button>
+        <button className="btn sm warn h-vermelho" onClick={() => onMudar(it, "descartada")}>Descartar</button>
       </>
     );
   else if (GRUPOS_CAND.includes(it.status))
@@ -47,9 +47,9 @@ export default function VagaLinha({ it, onMudar, onAbrir, onJuntar, onNaoRepetid
       </select>
     );
   else if (it.status === "eliminada")
-    acoes = <button className="btn sm" onClick={() => onMudar(it, "nova")}>Voltar para revisão</button>;
+    acoes = <button className="btn sm h-ouro" onClick={() => onMudar(it, "nova")}>Voltar para revisão</button>;
   else if (it.status === "descartada")
-    acoes = <button className="btn sm" onClick={() => onMudar(it, "nova")}>Voltar para avaliação</button>;
+    acoes = <button className="btn sm h-ouro" onClick={() => onMudar(it, "nova")}>Voltar para avaliação</button>;
 
   return (
     <article className="row">
@@ -95,7 +95,7 @@ export default function VagaLinha({ it, onMudar, onAbrir, onJuntar, onNaoRepetid
       </div>
       <div className="acts">
         {acoes}
-        <a className="btn sm" href={linkVaga(it)} target="_blank" rel="noopener noreferrer">Abrir ↗</a>
+        <a className="btn sm h-azul" href={linkVaga(it)} target="_blank" rel="noopener noreferrer">Abrir ↗</a>
       </div>
     </article>
   );
