@@ -61,7 +61,7 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .btn.soft:hover{border-color:var(--primary)}
 .btn.warn{color:var(--alert-ink)}
 /* Inscrever -> (hover) Inscrito */
-.btn.inscrever{border-color:var(--primary);color:var(--primary-text);display:inline-grid;min-width:118px}
+.btn.inscrever{border-color:var(--line);color:var(--primary-text);display:inline-grid;min-width:118px}
 .btn.inscrever span{grid-area:1/1;transition:opacity .15s}
 .btn.inscrever .b{opacity:0}
 .btn.inscrever:hover,.btn.inscrever:focus-visible{background:var(--primary);color:var(--primary-ink)}
