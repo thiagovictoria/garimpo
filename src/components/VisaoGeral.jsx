@@ -84,9 +84,9 @@ export default function VisaoGeral({ itens, periodo, todasOrigens = itens, plat 
   filtrar("nota").forEach((it) => { const f = faixaNota(it.vaga.nota_match); if (f !== null) faixas[f].valores.n++; });
 
   // --- melhores para avaliar ---
-  const melhores = todas.filter(SITUACOES.avaliar.f)
-    .sort((a, b) => (b.vaga.nota_match ?? -1) - (a.vaga.nota_match ?? -1))
-    .slice(0, 5);
+  // todas as vagas para avaliar com nota 60 ou mais (a lista rola por dentro do quadro)
+  const melhores = todas.filter((i) => SITUACOES.avaliar.f(i) && (i.vaga.nota_match ?? 0) >= 60)
+    .sort((a, b) => (b.vaga.nota_match ?? -1) - (a.vaga.nota_match ?? -1));
 
   // --- modelo de trabalho e localidades ---
   const conta = (lista, f) => {
@@ -142,8 +142,8 @@ export default function VisaoGeral({ itens, periodo, todasOrigens = itens, plat 
             </details>
           </section>
 
-          <section className="panel w4 l1">
-            <h3>Melhores para avaliar</h3>
+          <section className="panel w4 l1 melhores">
+            <h3>Melhores para avaliar{melhores.length > 0 && <small className="h3-n"> · {melhores.length} com nota 60+</small>}</h3>
             {melhores.length ? (
               <ul className="top5">
                 {melhores.map((it) => (
