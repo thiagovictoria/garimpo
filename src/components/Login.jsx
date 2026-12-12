@@ -2,15 +2,18 @@ import { useEffect, useState } from "react";
 import { sb } from "../config.js";
 import { Simbolo } from "./Logo.jsx";
 import Garimpeiro from "./Garimpeiro.jsx";
-import Ceu from "./Ceu.jsx";
+import Ceu, { PERIODOS, periodoAgora } from "./Ceu.jsx";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [aviso, setAviso] = useState(false);
-  const [ver, setVer] = useState(false);   // olhinho: mostra a senha digitada   // "Criar conta" ainda nao existe: so avisa
+  const [aviso, setAviso] = useState(false);   // "Criar conta" ainda nao existe: so avisa
+  const [ver, setVer] = useState(false);   // olhinho: mostra a senha digitada
+  // ceu conforme o horario local; em teste: so aparece com ?ceu=auto ou ?ceu=<periodo> no endereco
+  const pedido = new URLSearchParams(location.search).get("ceu");
+  const periodo = pedido === "auto" ? periodoAgora() : PERIODOS.includes(pedido) ? pedido : null;
 
   async function entrar(e) {
     e.preventDefault();
@@ -33,8 +36,8 @@ export default function Login() {
 
   return (
     <div className="login">
-      <section className="login-art">
-        <Ceu tipo={new URLSearchParams(location.search).get("ceu")} />
+      <section className={"login-art" + (periodo ? " p-" + periodo : "")}>
+        <Ceu periodo={periodo} />
         <div>
           {/* o simbolo e o proprio "g": logo + "arimpo" = garimpo */}
           <h1 className="login-marca" aria-label="garimpo"><Simbolo destaque /><span aria-hidden="true">arimpo</span></h1>
