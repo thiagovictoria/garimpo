@@ -67,6 +67,8 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .btn.inscrever:hover,.btn.inscrever:focus-visible{background:var(--primary);color:var(--primary-ink)}
 .btn.inscrever:hover .a,.btn.inscrever:focus-visible .a{opacity:0}
 .btn.inscrever:hover .b,.btn.inscrever:focus-visible .b{opacity:1}
+.btn.h-vermelho{--hc:light-dark(#b3402f,#ff8f7d)}.btn.h-azul{--hc:light-dark(#2f6fb5,#6aa6ec)}.btn.h-ouro{--hc:light-dark(#8a6410,#f0c25a)}
+.btn.h-vermelho:hover,.btn.h-azul:hover,.btn.h-ouro:hover,.btn.h-vermelho:focus-visible,.btn.h-azul:focus-visible,.btn.h-ouro:focus-visible{background:var(--hc);border-color:var(--hc);color:light-dark(#fff,#0c1411)}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--mute)}
 .btn.sm{min-height:36px;padding:0 12px;font-size:calc(14px * var(--fs))}
 .btn:disabled{opacity:.6;cursor:default}
