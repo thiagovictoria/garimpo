@@ -93,7 +93,7 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
       onClick={(e) => e.target === dlg.current && dlg.current.close()}>
       <div className="dh">
         <h2 id="dTitle">{v.titulo}</h2>
-        <button className="btn sm" type="button" onClick={() => dlg.current.close()}>Fechar</button>
+        <button className="btn sm h-vermelho" type="button" onClick={() => dlg.current.close()}>Fechar</button>
       </div>
       <div className="db">
         <div className="box hero">
