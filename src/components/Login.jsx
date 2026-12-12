@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sb } from "../config.js";
 import { Simbolo } from "./Logo.jsx";
 import Garimpeiro from "./Garimpeiro.jsx";
@@ -34,8 +34,25 @@ export default function Login() {
     return () => { if (m && cor) { m.setAttribute("content", cor); document.head.appendChild(m); } };
   }, []);
 
+  // Celular com o teclado aberto: a tela de entrada acompanha so a parte visivel (sem vao preto ao
+  // arrastar) e a cena some para o formulario caber inteiro; volta ao fechar o teclado.
+  const raiz = useRef(null);
+  useEffect(() => {
+    const vv = window.visualViewport, el = raiz.current;
+    if (!vv || !el) return;
+    const ajustar = () => {
+      el.style.setProperty("--vv-h", vv.height + "px");
+      el.style.setProperty("--vv-t", vv.offsetTop + "px");
+      el.classList.toggle("teclado", vv.height < window.innerHeight * 0.8);
+    };
+    ajustar();
+    vv.addEventListener("resize", ajustar);
+    vv.addEventListener("scroll", ajustar);
+    return () => { vv.removeEventListener("resize", ajustar); vv.removeEventListener("scroll", ajustar); };
+  }, []);
+
   return (
-    <div className="login">
+    <div className="login" ref={raiz}>
       <section className={"login-art" + (periodo ? " p-" + periodo : "")}>
         <Ceu periodo={periodo} />
         <div>

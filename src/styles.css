@@ -686,3 +686,10 @@ body:has(.login){background:transparent;overscroll-behavior:none}
   .filtros-mais{overscroll-behavior:contain;touch-action:auto}
   .filtros-mais .folha{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 }
+/* celular: a entrada fica presa a parte visivel da tela (acompanha o teclado), sem rolar */
+@media(max-width:640px){
+  html:has(.login),body:has(.login){overflow:hidden;height:100%}
+  .login{position:fixed;left:0;right:0;top:var(--vv-t,0px);height:var(--vv-h,100dvh)}
+  .login.teclado .login-art{height:0;padding:0;opacity:0}
+  .login.teclado .login-form{align-items:flex-start;padding-top:16px}
+}
