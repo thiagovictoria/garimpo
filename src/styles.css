@@ -31,6 +31,13 @@
   --shadow:light-dark(0 1px 3px rgba(15,46,38,.08),0 1px 2px rgba(0,0,0,.2))}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:140px}
+/* Telas grandes (monitor 27" etc.): amplia o painel inteiro, como um zoom automatico.
+   No laptop (ate ~1900px de largura) nada muda. */
+@media (min-width:1900px){html{zoom:1.1}}
+@media (min-width:2100px){html{zoom:1.2}}
+@media (min-width:2350px){html{zoom:1.3}}
+@media (min-width:2800px){html{zoom:1.45}}
+@media (min-width:3400px){html{zoom:1.7}}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:Manrope,Inter,sans-serif;line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
 button,select,input,textarea{font:inherit;color:inherit}
