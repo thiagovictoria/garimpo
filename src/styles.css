@@ -517,3 +517,17 @@ dialog::backdrop{background:rgba(5,8,10,.62)}
 .dacoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .dh .btn{background:transparent;border-color:rgba(255,255,255,.2);color:#f1ece1}
 .dacoes{gap:6px}.dacoes .btn{min-height:28px;padding:0 10px;border-radius:8px;font-size:calc(12.5px * var(--fs));font-weight:500}
+.sobre{position:fixed;top:0;bottom:0;right:0;left:auto;width:min(820px,var(--vw));border-radius:18px 0 0 18px;z-index:20;background:rgba(5,8,10,.55);display:grid;place-items:center;padding:24px}
+.sobre-caixa{width:min(640px,100%);max-height:min(calc(var(--vh) * .8),640px);display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--faint);border-radius:16px;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.sobre-caixa.estreita{width:min(520px,100%)}
+.sobre-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sobre-topo h3{font-size:calc(17px * var(--fs))}
+.sobre-topo p{margin:4px 0 0;color:var(--mute);font-size:calc(13px * var(--fs))}
+.sobre-x{border:0;background:transparent;color:var(--mute);font-size:calc(16px * var(--fs));width:30px;height:30px;border-radius:8px;cursor:pointer}
+.sobre-x:hover{background:var(--alert-ink);color:light-dark(#fff,#0c1411)}
+.sobre-lista{overflow-y:auto;display:grid;margin:0 -4px;padding:0 4px}
+.sobre-lista .rep-item span{display:grid;gap:2px}
+.sobre-lista .rep-item small{color:var(--mute)}
+.sobre-lista .rep-item .btn{min-height:28px;padding:0 10px;font-size:calc(12.5px * var(--fs));font-weight:500;flex:none}
+.sobre-botoes{display:flex;justify-content:flex-end;gap:8px}
+.btn .globo{flex:none;font-size:1.05em}

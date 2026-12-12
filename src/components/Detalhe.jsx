@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { COR_REC, CRIT, STATUS, escolhasStatus, linkVaga, nomePlataforma, sb, similaridade, soDia } from "../config.js";
 import { fData, fHora, fLocal, fModalidade, fSal } from "../format.js";
 import { Anel } from "./graficos.jsx";
-import { Recomendacao } from "./VagaLinha.jsx";
+import { Globo, Recomendacao } from "./VagaLinha.jsx";
 
 function Lista({ itens }) {
   if (!itens || !itens.length) return <p className="foot">—</p>;
@@ -88,8 +88,11 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
   const campo = (k) => ({ value: form[k], onChange: (e) => setForm({ ...form, [k]: e.target.value }) });
   const crit = v.match_criterios || {};
 
+  const fecharRep = () => { setRepAberto(false); setRepBusca(""); };
+
   return (
     <dialog ref={dlg} aria-labelledby="dTitle" onClose={onFechar}
+      onCancel={(e) => { if (editLink || repAberto) { e.preventDefault(); setEditLink(false); fecharRep(); } }}
       onClick={(e) => e.target === dlg.current && dlg.current.close()}>
       <div className="dh">
         <h2 id="dTitle">{v.titulo}</h2>
@@ -101,16 +104,17 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
           <div>
             <div className="co"><Recomendacao valor={v.match_recomendacao} />{v.empresa}</div>
             <div className="pills">
+              <span className="pill">{nomePlataforma(v)}</span>
               <span className="pill">{fLocal(v)}</span>
               {v.modalidade && fModalidade(v.modalidade) !== fLocal(v) && <span className="pill">{fModalidade(v.modalidade)}</span>}
               <span className="pill">{fSal(v)}</span>
             </div>
             <div className="dacoes">
-              <a className="btn sm h-azul" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title="Abrir a vaga na plataforma">Vaga na {nomePlataforma(v)} ↗</a>
-              {!it.link_correto && !editLink && (
+              <a className="btn sm h-azul" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title={"Abrir a vaga na " + nomePlataforma(v)}><Globo />Vaga</a>
+              {!it.link_correto && (
                 <button type="button" className="btn sm h-ouro" onClick={abrirEdicao} title="O link não abre a vaga certa? Cole o endereço correto">Corrigir link</button>
               )}
-              {!repAberto && (
+              {(
                 <button type="button" className="btn sm h-roxo" onClick={() => setRepAberto(true)} title="Já viu essa vaga em outra plataforma? Junte as duas para não contar em dobro">Juntar repetida</button>
               )}
               {it.link_correto && (
@@ -144,29 +148,41 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
               </div>
             )}
             {repAberto && (
-                <div className="rep-box">
-                  <div className="rep-topo">
-                    <b>Qual é a vaga original?</b>
-                    <button type="button" className="link-fix" onClick={() => { setRepAberto(false); setRepBusca(""); }}>Cancelar</button>
+              <div className="sobre" onClick={(e) => e.target === e.currentTarget && fecharRep()}>
+                <div className="sobre-caixa" role="dialog" aria-label="Juntar repetida">
+                  <div className="sobre-topo">
+                    <div><h3>Juntar repetida</h3><p>Qual é a vaga original? A cópia some das listas e das contas.</p></div>
+                    <button type="button" className="sobre-x" aria-label="Fechar" onClick={fecharRep}>✕</button>
                   </div>
-                  <input type="search" value={repBusca} onChange={(e) => setRepBusca(e.target.value)} placeholder="Buscar por título ou empresa" aria-label="Buscar vaga original" />
-                  {parecidas.length === 0 && <p className="link-dica">Nenhuma vaga parecida. Busque pelo nome.</p>}
-                  {parecidas.map((x) => (
-                    <div className="rep-item" key={x.chave_unica}>
-                      <span><b>{x.vaga.titulo}</b> · {x.vaga.empresa} · {nomePlataforma(x.vaga)} · {STATUS[x.status] || x.status}</span>
-                      <button type="button" className="btn sm" onClick={() => onJuntar(it, x)}>Juntar</button>
-                    </div>
-                  ))}
+                  <input type="search" autoFocus value={repBusca} onChange={(e) => setRepBusca(e.target.value)} placeholder="Buscar por título ou empresa" aria-label="Buscar vaga original" />
+                  <div className="sobre-lista">
+                    {parecidas.length === 0 && <p className="link-dica">Nenhuma vaga parecida. Busque pelo nome.</p>}
+                    {parecidas.map((x) => (
+                      <div className="rep-item" key={x.chave_unica}>
+                        <span><b>{x.vaga.titulo}</b><small>{x.vaga.empresa} · {nomePlataforma(x.vaga)} · {STATUS[x.status] || x.status}</small></span>
+                        <button type="button" className="btn sm h-roxo" onClick={() => onJuntar(it, x)}>Juntar</button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              )}
+              </div>
+            )}
             {editLink && (
-              <form className="link-form" onSubmit={salvarLink} noValidate>
-                <input type="url" value={novoLink} autoFocus placeholder="https://…" aria-label="Link correto da vaga"
-                  onChange={(e) => { setNovoLink(e.target.value); setErroLink(""); }} />
-                <button className="btn sm pri" type="submit">Salvar</button>
-                <button className="btn sm" type="button" onClick={() => setEditLink(false)}>Cancelar</button>
-                <span className={"link-dica" + (erroLink ? " erro" : "")}>{erroLink || "Cole o endereço certo da vaga (começando com https://)."}</span>
-              </form>
+              <div className="sobre" onClick={(e) => e.target === e.currentTarget && setEditLink(false)}>
+                <form className="sobre-caixa estreita" onSubmit={salvarLink} noValidate role="dialog" aria-label="Corrigir link">
+                  <div className="sobre-topo">
+                    <div><h3>Corrigir link</h3><p>O link atual não abre a vaga certa? Cole o endereço correto.</p></div>
+                    <button type="button" className="sobre-x" aria-label="Fechar" onClick={() => setEditLink(false)}>✕</button>
+                  </div>
+                  <input type="url" value={novoLink} autoFocus placeholder="https://…" aria-label="Link correto da vaga"
+                    onChange={(e) => { setNovoLink(e.target.value); setErroLink(""); }} />
+                  <span className={"link-dica" + (erroLink ? " erro" : "")}>{erroLink || "Começando com https://"}</span>
+                  <div className="sobre-botoes">
+                    <button className="btn sm" type="button" onClick={() => setEditLink(false)}>Cancelar</button>
+                    <button className="btn sm pri" type="submit">Salvar link</button>
+                  </div>
+                </form>
+              </div>
             )}
           </div>
         </div>
