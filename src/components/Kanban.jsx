@@ -44,17 +44,14 @@ export default function Kanban({ itens, onMudar, onAbrir }) {
                     <small>{it.vaga.empresa} · {fLocal(it.vaga)}</small>
                   </div>
                 </div>
-                {it.data_inscricao && <span className="pill">Inscrito em {fData(it.data_inscricao)}</span>}
                 {it.possivel && (
                   <button type="button" className="pill alert kpossivel" onClick={() => onAbrir(it)}
                     title={"Possível repetida de: " + it.possivel.vaga.titulo + " · " + (it.possivel.vaga.empresa || "")}>⚠️ Possível repetida</button>
                 )}
                 {it.etapa && <p className="knota">{it.etapa}</p>}
                 <div className="kpe">
-                  <select aria-label="Mover para" value={c} onChange={(e) => onMudar(it, e.target.value)}>
-                    {ETAPAS_KANBAN.map((x) => <option key={x} value={x}>{NOME_ETAPA[x]}</option>)}
-                  </select>
-                  <a className="btn sm abrir-ic" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title="Abrir a vaga" aria-label="Abrir a vaga">↗</a>
+                  {it.data_inscricao && <span className="pill" title="Data da inscrição">Inscrito {fData(it.data_inscricao)}</span>}
+                  <a className="btn sm h-azul kabrir" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title="Abrir a vaga na plataforma">Abrir ↗</a>
                 </div>
               </article>
             ))}
