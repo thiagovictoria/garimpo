@@ -295,8 +295,8 @@ details.tabela th:first-child,details.tabela td:first-child{text-align:left}
 .scroll{overflow-x:auto}
 
 /* detalhe */
-dialog{border:0;padding:0;width:min(820px,var(--vw));max-width:var(--vw);max-height:var(--vh);height:var(--vh);margin:0 0 0 auto;background:var(--bg);color:var(--ink);box-shadow:-12px 0 40px rgba(0,0,0,.2)}
-dialog::backdrop{background:rgba(10,14,20,.5)}
+dialog{border:0;padding:0;width:min(820px,var(--vw));max-width:var(--vw);max-height:var(--vh);height:var(--vh);margin:0 0 0 auto;background:var(--bg);color:var(--ink);box-shadow:-24px 0 60px rgba(0,0,0,.45);border:1px solid var(--faint);border-right:0;border-radius:18px 0 0 18px}
+dialog::backdrop{background:rgba(5,8,10,.62)}
 .dh{position:sticky;top:0;background:var(--surface);padding:18px 24px 14px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;z-index:1}
 .dh h2{font-size:calc(22px * var(--fs));flex:1}
 .db{padding:16px 24px 48px;display:grid;gap:12px}
@@ -382,7 +382,7 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .knota{margin:0;font-size:calc(13px * var(--fs));color:var(--mute)}
 .kpe{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .kpe .pill{white-space:nowrap}
-.kpe .kabrir{margin-left:auto}
+.kpe .kabrir{margin-left:auto;min-height:30px;padding:0 10px;font-size:calc(13px * var(--fs))}
 .kpe select{flex:1;min-height:34px;padding:4px 8px;font-size:calc(13px * var(--fs))}
 .kpe .btn{min-height:34px}
 .kpe .btn.abrir-ic{flex:none;width:34px;padding:0;justify-content:center}
@@ -485,14 +485,14 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
     background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:4px;
     box-shadow:0 14px 36px rgba(0,0,0,.28);max-height:min(calc(var(--vh) * .55),420px);overflow-y:auto}
   select option{padding:8px 10px;border-radius:8px;font-size:calc(14px * var(--fs));gap:8px}
-  select option:hover,select option:focus-visible{background:var(--surface-2);outline:none}
+  select option:hover,select option:focus-visible{background:var(--surface-2);color:var(--primary-text);outline:none}
   select option:checked{font-weight:600;color:var(--primary-text)}
   select option::checkmark{display:none}
   /* listas da barra superior (Periodo e Plataforma): fundo verde-mata, como a barra, nos dois temas */
   .topbar select::picker(select){background:#123a30;color:#f1f5f2;border-color:#2b5a4c;box-shadow:0 14px 36px rgba(0,0,0,.45)}
   .topbar select{padding-right:12px;min-width:0;gap:10px}   /* a setinha agora fica dentro do texto: sem a sobra de 30px da seta antiga */
   .topbar select option{color:#f1f5f2}
-  .topbar select option:hover,.topbar select option:focus-visible{background:#1d4b3f}
+  .topbar select option:hover,.topbar select option:focus-visible{background:#1d4b3f;color:#6fd3b4}
   .topbar select option:checked{color:#6fd3b4}
 }
 

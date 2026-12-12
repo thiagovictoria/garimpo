@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { COR_REC, ETAPAS_KANBAN, NOME_ETAPA, colunaKanban, linkVaga } from "../config.js";
-import { fData, fLocal, ms } from "../format.js";
+import { fLocal, ms } from "../format.js";
 import { Anel } from "./graficos.jsx";
 
 // cor de cada etapa (bolinha no titulo da coluna)
@@ -50,8 +50,7 @@ export default function Kanban({ itens, onMudar, onAbrir }) {
                 )}
                 {it.etapa && <p className="knota">{it.etapa}</p>}
                 <div className="kpe">
-                  {it.data_inscricao && <span className="pill" title="Data da inscrição">Inscrito {fData(it.data_inscricao)}</span>}
-                  <a className="btn sm h-azul kabrir" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title="Abrir a vaga na plataforma">Abrir ↗</a>
+                  <a className="btn sm h-azul kabrir" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title="Abrir a vaga na plataforma">Vaga ↗</a>
                 </div>
               </article>
             ))}
