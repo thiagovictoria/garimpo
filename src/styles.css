@@ -675,9 +675,11 @@ body:has(.login){background:transparent;overscroll-behavior:none}
 /* icone dos seletores do topo: so no celular, onde o nome (Periodo/Plataforma) some */
 .sel-ic{display:none}
 @media(max-width:640px){
-  .plat-sel{position:relative;gap:0}
-  .plat-sel .sel-ic{display:block;position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#9fc7b8;pointer-events:none;z-index:1}
-  .plat-sel select{padding-left:31px}
+  /* cada seletor do topo vira uma "pilula": icone + texto + setinha, todos lado a lado (nada por tras) */
+  .plat-sel{gap:6px;height:34px;padding:0 10px;border:1px solid #2b5a4c;border-radius:99px;background:#123a30;color:#9fc7b8}
+  .plat-sel .sel-ic{display:block;flex:none;width:15px;height:15px;pointer-events:none}
+  .topbar .plat-sel select,.plat-sel select{-webkit-appearance:none;appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23a9bdb4'/%3E%3C/svg%3E") no-repeat right center/9px 6px;border:0;border-radius:0;min-height:0;height:32px;padding:0 15px 0 31px;margin:0 -10px 0 -31px;padding-right:25px;background-position:right 10px center;color:#f1f5f2;font-weight:600;box-shadow:none}
+  .topbar .plat-sel select::picker-icon{display:none}
   /* folha de filtros: acima da barra de abas, inteira, e a pagina atras fica parada */
   html:has(.filtros-mais.aberta){overflow:hidden}
   html:has(.filtros-mais.aberta) body{overflow:hidden;touch-action:none}
