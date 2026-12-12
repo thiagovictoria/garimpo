@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { sb } from "../config.js";
 import { Simbolo } from "./Logo.jsx";
 import Garimpeiro from "./Garimpeiro.jsx";
+import Ceu from "./Ceu.jsx";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -21,9 +22,19 @@ export default function Login() {
     else setSenha("");
   }
 
+  // iPhone: a cor do "theme-color" (verde) aparecia no vao embaixo ao arrastar com o teclado aberto.
+  // Na entrada, tira essa cor e deixa o navegador usar o fundo da propria pagina; volta ao sair.
+  useEffect(() => {
+    const m = document.querySelector('meta[name="theme-color"]');
+    const cor = m?.getAttribute("content");
+    m?.remove();
+    return () => { if (m && cor) { m.setAttribute("content", cor); document.head.appendChild(m); } };
+  }, []);
+
   return (
     <div className="login">
       <section className="login-art">
+        <Ceu tipo={new URLSearchParams(location.search).get("ceu")} />
         <div>
           {/* o simbolo e o proprio "g": logo + "arimpo" = garimpo */}
           <h1 className="login-marca" aria-label="garimpo"><Simbolo destaque /><span aria-hidden="true">arimpo</span></h1>
