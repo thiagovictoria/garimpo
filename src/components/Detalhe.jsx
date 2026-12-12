@@ -179,7 +179,7 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
                   <span className={"link-dica" + (erroLink ? " erro" : "")}>{erroLink || "Começando com https://"}</span>
                   <div className="sobre-botoes">
                     <button className="btn sm" type="button" onClick={() => setEditLink(false)}>Cancelar</button>
-                    <button className="btn sm pri" type="submit">Salvar link</button>
+                    <button className="btn sm pri calmo" type="submit">Salvar link</button>
                   </div>
                 </form>
               </div>
@@ -224,7 +224,7 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
             </label>
             <label className="full">Observações<textarea {...campo("obs")} /></label>
             <div className="full">
-              <button className="btn pri" type="submit" disabled={salvando}>{salvando ? "Salvando…" : "Salvar"}</button>
+              <button className="btn pri calmo" type="submit" disabled={salvando}>{salvando ? "Salvando…" : "Salvar"}</button>
             </div>
           </form>
         </section>
