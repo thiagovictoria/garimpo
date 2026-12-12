@@ -32,12 +32,14 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:140px}
 /* Telas grandes (monitor 27" etc.): amplia o painel inteiro, como um zoom automatico.
-   No laptop (ate ~1900px de largura) nada muda. */
-@media (min-width:1900px){html{zoom:1.1}}
-@media (min-width:2100px){html{zoom:1.2}}
-@media (min-width:2350px){html{zoom:1.3}}
-@media (min-width:2800px){html{zoom:1.45}}
-@media (min-width:3400px){html{zoom:1.7}}
+   No laptop (ate ~1900px de largura) nada muda.
+   Com zoom, 100vh/100vw tambem crescem; por isso as alturas de tela cheia usam --vh/--vw. */
+:root{--z:1;--vh:calc(100vh / var(--z));--vw:calc(100vw / var(--z))}
+@media (min-width:1900px){:root{--z:1.1}html{zoom:var(--z)}}
+@media (min-width:2100px){:root{--z:1.2}}
+@media (min-width:2350px){:root{--z:1.3}}
+@media (min-width:2800px){:root{--z:1.45}}
+@media (min-width:3400px){:root{--z:1.7}}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:Manrope,Inter,sans-serif;line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -71,7 +73,7 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .err{color:var(--alert-ink);font-size:14px;min-height:1.2em}
 
 /* login */
-.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--bg)}
+.login{min-height:var(--vh);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--bg)}
 .login-art{background:var(--mata);border-right:1px solid #0a221c;color:var(--areia);padding:clamp(32px,6vw,72px);display:flex;flex-direction:column;justify-content:space-between;gap:32px;overflow:hidden}
 .login-art h1{font-size:clamp(36px,4.8vw,54px);line-height:1;color:var(--areia)}
 .login-art p{color:var(--areia);margin:18px 0 0;font:500 clamp(20px,2.4vw,26px)/1.3 Manrope,sans-serif;letter-spacing:-.02em;max-width:22ch}
@@ -291,7 +293,7 @@ details.tabela th:first-child,details.tabela td:first-child{text-align:left}
 .scroll{overflow-x:auto}
 
 /* detalhe */
-dialog{border:0;padding:0;width:min(820px,100vw);max-width:100vw;max-height:100vh;height:100vh;margin:0 0 0 auto;background:var(--bg);color:var(--ink);box-shadow:-12px 0 40px rgba(0,0,0,.2)}
+dialog{border:0;padding:0;width:min(820px,var(--vw));max-width:var(--vw);max-height:var(--vh);height:var(--vh);margin:0 0 0 auto;background:var(--bg);color:var(--ink);box-shadow:-12px 0 40px rgba(0,0,0,.2)}
 dialog::backdrop{background:rgba(10,14,20,.5)}
 .dh{position:sticky;top:0;background:var(--surface);padding:18px 24px 14px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;z-index:1}
 .dh h2{font-size:22px;flex:1}
@@ -477,7 +479,7 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
   select:open::picker-icon{rotate:180deg}
   ::picker(select){position-area:block-end span-inline-end;position-try-fallbacks:none;margin-block-start:4px;
     background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:4px;
-    box-shadow:0 14px 36px rgba(0,0,0,.28);max-height:min(55vh,420px);overflow-y:auto}
+    box-shadow:0 14px 36px rgba(0,0,0,.28);max-height:min(calc(var(--vh) * .55),420px);overflow-y:auto}
   select option{padding:8px 10px;border-radius:8px;font-size:14px;gap:8px}
   select option:hover,select option:focus-visible{background:var(--surface-2);outline:none}
   select option:checked{font-weight:600;color:var(--primary-text)}
