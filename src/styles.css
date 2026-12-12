@@ -627,3 +627,7 @@ body:has(.login){padding-bottom:0}
 .em-breve{margin:0;padding:10px 12px;border-radius:10px;background:var(--ouro-soft);border:1px solid var(--ouro);color:var(--ink);font-size:calc(13.5px * var(--fs));text-align:center}
 .em-breve b{color:var(--ouro-text)}
 .login-form .err:empty{display:none}
+.senha-campo{position:relative;display:block}
+.senha-campo input{width:100%;padding-right:46px}
+.olho{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer}
+.olho:hover,.olho[aria-pressed=true]{color:var(--primary-text);background:var(--surface-2)}
