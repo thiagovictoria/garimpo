@@ -1,7 +1,7 @@
 // Ceu da tela de entrada, que muda com o horario de quem esta acessando (relogio do aparelho).
 // madrugada (0-5h) · amanhecer (5-8h) · dia (8-17h) · entardecer (17-19h) · noite (19-24h)
 // O fundo da faixa vem de .login-art.p-<periodo> (styles.css); aqui ficam sol/lua, estrelas, nuvens,
-// passaros e vaga-lumes. Com "reduzir movimento" ligado no sistema, tudo fica parado (so CSS).
+// e passaros. Com "reduzir movimento" ligado no sistema, tudo fica parado (so CSS).
 export const PERIODOS = ["madrugada", "amanhecer", "dia", "entardecer", "noite"];
 
 export function periodoAgora(d = new Date()) {
@@ -20,7 +20,6 @@ const ESTRELAS = [
   [88, 28, 1.6, 1.7], [95, 14, 1.1, .4], [18, 48, 1, 2.8], [52, 50, 1.2, 1.1], [84, 46, 1, 2],
   [3, 40, 1, 1.4], [36, 44, 1.1, .2], [68, 4, 1.2, 2.9], [92, 40, 1, .7], [26, 22, 1, 1.9],
 ];
-const VAGALUMES = [[12, 72, 0], [24, 84, 1.3], [38, 76, 2.4], [62, 80, .7], [74, 70, 1.9], [86, 86, 3.1], [50, 88, 2.8]];
 
 function Estrelas({ n }) {
   return ESTRELAS.slice(0, n).map(([x, y, r, d], i) => (
@@ -54,9 +53,7 @@ export default function Ceu({ periodo }) {
       {periodo === "amanhecer" && <><Estrelas n={5} /><span className="sol nascendo" /><i className="nevoa" /><Passaros /></>}
       {periodo === "dia" && <><span className="sol alto" /><Nuvens /><Passaros /></>}
       {periodo === "entardecer" && <><span className="sol poente" /><Nuvens /><Passaros /></>}
-      {periodo === "noite" && <><Estrelas n={14} /><span className="lua" />{VAGALUMES.map(([x, y, d], i) => (
-        <i key={i} className="vagalume" style={{ left: x + "%", top: y + "%", animationDelay: d + "s" }} />
-      ))}</>}
+      {periodo === "noite" && <><Estrelas n={14} /><span className="lua" /></>}
     </div>
   );
 }
