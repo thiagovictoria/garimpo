@@ -543,3 +543,79 @@ dialog.travado{overflow:hidden}
 .h3-n{font:500 calc(13px * var(--fs)) Inter,sans-serif;color:var(--mute)}
 .btn.pri.calmo{background:var(--surface);border-color:var(--line);color:var(--primary-text)}
 .btn.pri.calmo:hover:not(:disabled),.btn.pri.calmo:focus-visible{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+
+/* ===== desktop: o botao Filtros e a folha nao existem; os filtros ficam na grade como sempre ===== */
+.filtros-btn,.tab-ic,.folha-topo{display:none}
+.filtros-mais,.filtros-mais .folha{display:contents}
+
+/* ===== celular ===== */
+@media(max-width:640px){
+  /* topo: logo, periodo e plataforma compactos, avatar */
+  .topbar-in{flex-wrap:nowrap;gap:8px;min-height:56px;padding-top:0}
+  .brand{flex:1}
+  .brand svg{width:34px;height:34px}
+  .plat-sel select{min-height:32px;padding:0 24px 0 11px;font-size:calc(13.5px * var(--fs));white-space:nowrap;width:auto;max-width:none}
+  /* abas viram a barra de baixo, com icone */
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:28;display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--mata);border-top:1px solid #0a221c;padding:4px 0 calc(4px + env(safe-area-inset-bottom));order:0;flex-basis:auto}
+  .tab{flex-direction:column;justify-content:center;gap:2px;min-height:54px;border-bottom:0;border-top:2px solid transparent;font-size:calc(12px * var(--fs));padding:0 4px}
+  .tab[aria-selected=true]{border-bottom:0;color:var(--areia)}
+  .tab[aria-selected=true] .tab-ic{color:var(--ouro)}
+  .tab-ic{display:block;width:22px;height:22px}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .filtros-ativos{bottom:calc(76px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+
+  /* Vagas: situacoes numa linha so, rolando de lado */
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(3vw,16px));padding:0 max(3vw,16px)}
+  .chip{flex:none;min-height:34px;padding:0 12px}
+  /* busca + botao Filtros na mesma linha; o resto vai para a folha que sobe de baixo */
+  .filtros,.filtros.f3{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .filtros .busca{grid-column:auto}
+  .filtros-btn{display:inline-flex;align-self:end;gap:6px;min-height:44px;padding:0 14px}
+  .filtros-btn .n{background:var(--primary);color:var(--primary-ink);border-radius:99px;min-width:20px;height:20px;display:grid;place-items:center;font-size:calc(12px * var(--fs))}
+  .filtros-mais{display:none;position:fixed;inset:0;z-index:40;background:rgba(5,8,10,.55);align-items:flex-end}
+  .filtros-mais.aberta{display:flex}
+  .filtros-mais .folha{display:grid;gap:14px;width:100%;background:var(--surface);border-radius:18px 18px 0 0;border-top:1px solid var(--faint);padding:16px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px rgba(0,0,0,.4)}
+  .folha-topo{display:flex;justify-content:space-between;align-items:center;font:700 calc(17px * var(--fs)) Manrope,sans-serif}
+  .folha-topo::before{content:"";position:absolute;left:50%;transform:translateX(-50%);margin-top:-30px;width:40px;height:4px;border-radius:4px;background:var(--faint)}
+
+  /* card da vaga: nota ao lado do titulo, o resto na largura toda */
+  .row{grid-template-columns:44px minmax(0,1fr);column-gap:12px;row-gap:8px;align-items:start;padding:14px}
+  .row>.ring,.row>.espera{grid-row:1/3;width:44px;height:44px}.row .ring b{font-size:calc(15px * var(--fs))}
+  .row>div:nth-child(2){display:contents}
+  .row .ttl,.row .co{grid-column:2}
+  .row .co{margin-top:-4px}
+  .row .pills,.row .why,.row .elim,.row .copias,.row .possivel,.row .acts{grid-column:1/-1}
+  .row .pills{gap:6px}.row .pill{font-size:calc(12.5px * var(--fs));padding:2px 9px}
+  .row .why{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .acts{justify-content:stretch;flex-wrap:nowrap}
+  .acts .btn{flex:1;min-width:0}
+  .acts .btn.inscrever{flex:1.4;min-width:0}
+
+  /* detalhe: nota menor ao lado da empresa */
+  .box.hero{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 14px;align-items:center}
+  .box.hero>.ring{width:64px;height:64px;grid-row:1/3}.box.hero>.ring b{font-size:calc(22px * var(--fs))}
+  .box.hero>div:not(.ring){display:contents}
+  .box.hero .co{grid-column:2}
+  .box.hero .pills{grid-column:2}
+  .box.hero .dacoes{grid-column:1/-1;margin-top:4px}
+  .dh h2{font-size:calc(19px * var(--fs))}
+
+  /* login: cena menor em cima, formulario ja visivel */
+  .login-art{min-height:0;height:min(34vh,300px);padding:20px 20px 0;gap:0}
+  .login-art h1{font-size:calc(34px * var(--fs))}
+  .login-art p{font-size:calc(18px * var(--fs));margin-top:8px}
+  .login-art svg.cena-garimpo{height:68%}
+  .login-form{place-items:start center;padding:22px 20px 32px}
+  .login-form h2{font-size:calc(24px * var(--fs))}
+  .login-form form{gap:12px}
+}
+/* login: entrar com outra conta */
+.social{display:grid;gap:8px}
+.btn.social-btn{justify-content:center;gap:10px;min-height:44px;background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:600}
+.btn.social-btn:hover{border-color:var(--faint);background:var(--surface-2)}
+.btn.social-btn svg{width:18px;height:18px;flex:none}
+.ou{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:calc(12.5px * var(--fs))}
+.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
+.criar{margin:4px 0 0;text-align:center;color:var(--mute);font-size:calc(14px * var(--fs))}
+.criar button{border:0;background:none;color:var(--primary-text);font-weight:600;padding:0;cursor:pointer}
