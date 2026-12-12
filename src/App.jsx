@@ -29,6 +29,12 @@ const ICONES = {
   sair: <><path d="M15 4h4v16h-4" /><path d="M10 8l-4 4 4 4" /><path d="M6 12h10" /></>,
 };
 const ROTULO_ABAS = [["visao", "Visão geral"], ["vagas", "Vagas"], ["candidaturas", "Candidaturas"]];
+// icones das abas: aparecem so no celular, onde as abas viram a barra de baixo
+const ICONE_ABA = {
+  visao: <path d="M4 13h4v7H4zM10 4h4v16h-4zM16 9h4v11h-4z" />,
+  vagas: <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" />,
+  candidaturas: <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" />,
+};
 const unicos = (lista) => [...new Set(lista)].sort((a, b) => a.localeCompare(b, "pt-BR"));
 const RECARREGAR_MIN = 5; // busca dados novos sozinho a cada 5 minutos
 // "há 34 min", "há 2 h", "há 3 dias"
@@ -64,7 +70,8 @@ export default function App() {
   const loc = sel.local ?? "todas", setLoc = setCampo("local", "todas");
   const mod = sel.modelo ?? "todos", setMod = setCampo("modelo", "todos");
   const busca = sel.busca ?? "", setBusca = setCampo("busca", "");
-  const [plat, setPlat] = useState("todas");   // filtros zeram a cada visita
+  const [plat, setPlat] = useState("todas");
+  const [folha, setFolha] = useState(false);   // celular: folha de filtros aberta   // filtros zeram a cada visita
   const [atualizadoEm, setAtualizadoEm] = useState(null);
   const [menu, setMenu] = useState(false);
   const [verColetas, setVerColetas] = useState(false);
@@ -245,6 +252,7 @@ export default function App() {
   if (!sessao) return <Login />;
 
   const linha = (it) => <VagaLinha key={it.chave_unica} it={it} onMudar={mudar} onAbrir={setAberta} onJuntar={juntar} onNaoRepetida={naoRepetida} />;
+  const nFiltros = [aba === "vagas" && rec !== "todas", loc !== "todas", mod !== "todos", aba === "vagas" && ordem !== "nota"].filter(Boolean).length;
   // ---------- filtros ativos: a mesma barra flutuante em todas as paginas ----------
   const { cats: catsPer, titulo: tituloPer } = montarPeriodo(periodo);
   const tirar = (campo) => () => setSelVisao((s) => ({ ...s, [campo]: null }));
@@ -279,7 +287,8 @@ export default function App() {
           <nav className="tabs" role="tablist">
             {ROTULO_ABAS.map(([k, rotulo]) => (
               <button key={k} className="tab" role="tab" type="button" aria-selected={aba === k} onClick={() => escolherAba(k)}>
-                {rotulo}
+                <svg className="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONE_ABA[k]}</svg>
+                <span>{rotulo}</span>
               </button>
             ))}
           </nav>
@@ -415,6 +424,13 @@ export default function App() {
             <label className="busca">Buscar
               <input type="search" placeholder="Cargo ou empresa" value={busca} onChange={(e) => setBusca(e.target.value)} />
             </label>
+            <button type="button" className="btn filtros-btn" aria-expanded={folha} onClick={() => setFolha(true)}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+              Filtros{nFiltros > 0 && <b className="n">{nFiltros}</b>}
+            </button>
+            <div className={"filtros-mais" + (folha ? " aberta" : "")} onClick={(e) => e.target === e.currentTarget && setFolha(false)}>
+            <div className="folha" role="dialog" aria-label="Filtros">
+            <div className="folha-topo"><b>Filtros</b><button type="button" className="btn sm pri calmo" onClick={() => setFolha(false)}>Pronto</button></div>
             {aba === "vagas" && <label>Recomendação
               <select value={rec} onChange={(e) => escolherRec(e.target.value)}>
                 <option value="todas">Todas</option>
@@ -441,6 +457,8 @@ export default function App() {
                 <option value="prazo">Prazo mais próximo</option>
               </select>
             </label>}
+            </div>
+            </div>
           </div>
         </div>
 
