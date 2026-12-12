@@ -674,3 +674,17 @@ body:has(.login){padding-bottom:0}
 html:has(.login){background:linear-gradient(var(--mata) 50%,var(--bg) 50%);overscroll-behavior:none}
 body:has(.login){background:transparent;overscroll-behavior:none}
 .login-art[class*=" p-"] p,.login-art[class*=" p-"] h1{text-shadow:0 1px 10px rgba(5,15,12,.45)}
+/* icone dos seletores do topo: so no celular, onde o nome (Periodo/Plataforma) some */
+.sel-ic{display:none}
+@media(max-width:640px){
+  .plat-sel{position:relative;gap:0}
+  .plat-sel .sel-ic{display:block;position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#9fc7b8;pointer-events:none;z-index:1}
+  .plat-sel select{padding-left:31px}
+  /* folha de filtros: acima da barra de abas, inteira, e a pagina atras fica parada */
+  html:has(.filtros-mais.aberta){overflow:hidden}
+  html:has(.filtros-mais.aberta) body{overflow:hidden;touch-action:none}
+  html:has(.filtros-mais.aberta) .tabs{display:none}
+  html:has(.filtros-mais.aberta) .bar{z-index:45}
+  .filtros-mais{overscroll-behavior:contain;touch-action:auto}
+  .filtros-mais .folha{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+}
