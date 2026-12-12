@@ -105,12 +105,18 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
               {v.modalidade && fModalidade(v.modalidade) !== fLocal(v) && <span className="pill">{fModalidade(v.modalidade)}</span>}
               <span className="pill">{fSal(v)}</span>
             </div>
-            <p style={{ margin: "10px 0 0" }}>
-              <a className="link" href={linkVaga(it)} target="_blank" rel="noopener noreferrer">Abrir vaga na {nomePlataforma(v)} ↗</a>
-              {it.link_correto
-                ? <span className="link-tag" title={it.link_corrigido_em ? "Corrigido em " + fData(it.link_corrigido_em) : undefined}>link corrigido por você</span>
-                : !editLink && <button type="button" className="link-fix" onClick={abrirEdicao}>Link com problema? Corrigir</button>}
-            </p>
+            <div className="dacoes">
+              <a className="btn sm h-azul" href={linkVaga(it)} target="_blank" rel="noopener noreferrer" title="Abrir a vaga na plataforma">Vaga na {nomePlataforma(v)} ↗</a>
+              {!it.link_correto && !editLink && (
+                <button type="button" className="btn sm h-ouro" onClick={abrirEdicao} title="O link não abre a vaga certa? Cole o endereço correto">Corrigir link</button>
+              )}
+              {!repAberto && (
+                <button type="button" className="btn sm h-roxo" onClick={() => setRepAberto(true)} title="Já viu essa vaga em outra plataforma? Junte as duas para não contar em dobro">Juntar repetida</button>
+              )}
+              {it.link_correto && (
+                <span className="link-tag" title={it.link_corrigido_em ? "Corrigido em " + fData(it.link_corrigido_em) : undefined}>link corrigido por você</span>
+              )}
+            </div>
             {it.link_correto && !editLink && (
               <p className="link-acoes">
                 <button type="button" onClick={abrirEdicao}>Editar</button> ·{" "}
@@ -137,9 +143,7 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
                 </span>
               </div>
             )}
-            {!repAberto
-              ? <p style={{ margin: "6px 0 0" }}><button type="button" className="link-fix" onClick={() => setRepAberto(true)}>Já vi essa vaga em outra plataforma? Juntar</button></p>
-              : (
+            {repAberto && (
                 <div className="rep-box">
                   <div className="rep-topo">
                     <b>Qual é a vaga original?</b>
