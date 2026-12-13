@@ -9,41 +9,63 @@ import { useEffect, useState } from "react";
 // a cor de cada um (cor unica, como na vida real vista de longe) e quem anda. Pastam baixando a cabeca.
 // Cada bicho e desenhado com os pes em (0,0), virado para a direita.
 const CORES = {
-  gado: ["#ece7da", "#a8a49b", "#6b4a32", "#2b2420", "#b07a45", "#8c6a4e", "#d9cdb4"],
-  cavalo: ["#5a3a24", "#1f1a17", "#dcd6c8", "#8f8c86", "#8a4a26", "#c49a62"],
-  cachorro: ["#c08a4a", "#2a2420", "#e8e2d4", "#7a5a3c", "#9b9488"],
+  gado: ["#efeadf", "#a9a69f", "#26201c", "#3b2a20", "#d8ceb8", "#5c5650"],
+  cavalo: ["#1f1a17", "#e2ddd0", "#8f8c86", "#3a2618", "#2d2420"],
+  cachorro: ["#1f1a17", "#ece6d8", "#3a2a1f", "#8a857d"],
 };
 const sorteia = (l) => l[Math.floor(Math.random() * l.length)];
 
-function Bicho({ tipo, x, y, s, virada, anda, atraso, cor, cabeca }) {
-  const corpo = { fill: cor }, cab = { fill: cabeca || cor };
+// silhuetas mais definidas: o cavalo e alto, de pescoco longo, crina e rabo comprido; o boi tem cupim e
+// chifres; a vaca e mais baixa e larga; o cachorro e pequeno, de orelha em pe e rabo para cima.
+function Bicho({ tipo, x, y, s, virada, anda, atraso, cor, cabeca, dur }) {
+  const c2 = cabeca || cor;
   let desenho;
   if (tipo === "cavalo") desenho = (<>
-    <path className="cg-rabo" d="M-11 -13 q-5 4 -4 11" fill="none" stroke={cor} strokeWidth="2" strokeLinecap="round" />
-    <g style={corpo}><rect x="-10" y="-7" width="1.8" height="7" rx=".8" /><rect x="-6" y="-7" width="1.8" height="7" rx=".8" /><rect x="4" y="-7" width="1.8" height="7" rx=".8" /><rect x="8" y="-7" width="1.8" height="7" rx=".8" /><rect x="-12" y="-15" width="23" height="9" rx="4.5" /></g>
-    <g className="cg-cabeca" style={cab}><path d="M8 -14 L13 -22 L16.5 -20 L12 -11Z" /><path d="M13 -22 L19 -18.5 L18 -16 L13.5 -18Z" /></g>
+    <path className="cg-rabo" d="M-13 -19 q-6 3 -5 14" fill="none" stroke={cor} strokeWidth="2.6" strokeLinecap="round" />
+    <g fill={cor}>
+      <path d="M-11 -11 l-1 11 h2 l1.6 -10Z M-7 -11 l.4 11 h2 l.2 -10.5Z M6 -11 l-.6 11 h2 l1 -10.6Z M10 -11 l1 11 h2 l-.6 -11Z" />
+      <path d="M-14 -16 Q-14 -21 -9 -21 L7 -21 Q13 -21 13 -15 Q13 -10 8 -10 L-10 -10 Q-14 -10 -14 -16Z" />
+    </g>
+    <g className="cg-cabeca" fill={c2}>
+      <path d="M7 -19 Q10 -27 14 -31 L18 -29 Q14 -24 12.5 -15Z" />
+      <path d="M14 -31 Q16 -34 18 -33 L23 -26.5 Q23.5 -24.5 21.6 -24.6 L17.5 -27Z" />
+      <path d="M15 -32.5 l.6 -2.6 l1.2 2.2Z" />
+      <path d="M8 -20 Q11 -28 14.6 -31" fill="none" stroke={cor === "#e2ddd0" ? "#8f8c86" : "#141110"} strokeWidth="1.3" strokeLinecap="round" />
+    </g>
   </>);
   else if (tipo === "cachorro") desenho = (<>
-    <path className="cg-rabo" d="M-7 -7 q-3 -4 -1 -7" fill="none" stroke={cor} strokeWidth="1.4" strokeLinecap="round" />
-    <g style={corpo}><rect x="-6" y="-3.5" width="1.4" height="3.5" rx=".6" /><rect x="-3" y="-3.5" width="1.4" height="3.5" rx=".6" /><rect x="2.5" y="-3.5" width="1.4" height="3.5" rx=".6" /><rect x="5" y="-3.5" width="1.4" height="3.5" rx=".6" /><rect x="-7.5" y="-8" width="15" height="5.5" rx="2.6" /></g>
-    <g className="cg-cabeca" style={cab}><ellipse cx="9" cy="-9" rx="3.2" ry="2.6" /><path d="M10 -9.5 L14 -8.6 L13.6 -7 L10 -7.6Z" /><path d="M7.4 -11 L8.2 -13.6 L9.6 -11.2Z" /></g>
+    <path className="cg-rabo" d="M-7 -8 q-4 -3 -2.5 -8" fill="none" stroke={cor} strokeWidth="1.6" strokeLinecap="round" />
+    <g fill={cor}>
+      <path d="M-6 -5 v5 h1.4 v-5Z M-3 -5 v5 h1.4 v-5Z M3 -5 v5 h1.4 v-5Z M5.6 -5 v5 h1.4 v-5Z" />
+      <path d="M-8 -7.5 Q-8 -10.5 -5 -10.5 L5 -10.5 Q8 -10.5 8 -7.5 Q8 -4.5 5 -4.5 L-5 -4.5 Q-8 -4.5 -8 -7.5Z" />
+    </g>
+    <g className="cg-cabeca" fill={c2}>
+      <path d="M5 -9 L8 -13 L12 -12.5 L15.5 -11 L15 -9.6 L11 -9 L9 -7Z" />
+      <path d="M8.4 -12.8 L8.8 -16 L10.6 -13Z" />
+    </g>
   </>);
   else desenho = (<>
-    <path className="cg-rabo" d="M-12 -11 q-3 3 -2 8" fill="none" stroke={cor} strokeWidth="1.2" strokeLinecap="round" />
-    <g style={corpo}><rect x="-11" y="-5.5" width="2" height="5.5" rx=".8" /><rect x="-6.5" y="-5.5" width="2" height="5.5" rx=".8" /><rect x="2.5" y="-5.5" width="2" height="5.5" rx=".8" /><rect x="7" y="-5.5" width="2" height="5.5" rx=".8" /><rect x="-13" y="-14" width="24" height="10" rx="4.5" />
-      {tipo === "boi" && <path d="M2 -14 Q5 -19 9 -14Z" />}</g>
-    <g className="cg-cabeca" style={cab}><path d="M9 -12 L14 -12 L15 -7 L11 -7Z" /><ellipse cx="15.5" cy="-8" rx="3.6" ry="2.6" />
-      <path d="M13.5 -10.5 l-1 -2.2 M16.5 -10.6 l1.2 -2" fill="none" stroke={tipo === "boi" ? "#e9e2d2" : cabeca || cor} strokeWidth=".9" strokeLinecap="round" /></g>
+    <path className="cg-rabo" d="M-14 -15 q-3 4 -2 12" fill="none" stroke={cor} strokeWidth="1.4" strokeLinecap="round" />
+    <g fill={cor}>
+      <path d="M-12 -8 v8 h2.2 v-8Z M-7.5 -8 v8 h2.2 v-8Z M4.5 -8 v8 h2.2 v-8Z M9 -8 v8 h2.2 v-8Z" />
+      <path d="M-15 -13 Q-15 -19 -9 -19 L7 -19 Q12 -19 12 -13 Q12 -7 7 -7 L-9 -7 Q-15 -7 -15 -13Z" />
+      {tipo === "boi" && <path d="M2 -18.5 Q5.5 -25 9.5 -18.5Z" />}
+    </g>
+    <g className="cg-cabeca" fill={c2}>
+      <path d="M10 -16 L15 -17 L19.5 -12 L20 -9 L17.5 -8 L13 -10.5Z" />
+      <path d="M14.6 -16.8 l-3.4 -.8 M14.8 -16.8 l-1.2 1.4" fill="none" stroke={c2} strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M15.2 -17 Q15 -21 12.6 -21.6 M16.6 -16.6 Q18.6 -19.8 20.6 -19.6" fill="none" stroke={tipo === "boi" ? "#ece6d6" : "#cfc6b4"} strokeWidth="1.1" strokeLinecap="round" />
+    </g>
   </>);
   return (
-    <g className={"cg-bicho" + (anda ? " anda" : "") + (tipo === "cachorro" ? " cao" : "")} style={{ animationDelay: atraso + "s", "--anda": anda ? anda + "px" : undefined }}>
+    <g className={"cg-bicho" + (anda ? " anda" : "") + (tipo === "cachorro" ? " cao" : "")} style={{ animationDelay: atraso + "s", animationDuration: dur ? dur + "s" : undefined, "--anda": anda ? anda + "px" : undefined }}>
       <g transform={`translate(${x} ${y}) scale(${virada ? -s : s} ${s})`}>{desenho}</g>
     </g>
   );
 }
 
 // lugares possiveis no pasto (longe do garimpeiro e das arvores grandes); a cada visita usa alguns
-const LUGARES = [[150, 247, .5], [176, 249, .55], [214, 251, .5], [262, 253, .5], [318, 253, .5], [508, 246, .45], [530, 247, .45], [575, 243, .5], [598, 242, .5], [650, 244, .48]];
+const LUGARES = [[160, 251, .62], [200, 253, .66], [240, 254, .64], [290, 256, .68], [330, 256, .66], [500, 249, .6], [540, 250, .62], [585, 247, .6], [620, 248, .62], [660, 250, .64]];
 function sortearPasto() {
   const lugares = [...LUGARES].sort(() => Math.random() - .5).slice(0, 4 + Math.floor(Math.random() * 3));
   const lista = lugares.map(([x, y, s], i) => {
@@ -52,12 +74,12 @@ function sortearPasto() {
     const paleta = tipo === "cavalo" ? CORES.cavalo : tipo === "cachorro" ? CORES.cachorro : CORES.gado;
     const cor = sorteia(paleta);
     const cabeca = tipo !== "cachorro" && Math.random() < .2 ? sorteia(paleta) : null;   // as vezes a cabeca e de outra cor (mesclado)
-    const anda = Math.random() < .45 ? (Math.random() < .5 ? -1 : 1) * (18 + Math.random() * 18) : 0;
-    return { tipo, x, y, s: tipo === "cachorro" ? s * .9 : s, cor, cabeca, anda, virada: anda ? anda < 0 : Math.random() < .5, atraso: -Math.random() * 6, id: i };
+    const anda = Math.random() < .75 ? (Math.random() < .5 ? -1 : 1) * (34 + Math.random() * 40) : 0;
+    return { tipo, x, y, s: tipo === "cachorro" ? s * .95 : s, cor, cabeca, anda, dur: 30 + Math.random() * 30, virada: anda ? anda < 0 : Math.random() < .5, atraso: -Math.random() * 6, id: i };
   });
   if (!lista.some((b) => b.tipo === "cachorro") && Math.random() < .5) {   // as vezes um cachorro acompanha o gado
     const [x, y, s] = LUGARES.find(([lx]) => !lugares.some(([ux]) => ux === lx)) || LUGARES[0];
-    lista.push({ tipo: "cachorro", x, y, s: s * .9, cor: sorteia(CORES.cachorro), anda: 26, virada: false, atraso: -Math.random() * 6, id: 99 });
+    lista.push({ tipo: "cachorro", x, y, s: s * .95, cor: sorteia(CORES.cachorro), anda: 60, dur: 16, virada: false, atraso: -Math.random() * 6, id: 99 });
   }
   return lista;
 }
