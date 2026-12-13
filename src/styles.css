@@ -863,8 +863,8 @@ body:has(.login){background:transparent}
 @keyframes coroa-leve{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.06);opacity:.95}}
 
 /* troncos e galhos marrons (escurecem com a luz do horario) */
-.login-art{--tronco:#2a1e16}
-.login-art.p-dia{--tronco:#5e4430}.login-art.p-amanhecer{--tronco:#3f3027}.login-art.p-entardecer{--tronco:#2c1f1c}.login-art.p-noite,.login-art.p-madrugada{--tronco:#18130f}
+.login-art{--tronco:#261b14}
+.login-art.p-dia{--tronco:#553d2b}.login-art.p-amanhecer{--tronco:#392b23}.login-art.p-entardecer{--tronco:#281c19}.login-art.p-noite,.login-art.p-madrugada{--tronco:#16110e}
 .cena-garimpo .cg-tronco{fill:var(--tronco)}
 .cena-garimpo .cg-galhos{stroke:var(--tronco)}
 .cena-garimpo .cg-tronco-palma{stroke:var(--tronco)}
