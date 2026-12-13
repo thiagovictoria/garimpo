@@ -21,7 +21,22 @@ export function estacaoAgora(d = new Date()) {
 
 // folhas (outono), petalas (primavera) e flocos de neblina/garoa (inverno) levados pelo vento
 const PARTICULAS = [[4, 62, 7, 0], [12, 58, 8.5, -3], [18, 66, 6.5, -5.5], [70, 60, 7.5, -1.5], [78, 64, 9, -4], [86, 57, 6.8, -6], [92, 63, 8, -2.4], [24, 61, 9.5, -7]];
+// neve: flocos em toda a largura; a esquerda (onde ficam o logo e o texto) eles so aparecem mais abaixo
+const FLOCOS = Array.from({ length: 46 }, (_, i) => {
+  const x = (i * 37.3) % 100;
+  const y0 = x < 62 ? 30 + ((i * 13) % 20) : (i * 11) % 30;
+  return [x, y0, 7 + ((i * 7) % 9), -((i * 3.7) % 16), 2 + (i % 3)];
+});
 export function Vento({ estacao }) {
+  if (estacao === "inverno") {
+    return (
+      <div className="vento vento-inverno" aria-hidden="true">
+        {FLOCOS.map(([x, y, d, a, t], i) => (
+          <i key={i} style={{ left: x + "%", "--y0": y + "%", animationDuration: d + "s", animationDelay: a + "s", width: t + "px", height: t + "px" }} />
+        ))}
+      </div>
+    );
+  }
   if (!["primavera", "outono"].includes(estacao)) return null;
   return (
     <div className={"vento vento-" + estacao} aria-hidden="true">
