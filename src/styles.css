@@ -740,19 +740,11 @@ body:has(.login){background:transparent}
 /* ===== estacoes do ano na entrada ===== */
 .cena-garimpo .cg-flores,.cena-garimpo .cg-galhos{display:none}
 /* primavera: arvores floridas (ipe rosa e amarelo) e petalas no vento */
-.e-primavera .cena-garimpo .cg-flores{display:inline}
 .cena-garimpo .cg-outonal,.cena-garimpo .cg-nu,.cena-garimpo .cg-neve-chao{display:none}
 .cena-garimpo .f-rosa{fill:#ee8fb6}.cena-garimpo .f-clara{fill:#f7c3d8}.cena-garimpo .f-branca{fill:#fbf5ee}.cena-garimpo .f-amarela{fill:#f3c63f}.cena-garimpo .f-lilas{fill:#c58ad8}
 /* outono: copas em mescla de vermelho, laranja e amarelo, folhas caindo e forrando o chao */
-.e-outono .cena-garimpo .cg-outonal{display:inline}
-.e-outono .cena-garimpo .cg-arvore:not(.palma):not(.arauc) .cg-copa{fill:#b4521f}
-.e-outono .cena-garimpo .cg-arvore:not(.palma):not(.arauc):nth-of-type(2n) .cg-copa{fill:#c97a26}
-.e-outono .cena-garimpo .cg-arvore:not(.palma):not(.arauc):nth-of-type(3n) .cg-copa{fill:#9b3417}
 .e-outono .cena-garimpo .cg-luz{fill:#f2b84a;opacity:.35}
 /* inverno: arvores sem folhas, galhos com neve, chao coberto de neve e nevando */
-.e-inverno .cena-garimpo .cg-arvore:not(.palma):not(.arauc) .cg-copa,.e-inverno .cena-garimpo .cg-galhos{display:none}
-.e-inverno .cena-garimpo .cg-arvore:not(.palma):not(.arauc) .cg-ramo{display:none}
-.e-inverno .cena-garimpo .cg-nu{display:inline}
 .cena-garimpo .cg-nu path{fill:none;stroke:var(--tronco);stroke-linecap:round}
 .cena-garimpo .cg-nu .cg-neve-galho path{stroke:var(--neve)}
 .e-inverno .cena-garimpo .arauc .cg-copa ellipse{fill:var(--neve);stroke:var(--arv-meio);stroke-width:.9}
@@ -902,9 +894,7 @@ body:has(.login){background:transparent}
 .e-inverno .cena-garimpo .cg-neve-chao.funda{stroke:var(--neve-2)}
 .e-inverno.login-art.p-dia{background:linear-gradient(180deg,#4f676e 0%,#728a90 30%,#a5b6b9 58%,#d4dddf 80%,#eef3f4 100%)}
 /* verao: copas cheias e verde vivo; so a mangueira e a laranjeira tem frutos, poucos e de cor discreta */
-.e-verao .cena-garimpo .cg-arvore:not(.palma):not(.arauc):nth-of-type(2n) .cg-copa{fill:#24603f}
 .cena-garimpo .cg-frutas{display:none}
-.e-verao .cena-garimpo .cg-frutas{display:inline}
 .cena-garimpo .f-laranja{fill:#d9893a}.cena-garimpo .f-manga{fill:#a9b84a}.cena-garimpo .f-vermelha{fill:#b8513a}
 .cena-garimpo .f-brilho{fill:#fff;opacity:.22}.cena-garimpo .cg-frutas circle:not(.f-brilho){transform-box:fill-box;transform-origin:center;transform:scale(.8)}.cena-garimpo .f-cabo{fill:none;stroke:#4f6b2a;stroke-width:.8;stroke-linecap:round}
 .e-verao.p-dia{--arv-meio:#2c6b4c;--arv:#1b5038;--arv-longe:#4f9474}
@@ -944,3 +934,125 @@ body:has(.login){background:transparent}
 .p-noite .cena-garimpo :is(.cg-coco-chao,.cg-mingotes-chao,.cg-pinha-chao),.p-madrugada .cena-garimpo :is(.cg-coco-chao,.cg-mingotes-chao,.cg-pinha-chao){filter:brightness(.4)}
 /* o coco maduro na copa fica a frente dos verdes */
 .cena-garimpo .palma .cg-copa>circle.cg-coco:last-of-type{fill:#5a3a1e}
+
+/* ===== especies das arvores redondas e o que cada uma faz em cada estacao (fenologia no Sudeste) =====
+   ipe-amarelo: perde as folhas no inverno e floresce sem folhas no inicio da primavera
+   mangueira: sempre verde; floresce no inverno, frutos verdes na primavera, maduros no verao; folhas novas avermelhadas
+   quaresmeira: sempre verde; florada roxa no outono (quaresma), repete no inverno; folhas velhas amarelam/avermelham
+   paineira: floresce rosa no outono perdendo as folhas; capsulas no inverno que abrem soltando paina na primavera
+   ipe-roxo: perde as folhas e floresce no inverno; folhas novas na primavera */
+.cena-garimpo :is(.cg-florada,.cg-tapete,.cg-panicula,.cg-fruta-chao,.cg-capsula,.cg-paina){display:none}
+.cena-garimpo .cg-nu .cg-neve-galho{display:none}
+.e-inverno .cena-garimpo .cg-nu .cg-neve-galho{display:inline}
+.cena-garimpo .cg-outonal ellipse{display:none}
+.e-outono .cena-garimpo .cg-arvore:not(.palma):not(.arauc) .cg-copa{fill:var(--perene)}
+/* sem folhas: esconde copa e mostra galhos */
+.e-primavera .cena-garimpo .ipe-amarelo,.e-inverno .cena-garimpo :is(.ipe-amarelo,.ipe-roxo,.paineira),.e-outono .cena-garimpo .paineira{--sem-folha:1}
+.e-primavera .cena-garimpo .ipe-amarelo :is(.cg-copa,.cg-ramo,.cg-galhos),.e-inverno .cena-garimpo :is(.ipe-amarelo,.ipe-roxo,.paineira) :is(.cg-copa,.cg-ramo,.cg-galhos),.e-outono .cena-garimpo .paineira :is(.cg-copa,.cg-ramo,.cg-galhos){display:none}
+.e-primavera .cena-garimpo .ipe-amarelo .cg-nu,.e-inverno .cena-garimpo :is(.ipe-amarelo,.ipe-roxo,.paineira) .cg-nu,.e-outono .cena-garimpo .paineira .cg-nu{display:inline}
+/* sempre-verdes no inverno: copa com neve por cima */
+.e-inverno .cena-garimpo :is(.mangueira,.quaresmeira) .cg-copa{fill:color-mix(in srgb,var(--perene) 85%,#7d8f8a);filter:drop-shadow(0 -2px 0 var(--neve))}
+/* floradas */
+
+
+.e-outono .cena-garimpo .paineira :is(.cg-florada,.cg-tapete){display:inline;fill:#e2689c}
+.e-outono .cena-garimpo .quaresmeira :is(.cg-florada,.cg-tapete){display:inline;fill:#8048b0}
+.e-verao .cena-garimpo .quaresmeira .cg-florada{display:inline;fill:#8a52b8}
+.e-verao .cena-garimpo .quaresmeira .cg-florada use:not(:nth-child(3n)){display:none}
+.e-inverno .cena-garimpo .quaresmeira .cg-florada{display:inline;fill:#8a52b8}
+.e-inverno .cena-garimpo .quaresmeira .cg-florada use:not(:nth-child(4n)){display:none}
+.cena-garimpo .cg-florada use{stroke:rgba(0,0,0,.12);stroke-width:.2}
+/* mangueira */
+
+.e-primavera .cena-garimpo .mangueira .cg-frutas,.e-verao .cena-garimpo .mangueira .cg-frutas{display:inline}
+.e-primavera .cena-garimpo .mangueira .cg-frutas :is(.f-manga,.f-laranja){fill:#6f8f34;transform:scale(.55)}
+.e-primavera .cena-garimpo .mangueira .cg-frutas .f-brilho{display:none}
+.e-verao .cena-garimpo .mangueira .cg-frutas .f-manga{fill:#e0a53a}
+.e-verao .cena-garimpo .mangueira .cg-fruta-chao{display:inline;fill:#d39a35}
+
+/* frutos so na mangueira (a laranjeira deu lugar ao ipe-roxo) */
+.e-verao .cena-garimpo .cg-arvore:not(.mangueira) .cg-frutas{display:none}
+/* quaresmeira: folhas velhas amarelas/vermelhas na primavera */
+
+/* ipes: comecam a amarelar no outono, antes de perder as folhas; folhas novas claras na primavera */
+
+.e-primavera .cena-garimpo .ipe-roxo .cg-copa{fill:color-mix(in srgb,var(--arv) 65%,#9fd36f)}
+/* paineira: capsulas verdes no inverno, paina branca na primavera com folhas novas */
+.e-inverno .cena-garimpo .paineira .cg-capsula{display:inline;fill:#6f8a45}
+.e-primavera .cena-garimpo .paineira .cg-paina{display:inline;fill:#f6f3ea}
+.e-primavera .cena-garimpo .paineira .cg-copa{fill:color-mix(in srgb,var(--arv) 70%,#9fd36f)}
+.p-amanhecer .cena-garimpo :is(.cg-florada,.cg-tapete,.cg-panicula,.cg-fruta-chao,.cg-capsula,.cg-paina),.p-entardecer .cena-garimpo :is(.cg-florada,.cg-tapete,.cg-panicula,.cg-fruta-chao,.cg-capsula,.cg-paina){filter:brightness(.72) saturate(.85)}
+.p-noite .cena-garimpo :is(.cg-florada,.cg-tapete,.cg-panicula,.cg-fruta-chao,.cg-capsula,.cg-paina),.p-madrugada .cena-garimpo :is(.cg-florada,.cg-tapete,.cg-panicula,.cg-fruta-chao,.cg-capsula,.cg-paina){filter:brightness(.38) saturate(.6)}
+
+
+
+/* revisao: formas que se leem pelo que sao — cachos de trombetas no ipe, folhas com nervura, paniculas em cone */
+.cena-garimpo :is(.cg-cachos,.cg-broto,.cg-folhas-cor){display:none}
+.cena-garimpo .cg-panicula{fill:#ecd6b4}.cena-garimpo .cg-panicula path{fill:none;stroke:#b89a6a;stroke-width:.45}
+.e-primavera .cena-garimpo .ipe-amarelo .cg-cachos{display:inline;fill:#f3c431}
+.e-primavera .cena-garimpo .ipe-amarelo .cg-tapete{display:inline;fill:#e8b62a}
+.e-inverno .cena-garimpo .ipe-roxo .cg-cachos{display:inline;fill:#c6559a}
+.e-inverno .cena-garimpo .ipe-roxo .cg-tapete{display:inline;fill:#b94f8c}
+.e-inverno .cena-garimpo .mangueira .cg-panicula{display:inline}
+/* outono nos ipes: a copa vai amarelando (verde puxado para o ocre) e algumas folhas amarelas caem */
+.e-outono .cena-garimpo :is(.ipe-amarelo,.ipe-roxo) .cg-copa{fill:color-mix(in srgb,var(--perene) 72%,#c9a23a)}
+.e-outono .cena-garimpo :is(.ipe-amarelo,.ipe-roxo) .cg-folhas-cor{display:inline;fill:#d2ad3c}
+.e-outono .cena-garimpo :is(.ipe-amarelo,.ipe-roxo) .cg-folhas-cor use:not(:nth-child(2n)){display:none}
+.e-outono .cena-garimpo :is(.ipe-amarelo,.ipe-roxo) .cg-outonal{display:inline}
+.e-outono .cena-garimpo :is(.ipe-amarelo,.ipe-roxo) .cg-outonal ellipse:nth-child(n+71){display:inline;fill:#c9a43a}
+/* outono na mangueira: brotos novos cor de cobre pendendo nas pontas */
+.e-outono .cena-garimpo .mangueira .cg-broto{display:inline;fill:#a5462e}
+/* primavera na quaresmeira: poucas folhas velhas amarelas e vermelhas */
+.e-primavera .cena-garimpo .quaresmeira .cg-folhas-cor{display:inline}
+.e-primavera .cena-garimpo .quaresmeira .cg-folhas-cor use{display:none;fill:#d9a52e}
+.e-primavera .cena-garimpo .quaresmeira .cg-folhas-cor use:nth-child(4n){display:inline}
+.e-primavera .cena-garimpo .quaresmeira .cg-folhas-cor use:nth-child(8n){fill:#b8422c}
+.p-amanhecer .cena-garimpo :is(.cg-cachos,.cg-broto,.cg-folhas-cor),.p-entardecer .cena-garimpo :is(.cg-cachos,.cg-broto,.cg-folhas-cor){filter:brightness(.72) saturate(.85)}
+.p-noite .cena-garimpo :is(.cg-cachos,.cg-broto,.cg-folhas-cor),.p-madrugada .cena-garimpo :is(.cg-cachos,.cg-broto,.cg-folhas-cor){filter:brightness(.38) saturate(.6)}
+.cena-garimpo .cg-panicula .pa{fill:#ecdcae}.cena-garimpo .cg-panicula .pb{fill:#d9a888}
+.e-outono .cena-garimpo .mangueira .cg-broto{fill:#b25a34}
+.login-art.e-outono .cena-garimpo .cg-arvore:is(.ipe-amarelo,.ipe-roxo):not(.palma) .cg-copa{fill:color-mix(in srgb,var(--perene) 58%,#c9a23a)}
+/* ===== linguagem visual: a copa (massa verde) E a folhagem.
+   Mudanca de folha = mudanca de cor da propria massa (manchas que fazem parte dela), nunca icone de folha por cima.
+   Por cima da massa so entra o que nao e folha: flores (cachos/rosetas coloridas), frutos (pendentes, com cabo),
+   cachos de flor da mangueira, capsulas e paina. Folhas soltas so aparecem caindo (vento) ou no chao. */
+.cena-garimpo .cg-arvore .cg-folhas-cor,.cena-garimpo .cg-arvore .cg-broto{display:none!important}
+.cena-garimpo .cg-manchas{display:none}
+/* ipes no outono: a copa amarela em manchas, do verde ao ocre */
+.e-outono .cena-garimpo :is(.ipe-amarelo,.ipe-roxo) .cg-manchas{display:inline}
+.e-outono .cena-garimpo :is(.ipe-amarelo,.ipe-roxo) .cg-manchas ellipse{fill:color-mix(in srgb,var(--perene) 35%,#d0aa3c)}
+.e-outono .cena-garimpo :is(.ipe-amarelo,.ipe-roxo) .cg-manchas ellipse:nth-child(3n){fill:color-mix(in srgb,var(--perene) 15%,#e0bb48)}
+.e-outono .cena-garimpo :is(.ipe-amarelo,.ipe-roxo) .cg-manchas ellipse:nth-child(4n){fill:color-mix(in srgb,var(--perene) 60%,#b9962f)}
+/* mangueira no outono: as pontas de cima da copa ficam cor de cobre (folhas novas) */
+.e-outono .cena-garimpo .mangueira .cg-manchas{display:inline}
+.e-outono .cena-garimpo .mangueira .cg-manchas ellipse{fill:color-mix(in srgb,var(--perene) 30%,#a8502f)}
+.e-outono .cena-garimpo .mangueira .cg-manchas ellipse:nth-child(2n){fill:color-mix(in srgb,var(--perene) 50%,#8f4a2c)}
+/* quaresmeira na primavera: algumas manchas amarelas/avermelhadas de folhas velhas */
+.e-primavera .cena-garimpo .quaresmeira .cg-manchas{display:inline}
+.e-primavera .cena-garimpo .quaresmeira .cg-manchas ellipse{display:none}
+.e-primavera .cena-garimpo .quaresmeira .cg-manchas ellipse:nth-child(4n+1){display:inline;fill:color-mix(in srgb,var(--perene) 45%,#c9a03a)}
+.e-primavera .cena-garimpo .quaresmeira .cg-manchas ellipse:nth-child(6n){display:inline;fill:color-mix(in srgb,var(--perene) 45%,#a8462e)}
+.p-amanhecer .cena-garimpo .cg-manchas,.p-entardecer .cena-garimpo .cg-manchas{filter:brightness(.78)}
+.p-noite .cena-garimpo .cg-manchas,.p-madrugada .cena-garimpo .cg-manchas{filter:brightness(.45) saturate(.6)}
+/* frutos verdes da mangueira na primavera ficam pendurados e com cabo (o grupo ja tem cabo); um pouco maiores para nao parecerem pontos */
+.e-primavera .cena-garimpo .mangueira .cg-frutas :is(.f-manga,.f-laranja){transform:scale(.7)}
+/* v2: as manchas viram os proprios lobos da copa (a copa e feita de 4 lobos: centro, esquerda, direita, topo) */
+.login-art .cena-garimpo .cg-arvore .cg-manchas{display:none}
+.login-art.e-outono .cena-garimpo .cg-arvore:is(.ipe-amarelo,.ipe-roxo) .cg-copa>ellipse:nth-child(1){fill:color-mix(in srgb,var(--perene) 55%,#c39a34)}
+.login-art.e-outono .cena-garimpo .cg-arvore:is(.ipe-amarelo,.ipe-roxo) .cg-copa>ellipse:nth-child(2){fill:color-mix(in srgb,var(--perene) 25%,#d8b443)}
+.login-art.e-outono .cena-garimpo .cg-arvore:is(.ipe-amarelo,.ipe-roxo) .cg-copa>ellipse:nth-child(3){fill:color-mix(in srgb,var(--perene) 70%,#b8952f)}
+.login-art.e-outono .cena-garimpo .cg-arvore:is(.ipe-amarelo,.ipe-roxo) .cg-copa>ellipse:nth-child(4){fill:color-mix(in srgb,var(--perene) 35%,#d6ae3e)}
+.login-art.e-outono .cena-garimpo .cg-arvore.mangueira .cg-copa>ellipse:nth-child(4){fill:color-mix(in srgb,var(--perene) 35%,#a9532f)}
+.login-art.e-outono .cena-garimpo .cg-arvore.mangueira .cg-copa>ellipse:nth-child(3){fill:color-mix(in srgb,var(--perene) 72%,#a9532f)}
+.login-art.e-primavera .cena-garimpo .cg-arvore.quaresmeira .cg-copa>ellipse:nth-child(2){fill:color-mix(in srgb,var(--perene) 70%,#c09a3a)}
+.login-art.e-primavera .cena-garimpo .cg-arvore.quaresmeira .cg-copa>ellipse:nth-child(4){fill:color-mix(in srgb,var(--perene) 78%,#a8462e)}
+/* v3: mudanca de folhagem como gradiente continuo na copa inteira (le-se como "a copa mudou de cor", sem discos) */
+.login-art.e-outono .cena-garimpo .cg-arvore.ipe-amarelo .cg-copa>ellipse:not(.cg-luz){fill:url(#gOutIpeAm)}
+.login-art.e-outono .cena-garimpo .cg-arvore.ipe-roxo .cg-copa>ellipse:not(.cg-luz){fill:url(#gOutIpeRoxo)}
+.login-art.e-outono .cena-garimpo .cg-arvore.mangueira .cg-copa>ellipse:not(.cg-luz){fill:url(#gOutManga)}
+.login-art.e-primavera .cena-garimpo .cg-arvore.quaresmeira .cg-copa>ellipse:not(.cg-luz){fill:var(--arv)}
+.cena-garimpo .cg-capsula path{fill:none;stroke:#5a6a35;stroke-width:.6}
+.cena-garimpo .cg-frutas .f-cabo{stroke-width:.6}
+.e-primavera .cena-garimpo .mangueira .cg-frutas .f-manga{fill:#6f8f34;transform:scale(.72)}
+.cena-garimpo .cg-frutas ellipse{transform-box:fill-box;transform-origin:center}
+.login-art.e-primavera .cena-garimpo .mangueira .cg-frutas .f-manga{fill:#86a63f;transform:scale(.78)}
