@@ -21,8 +21,11 @@ const ESTRELAS = [
   [3, 40, 1, 1.4], [36, 44, 1.1, .2], [68, 4, 1.2, 2.9], [92, 40, 1, .7], [26, 22, 1, 1.9],
 ];
 
+// nada atras da marca e do texto (canto de cima, a esquerda): essas estrelas ficam de fora
+const LIVRE = ESTRELAS.filter(([x, y]) => !(x < 64 && y < 42));
+
 function Estrelas({ n }) {
-  return ESTRELAS.slice(0, n).map(([x, y, r, d], i) => (
+  return LIVRE.slice(0, n).map(([x, y, r, d], i) => (
     <i key={i} className="estrela" style={{ left: x + "%", top: y + "%", width: r * 2, height: r * 2, animationDelay: d + "s" }} />
   ));
 }
@@ -30,9 +33,9 @@ function Estrelas({ n }) {
 function Nuvens() {
   return (
     <svg className="nuvens" viewBox="0 0 200 60" preserveAspectRatio="none">
-      <g className="nv nv1"><ellipse cx="36" cy="40" rx="16" ry="5" /><ellipse cx="46" cy="37" rx="10" ry="6" /></g>
+      <g className="nv nv1"><ellipse cx="176" cy="48" rx="14" ry="4" /><ellipse cx="184" cy="45" rx="9" ry="5" /></g>
       <g className="nv nv2"><ellipse cx="130" cy="30" rx="20" ry="5" /><ellipse cx="142" cy="26" rx="11" ry="6" /></g>
-      <g className="nv nv3"><ellipse cx="80" cy="44" rx="13" ry="4" /><ellipse cx="88" cy="41" rx="8" ry="5" /></g>
+      <g className="nv nv3"><ellipse cx="150" cy="10" rx="13" ry="4" /><ellipse cx="158" cy="7" rx="8" ry="5" /></g>
     </svg>
   );
 }
