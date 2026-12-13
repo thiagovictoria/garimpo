@@ -8,12 +8,6 @@ import { useEffect, useState } from "react";
 // Bichos no pasto: boi, vaca, cavalo e cachorro, pequenos e longe. A cada visita sorteia quais aparecem,
 // a cor de cada um (cor unica, como na vida real vista de longe) e quem anda. Pastam baixando a cabeca.
 // Cada bicho e desenhado com os pes em (0,0), virado para a direita.
-const CORES = {
-  gado: ["#a8744a", "#b08058", "#26201c", "#3b2a20", "#96663f", "#8a5c38"],
-  cavalo: ["#1f1a17", "#a8744a", "#96663f", "#3a2618", "#2d2420"],
-  cachorro: ["#1f1a17", "#a8744a", "#3a2a1f", "#96663f"],
-};
-const sorteia = (l) => l[Math.floor(Math.random() * l.length)];
 
 // silhuetas mais definidas: o cavalo e alto, de pescoco longo, crina e rabo comprido; o boi tem cupim e
 // chifres; a vaca e mais baixa e larga; o cachorro e pequeno, de orelha em pe e rabo para cima.
@@ -66,25 +60,16 @@ function Bicho({ tipo, x, y, s, virada, anda, atraso, cor, cabeca, dur }) {
 
 // lugares possiveis no pasto (longe do garimpeiro e das arvores grandes); a cada visita usa alguns
 const LUGARES = [[160, 251, .62], [200, 253, .66], [240, 254, .64], [290, 256, .68], [330, 256, .66], [500, 249, .6], [540, 250, .62], [585, 247, .6], [620, 248, .62], [660, 250, .64]];
+// pasto fixo: um cavalo e um boi pretos, e um cavalo e um boi marrom-escuros; lugar e direcao sorteados
+const PASTO = [["cavalo", "#1c1714"], ["boi", "#1f1a17"], ["cavalo", "#6b4528"], ["boi", "#5e3d24"]];
 function sortearPasto() {
-  const lugares = [...LUGARES].sort(() => Math.random() - .5).slice(0, 4 + Math.floor(Math.random() * 3));
-  const lista = lugares.map(([x, y, s], i) => {
-    const r = Math.random();
-    const tipo = r < .35 ? "vaca" : r < .65 ? "boi" : r < .9 ? "cavalo" : "cachorro";
-    const paleta = tipo === "cavalo" ? CORES.cavalo : tipo === "cachorro" ? CORES.cachorro : CORES.gado;
-    const cor = sorteia(paleta);
-    const cabeca = null;   // cor unica, sem mesclar
+  const lugares = [...LUGARES].sort(() => Math.random() - .5);
+  return PASTO.map(([tipo, cor], i) => {
+    const [x, y, s] = lugares[i];
     const anda = Math.random() < .75 ? (Math.random() < .5 ? -1 : 1) * (34 + Math.random() * 40) : 0;
     const dur = 30 + Math.random() * 30;
-    // cada um em seu tempo: comeca num ponto qualquer do proprio percurso
-    return { tipo, x, y, s: tipo === "cachorro" ? s * .95 : s, cor, cabeca, anda, dur, virada: anda ? anda < 0 : Math.random() < .5, atraso: -Math.random() * dur, id: i };
+    return { tipo, x, y, s, cor, cabeca: null, anda, dur, virada: anda ? anda < 0 : Math.random() < .5, atraso: -Math.random() * dur, id: i };
   });
-  if (!lista.some((b) => b.tipo === "cachorro") && Math.random() < .5) {   // as vezes um cachorro acompanha o gado
-    const [x, y, s] = LUGARES.find(([lx]) => !lugares.some(([ux]) => ux === lx)) || LUGARES[0];
-    const a = Math.random() < .5 ? 60 : -60;
-    lista.push({ tipo: "cachorro", x, y, s: s * .95, cor: sorteia(CORES.cachorro), anda: a, virada: a < 0, dur: 16, atraso: -Math.random() * 16, id: 99 });
-  }
-  return lista;
 }
 
 export default function Garimpeiro() {
