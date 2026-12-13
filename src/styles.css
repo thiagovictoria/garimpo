@@ -741,28 +741,50 @@ body:has(.login){background:transparent}
 .cena-garimpo .cg-flores,.cena-garimpo .cg-galhos{display:none}
 /* primavera: arvores floridas (ipe rosa e amarelo) e petalas no vento */
 .e-primavera .cena-garimpo .cg-flores{display:inline}
-.e-primavera .cena-garimpo .cg-flores circle{fill:#e88fb4}
-.e-primavera .cena-garimpo .cg-arvore:nth-of-type(3n) .cg-flores circle{fill:#f2c94c}
-.e-primavera .cena-garimpo .cg-arvore:nth-of-type(3n+1) .cg-flores circle{fill:#f4f0e6}
-/* outono: copas cor de ferrugem e mais ralas, folhas caindo */
-.e-outono .cena-garimpo .cg-arvore:nth-of-type(odd) .cg-copa{opacity:.8}
-.e-outono .cena-garimpo .cg-arvore:nth-of-type(4n) .cg-copa{opacity:.25}
-.e-outono .cena-garimpo .cg-galhos{display:inline}
-/* inverno: copas ralas (galhos a mostra), ceu mais cinzento e nublado, neblina baixa */
-.e-inverno .cena-garimpo .cg-copa{opacity:.38}
-.e-inverno .cena-garimpo .cg-galhos{display:inline}
-.e-inverno .ceu,.e-inverno .cena-garimpo{filter:saturate(.7)}
-.e-inverno.login-art::after{content:"";position:absolute;left:0;right:0;bottom:22%;height:22%;background:radial-gradient(ellipse at center,rgba(220,232,226,.22),rgba(220,232,226,0) 70%);pointer-events:none;animation:nevoa 20s ease-in-out infinite alternate}
-.e-inverno .ceu .nuvem{--nv:rgba(214,222,218,.62)}
+.cena-garimpo .cg-outonal,.cena-garimpo .cg-nu,.cena-garimpo .cg-neve-chao{display:none}
+.cena-garimpo .f-rosa{fill:#ee8fb6}.cena-garimpo .f-clara{fill:#f7c3d8}.cena-garimpo .f-branca{fill:#fbf5ee}.cena-garimpo .f-amarela{fill:#f3c63f}.cena-garimpo .f-lilas{fill:#c58ad8}
+/* outono: copas em mescla de vermelho, laranja e amarelo, folhas caindo e forrando o chao */
+.e-outono .cena-garimpo .cg-outonal{display:inline}
+.e-outono .cena-garimpo .cg-arvore:not(.palma):not(.arauc) .cg-copa{fill:#b4521f}
+.e-outono .cena-garimpo .cg-arvore:not(.palma):not(.arauc):nth-of-type(2n) .cg-copa{fill:#c97a26}
+.e-outono .cena-garimpo .cg-arvore:not(.palma):not(.arauc):nth-of-type(3n) .cg-copa{fill:#9b3417}
+.e-outono .cena-garimpo .cg-luz{fill:#f2b84a;opacity:.35}
+/* inverno: arvores sem folhas, galhos com neve, chao coberto de neve e nevando */
+.e-inverno .cena-garimpo .cg-arvore:not(.palma):not(.arauc) .cg-copa,.e-inverno .cena-garimpo .cg-galhos{display:none}
+.e-inverno .cena-garimpo .cg-arvore:not(.palma):not(.arauc) .cg-ramo{display:none}
+.e-inverno .cena-garimpo .cg-nu{display:inline}
+.cena-garimpo .cg-nu path{fill:none;stroke:var(--tronco);stroke-linecap:round}
+.cena-garimpo .cg-nu .cg-neve-galho path{stroke:var(--neve)}
+.e-inverno .cena-garimpo .palma{display:none}
+.e-inverno .cena-garimpo .arauc .cg-copa ellipse{fill:var(--neve);stroke:var(--arv-meio);stroke-width:.9}
+.e-inverno .cena-garimpo .cg-neve-chao{display:inline;fill:var(--neve)}
+.e-inverno .cena-garimpo .cg-neve-chao.funda{fill:var(--neve-2)}
+.e-inverno .cena-garimpo .cg-longe{fill:var(--neve-longe)!important}
+.e-inverno .cena-garimpo .cg-sombra{fill:#6f8790;opacity:.25}
+.e-inverno .ceu,.e-inverno .cena-garimpo{filter:saturate(.75)}
+.e-inverno.login-art::after{content:"";position:absolute;left:0;right:0;bottom:22%;height:22%;background:radial-gradient(ellipse at center,rgba(236,242,244,.25),rgba(236,242,244,0) 70%);pointer-events:none;animation:nevoa 20s ease-in-out infinite alternate}
+.e-inverno .ceu .nuvem{--nv:rgba(226,232,234,.75)}
+.e-inverno{--neve:#e6edef;--neve-2:#d3dde1;--neve-longe:#b9c8cc}
+.e-inverno.p-dia{--neve:#eef3f4;--neve-2:#dbe4e7;--neve-longe:#c4d3d6;--serra-a:#c9d6d8;--serra-b:#b5c6c9}
+.e-inverno.p-amanhecer{--neve:#d9cfcf;--neve-2:#c2b8bb;--neve-longe:#a99f9f}
+.e-inverno.p-entardecer{--neve:#b896a0;--neve-2:#9e808c;--neve-longe:#8a6c76}
+.e-inverno.p-noite,.e-inverno.p-madrugada{--neve:#5d7179;--neve-2:#4c5f67;--neve-longe:#3f5259}
+/* flores, folhas e neve dos galhos escurecem com a luz do horario */
+.p-amanhecer .cena-garimpo :is(.cg-flores,.cg-outonal),.p-entardecer .cena-garimpo :is(.cg-flores,.cg-outonal){filter:brightness(.72) saturate(.85)}
+.p-noite .cena-garimpo :is(.cg-flores,.cg-outonal),.p-madrugada .cena-garimpo :is(.cg-flores,.cg-outonal){filter:brightness(.38) saturate(.6)}
 /* particulas levadas pelo vento (da esquerda para a direita, girando) */
 .login-art>.vento{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .vento i{position:absolute;width:7px;height:4px;border-radius:60% 0 60% 0;opacity:0;animation:cai linear infinite}
 .vento-outono i{background:#c07a2c}.vento-outono i:nth-child(3n){background:#9b4f1d}
-.vento-primavera i{background:#f0a6c6;width:5px;height:5px;border-radius:50% 0 50% 50%}.vento-primavera i:nth-child(3n){background:#f6d36a}
+.vento-primavera i{background:#f0a6c6;width:5px;height:5px;border-radius:50% 0 50% 50%}.vento-primavera i:nth-child(3n){background:#fbf5ee}
+.vento-outono i:nth-child(4n){background:#c0392b}.vento-outono i:nth-child(5n){background:#f0b030}
+.vento-inverno i{background:#fff;border-radius:50%;top:var(--y0);opacity:0;animation-name:neva;animation-timing-function:linear;filter:blur(.4px)}
+@keyframes neva{0%{transform:translate(0,0);opacity:0}8%{opacity:.9}50%{transform:translate(14px,32vh)}92%{opacity:.85}100%{transform:translate(-6px,62vh);opacity:0}}
+.p-noite .vento-inverno i,.p-madrugada .vento-inverno i{opacity:0;background:#cfdbe0}
 @keyframes cai{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.95}50%{transform:translate(70px,40px) rotate(200deg)}90%{opacity:.9}100%{transform:translate(150px,95px) rotate(420deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.vento i,.e-inverno.login-art::after{animation:none!important;opacity:0}}
+@media (prefers-reduced-motion:reduce){.vento-inverno i{animation:none!important;opacity:.7!important;transform:translateY(20vh)}.vento i,.e-inverno.login-art::after{animation:none!important;opacity:0}}
 /* de noite as cores da estacao ficam apagadas, como no escuro de verdade */
-.p-noite .cena-garimpo .cg-flores,.p-madrugada .cena-garimpo .cg-flores{opacity:.45}
+
 .p-noite .vento i,.p-madrugada .vento i{filter:brightness(.6)}
 @media(max-width:640px){.e-inverno.login-art::after{bottom:12%;height:16%}}
 
@@ -872,3 +894,11 @@ body:has(.login){background:transparent}
 /* palmeiras balancam mais (folhas longas) */
 .cena-garimpo .cg-arvore.palma .cg-copa{transform-origin:50% 50%}
 .cena-garimpo .cg-ramo{stroke:var(--tronco)}
+/* ajustes de estacao: perenes (araucaria e coqueiro) seguem verdes no outono; neve so por cima das grimpas no inverno */
+.login-art{--perene:#123a2f}.login-art.p-dia{--perene:#2f6450}.login-art.p-amanhecer{--perene:#414b3f}.login-art.p-entardecer{--perene:#2f2328}.login-art.p-noite,.login-art.p-madrugada{--perene:#0b201e}
+.e-outono .cena-garimpo :is(.arauc,.palma){fill:var(--perene)!important;color:var(--perene)!important}
+.e-inverno .cena-garimpo .arauc .cg-copa ellipse{fill:var(--perene);stroke:none}
+.e-inverno .cena-garimpo .arauc .cg-copa{filter:drop-shadow(0 -1.4px 0 var(--neve))}
+.e-inverno .cena-garimpo .cg-neve-chao{stroke:var(--neve);stroke-width:2}
+.e-inverno .cena-garimpo .cg-neve-chao.funda{stroke:var(--neve-2)}
+.e-inverno.login-art.p-dia{background:linear-gradient(180deg,#4f676e 0%,#728a90 30%,#a5b6b9 58%,#d4dddf 80%,#eef3f4 100%)}
