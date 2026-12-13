@@ -659,16 +659,9 @@ body:has(.login){padding-bottom:0}
 .ceu .sol.poente{left:70%;top:72%;width:clamp(100px,15vw,200px);background:radial-gradient(circle,#ff9a4a 0 50%,rgba(255,140,70,.35) 51% 66%,rgba(255,140,70,0) 68%)}
 .ceu .nevoa{position:absolute;left:-10%;right:-10%;top:60%;height:20%;background:radial-gradient(ellipse at center,rgba(255,240,220,.28),rgba(255,240,220,0) 70%);animation:nevoa 18s ease-in-out infinite alternate}
 @keyframes nevoa{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
-.ceu .nuvens{position:absolute;left:0;top:6%;width:100%;height:45%}
-.ceu .nv{fill:#f4f8f5;opacity:.5}
-.ceu-entardecer .nv{fill:#ffd1a8;opacity:.35}
-.ceu .nuvens .nv1{transform-box:fill-box}.ceu .nv1{animation:nuvem 38s linear infinite alternate}.ceu .nv2{animation:nuvem 52s linear infinite alternate-reverse}.ceu .nv3{animation:nuvem 44s linear infinite alternate}
-@keyframes nuvem{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
-.ceu .passaros{position:absolute;left:52%;top:16%;width:clamp(50px,7vw,90px);fill:none;stroke:#10302a;stroke-width:1.6;stroke-linecap:round;animation:voo 16s ease-in-out infinite alternate}
-@keyframes voo{from{transform:translate(0,0)}to{transform:translate(80px,-10px)}}
-@media(max-width:640px){.ceu .lua{right:4%;top:6%;width:26px;font-size:26px}.ceu .passaros{left:40%;top:8%;width:46px}.ceu .sol.alto{left:91%;top:10%;width:36px}.ceu .nuvens{top:-15%;left:-8%}.ceu .nv1,.ceu .nv3{display:none}}
+@media(max-width:640px){.ceu .lua{right:4%;top:6%;width:26px;font-size:26px}.ceu .sol.alto{left:91%;top:10%;width:36px}}
 @media (prefers-reduced-motion:reduce){.ceu *{animation:none!important}}
-@media(max-width:640px){.ceu-noite .lua{right:4%;top:6%;width:26px;font-size:26px}.ceu-dia .sol{left:90%;top:46%;width:60px}.ceu-dia .passaros{left:6%;top:70%}}
+@media(max-width:640px){.ceu-noite .lua{right:4%;top:6%;width:26px;font-size:26px}.ceu-dia .sol{left:90%;top:46%;width:60px}}
 /* entrada: fundo da pagina = verde em cima, escuro embaixo (o que aparece ao arrastar alem da borda) e sem o elastico */
 html:has(.login){background:linear-gradient(var(--mata) 50%,var(--bg) 50%)}
 body:has(.login){background:transparent}
@@ -716,3 +709,31 @@ body:has(.login){background:transparent}
 }
 .chip:not([aria-pressed=true]):active,.filtros select:active,.filtros-btn:active{background-color:var(--primary-soft);border-color:var(--primary)}
 .filtros select:focus-visible,.filtros input:focus-visible{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
+
+/* ===== natureza da entrada: vento da esquerda para a direita ===== */
+/* nuvens: atravessam devagar so a metade direita do ceu, aparecendo e sumindo suavemente */
+.ceu .nuvem{position:absolute;left:46%;width:120px;height:40px;opacity:0;transform:scale(var(--esc,1));transform-origin:left center;fill:var(--nv);filter:blur(.6px);animation:vento linear infinite}
+.ceu-dia .nuvem{--nv:rgba(244,248,245,.55)}
+.ceu-entardecer .nuvem{--nv:rgba(255,209,168,.42)}
+.ceu-amanhecer .nuvem{--nv:rgba(255,226,200,.35)}
+@keyframes vento{0%{left:46%;opacity:0}12%{opacity:1}85%{opacity:1}100%{left:104%;opacity:0}}
+/* passaros: o bando atravessa e vai embora; cada ave bate as asas no seu ritmo */
+.ceu .bando{position:absolute;left:var(--x0);top:var(--y0);width:0;height:0;animation-name:voo;animation-timing-function:cubic-bezier(.35,.1,.6,.9);animation-fill-mode:both}
+@keyframes voo{from{left:var(--x0);top:var(--y0)}to{left:var(--x1);top:var(--y1)}}
+.ceu .ave{position:absolute;width:15px;height:8px;fill:none;stroke:#10302a;stroke-width:1.7;stroke-linecap:round;animation:asa ease-in-out infinite alternate;transform-origin:center 60%}
+.ceu-entardecer .ave,.ceu-amanhecer .ave{stroke:#2a1d26}
+@keyframes asa{from{transform:scaleY(1)}to{transform:scaleY(-.45) translateY(1px)}}
+/* arvores balancando com o vento: cada uma no seu tempo, inclinando mais para a direita */
+.cena-garimpo .cg-arvore{transform-box:fill-box;transform-origin:50% 100%;animation:balanca ease-in-out infinite}
+@keyframes balanca{0%,100%{transform:rotate(-.5deg)}30%{transform:rotate(1.8deg)}55%{transform:rotate(.3deg)}75%{transform:rotate(1.3deg)}}
+/* a copa ainda mexe um pouco por conta propria (folhas ao vento) */
+.cena-garimpo .cg-copa{transform-box:fill-box;transform-origin:50% 90%;animation:folhas ease-in-out infinite alternate}
+@keyframes folhas{from{transform:skewX(-1.5deg) scale(1)}to{transform:skewX(2.5deg) scale(1.02,.99)}}
+/* agua: o brilho da correnteza desce o rio (para a direita), aparecendo e sumindo */
+.cena-garimpo .cg-correnteza{animation:none}
+.cena-garimpo .cg-onda{animation:onda linear infinite}
+@keyframes onda{0%{transform:translateX(-40px);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translateX(70px);opacity:0}}
+.cena-garimpo .cg-espelho{animation:espelho 7s ease-in-out infinite}
+@keyframes espelho{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}
+@media (prefers-reduced-motion:reduce){.cena-garimpo .cg-arvore,.cena-garimpo .cg-copa,.cena-garimpo .cg-onda,.cena-garimpo .cg-espelho,.ceu .bando,.ceu .ave,.ceu .nuvem{animation:none!important}.ceu .nuvem{opacity:.8;left:70%}}
+@media(max-width:640px){.ceu .nuvem{width:70px;height:24px}@keyframes vento{0%{left:62%;opacity:0}15%{opacity:1}80%{opacity:1}100%{left:104%;opacity:0}}}
