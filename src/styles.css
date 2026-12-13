@@ -902,3 +902,11 @@ body:has(.login){background:transparent}
 .e-inverno .cena-garimpo .cg-neve-chao{stroke:var(--neve);stroke-width:2}
 .e-inverno .cena-garimpo .cg-neve-chao.funda{stroke:var(--neve-2)}
 .e-inverno.login-art.p-dia{background:linear-gradient(180deg,#4f676e 0%,#728a90 30%,#a5b6b9 58%,#d4dddf 80%,#eef3f4 100%)}
+/* verao: copas cheias e verde vivo, arvores carregadas de frutas (laranja, manga, pitanga) */
+.cena-garimpo .cg-frutas{display:none}
+.e-verao .cena-garimpo .cg-frutas{display:inline}
+.cena-garimpo .f-laranja{fill:#f08a24}.cena-garimpo .f-manga{fill:#f2b43a}.cena-garimpo .f-vermelha{fill:#d8432f}
+.cena-garimpo .f-brilho{fill:#fff;opacity:.45}.cena-garimpo .f-cabo{fill:none;stroke:#4f6b2a;stroke-width:.8;stroke-linecap:round}
+.e-verao.p-dia{--arv-meio:#2c6b4c;--arv:#1b5038;--arv-longe:#4f9474}
+.p-amanhecer .cena-garimpo .cg-frutas,.p-entardecer .cena-garimpo .cg-frutas{filter:brightness(.72) saturate(.85)}
+.p-noite .cena-garimpo .cg-frutas,.p-madrugada .cena-garimpo .cg-frutas{filter:brightness(.38) saturate(.6)}
