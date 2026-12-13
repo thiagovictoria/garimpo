@@ -737,3 +737,33 @@ body:has(.login){background:transparent}
 @keyframes espelho{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}
 @media (prefers-reduced-motion:reduce){.cena-garimpo .cg-arvore,.cena-garimpo .cg-copa,.cena-garimpo .cg-onda,.cena-garimpo .cg-espelho,.ceu .bando,.ceu .ave,.ceu .nuvem{animation:none!important}.ceu .nuvem{opacity:.8;left:70%}}
 @media(max-width:640px){.ceu .nuvem{width:70px;height:24px}@keyframes vento{0%{left:62%;opacity:0}15%{opacity:1}80%{opacity:1}100%{left:104%;opacity:0}}}
+/* ===== estacoes do ano na entrada ===== */
+.cena-garimpo .cg-flores,.cena-garimpo .cg-galhos{display:none}
+/* primavera: arvores floridas (ipe rosa e amarelo) e petalas no vento */
+.e-primavera .cena-garimpo .cg-flores{display:inline}
+.e-primavera .cena-garimpo .cg-flores circle{fill:#e88fb4}
+.e-primavera .cena-garimpo .cg-arvore:nth-of-type(3n) .cg-flores circle{fill:#f2c94c}
+.e-primavera .cena-garimpo .cg-arvore:nth-of-type(3n+1) .cg-flores circle{fill:#f4f0e6}
+/* outono: copas cor de ferrugem e mais ralas, folhas caindo */
+.e-outono .cena-garimpo .cg-copa{fill:#5b3a1e;opacity:.9}
+.e-outono .cena-garimpo .cg-arvore:nth-of-type(odd) .cg-copa{fill:#7a4a1f;opacity:.75}
+.e-outono .cena-garimpo .cg-arvore:nth-of-type(4n) .cg-copa{opacity:.25}
+.e-outono .cena-garimpo .cg-galhos{display:inline}
+/* inverno: copas ralas (galhos a mostra), ceu mais cinzento e nublado, neblina baixa */
+.e-inverno .cena-garimpo .cg-copa{opacity:.38}
+.e-inverno .cena-garimpo .cg-galhos{display:inline}
+.e-inverno .ceu,.e-inverno .cena-garimpo{filter:saturate(.7)}
+.e-inverno.login-art::after{content:"";position:absolute;left:0;right:0;bottom:22%;height:22%;background:radial-gradient(ellipse at center,rgba(220,232,226,.22),rgba(220,232,226,0) 70%);pointer-events:none;animation:nevoa 20s ease-in-out infinite alternate}
+.e-inverno .ceu .nuvem{--nv:rgba(214,222,218,.62)}
+/* particulas levadas pelo vento (da esquerda para a direita, girando) */
+.login-art>.vento{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.vento i{position:absolute;width:7px;height:4px;border-radius:60% 0 60% 0;opacity:0;animation:cai linear infinite}
+.vento-outono i{background:#c07a2c}.vento-outono i:nth-child(3n){background:#9b4f1d}
+.vento-primavera i{background:#f0a6c6;width:5px;height:5px;border-radius:50% 0 50% 50%}.vento-primavera i:nth-child(3n){background:#f6d36a}
+@keyframes cai{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.95}50%{transform:translate(70px,40px) rotate(200deg)}90%{opacity:.9}100%{transform:translate(150px,95px) rotate(420deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.vento i,.e-inverno.login-art::after{animation:none!important;opacity:0}}
+/* de noite as cores da estacao ficam apagadas, como no escuro de verdade */
+.p-noite .cena-garimpo .cg-flores,.p-madrugada .cena-garimpo .cg-flores{opacity:.45}
+.p-noite.e-outono .cena-garimpo .cg-copa,.p-madrugada.e-outono .cena-garimpo .cg-copa{filter:brightness(.6)}
+.p-noite .vento i,.p-madrugada .vento i{filter:brightness(.6)}
+@media(max-width:640px){.e-inverno.login-art::after{bottom:12%;height:16%}}
