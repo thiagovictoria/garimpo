@@ -745,8 +745,7 @@ body:has(.login){background:transparent}
 .e-primavera .cena-garimpo .cg-arvore:nth-of-type(3n) .cg-flores circle{fill:#f2c94c}
 .e-primavera .cena-garimpo .cg-arvore:nth-of-type(3n+1) .cg-flores circle{fill:#f4f0e6}
 /* outono: copas cor de ferrugem e mais ralas, folhas caindo */
-.e-outono .cena-garimpo .cg-copa{fill:#5b3a1e;opacity:.9}
-.e-outono .cena-garimpo .cg-arvore:nth-of-type(odd) .cg-copa{fill:#7a4a1f;opacity:.75}
+.e-outono .cena-garimpo .cg-arvore:nth-of-type(odd) .cg-copa{opacity:.8}
 .e-outono .cena-garimpo .cg-arvore:nth-of-type(4n) .cg-copa{opacity:.25}
 .e-outono .cena-garimpo .cg-galhos{display:inline}
 /* inverno: copas ralas (galhos a mostra), ceu mais cinzento e nublado, neblina baixa */
@@ -764,6 +763,54 @@ body:has(.login){background:transparent}
 @media (prefers-reduced-motion:reduce){.vento i,.e-inverno.login-art::after{animation:none!important;opacity:0}}
 /* de noite as cores da estacao ficam apagadas, como no escuro de verdade */
 .p-noite .cena-garimpo .cg-flores,.p-madrugada .cena-garimpo .cg-flores{opacity:.45}
-.p-noite.e-outono .cena-garimpo .cg-copa,.p-madrugada.e-outono .cena-garimpo .cg-copa{filter:brightness(.6)}
 .p-noite .vento i,.p-madrugada .vento i{filter:brightness(.6)}
 @media(max-width:640px){.e-inverno.login-art::after{bottom:12%;height:16%}}
+
+/* ===== realismo da cena: luz e cor mudam com o horario (tudo "pega" a cor do ceu) =====
+   serra = montanhas ao longe (claras, quase da cor do horizonte); morro1/morro2 = morros do meio e da frente;
+   arv-longe/arv-meio/arv = arvores de longe a perto (mais escuras quanto mais perto); agua = rio (reflete o ceu). */
+.login-art{--serra-a:#1d4a40;--serra-b:#17402f;--morro1-a:#164034;--morro1-b:#12392f;--morro2-a:#184a3b;--morro2-b:#143f33;
+  --arv-longe:#1a4639;--arv-meio:#123a2f;--arv:#0c2a22;--margem:#1b5141;--margem2:#174a3d;
+  --agua-a:#2a6152;--agua-b:#1b5244;--agua-c:#123c32;--reflexo:#f3dfa4;--rx:700px;--luz:transparent}
+.login-art.p-dia{--serra-a:#8fb7a6;--serra-b:#79a593;--morro1-a:#4f8a74;--morro1-b:#3f775f;--morro2-a:#3a7360;--morro2-b:#2c614f;
+  --arv-longe:#5a8f79;--arv-meio:#2f6450;--arv:#1d4a3a;--margem:#2e6652;--margem2:#285c49;
+  --agua-a:#6fa592;--agua-b:#4a8572;--agua-c:#2a5f4f;--reflexo:#fff6d8;--rx:640px;
+  --luz:radial-gradient(circle at 80% 22%,rgba(255,246,210,.38),rgba(255,246,210,0) 45%)}
+.login-art.p-amanhecer{--serra-a:#b99a86;--serra-b:#9b8576;--morro1-a:#6e6a5a;--morro1-b:#5a5a4c;--morro2-a:#4b5547;--morro2-b:#3b483c;
+  --arv-longe:#7a7466;--arv-meio:#414b3f;--arv:#28332b;--margem:#3c4c40;--margem2:#334438;
+  --agua-a:#a8907a;--agua-b:#6e6a5c;--agua-c:#2f3f37;--reflexo:#ffd9a0;--rx:576px;
+  --luz:radial-gradient(circle at 72% 70%,rgba(255,200,140,.5),rgba(255,200,140,0) 55%)}
+.login-art.p-entardecer{--serra-a:#a86a5e;--serra-b:#8a5a55;--morro1-a:#5e3f45;--morro1-b:#4c343b;--morro2-a:#3e2f35;--morro2-b:#31272d;
+  --arv-longe:#6a4a4c;--arv-meio:#2f2328;--arv:#1c161a;--margem:#33292c;--margem2:#2a2226;
+  --agua-a:#9a6450;--agua-b:#5e4040;--agua-c:#2a2226;--reflexo:#ffb36b;--rx:560px;
+  --luz:radial-gradient(circle at 70% 74%,rgba(255,150,80,.55),rgba(255,150,80,0) 55%)}
+.login-art.p-madrugada{--serra-a:#173636;--serra-b:#132e2e;--morro1-a:#10292a;--morro1-b:#0d2424;--morro2-a:#0f2a26;--morro2-b:#0b2320;
+  --arv-longe:#143131;--arv-meio:#0b201e;--arv:#071715;--margem:#0f2b26;--margem2:#0c2521;
+  --agua-a:#2a4d4e;--agua-b:#163536;--agua-c:#0a1d1d;--reflexo:#f6ecd0;--rx:700px}
+/* reflexo do sol/lua: na linha do astro, tremulando */
+.login-art>.reflexo{position:absolute;z-index:1;left:var(--sol-x,88%);bottom:0;height:12%;width:clamp(40px,7%,90px);transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(var(--reflexo),transparent);opacity:.32;filter:blur(6px);mix-blend-mode:screen}
+.login-art>.reflexo i{position:absolute;left:15%;right:15%;height:3px;border-radius:3px;background:var(--reflexo);filter:blur(.6px);opacity:.9;animation:tremula 2.8s ease-in-out infinite}
+.login-art>.reflexo i:nth-child(1){top:8%}.login-art>.reflexo i:nth-child(2){top:30%;left:5%;right:5%;animation-duration:3.6s;animation-delay:-1.2s}
+.login-art>.reflexo i:nth-child(3){top:52%;left:25%;right:25%;animation-duration:2.2s;animation-delay:-.6s}.login-art>.reflexo i:nth-child(4){top:74%;left:10%;right:10%;animation-duration:3.1s;animation-delay:-2s}
+.p-dia{--sol-x:80%}.p-amanhecer{--sol-x:72%}.p-entardecer{--sol-x:70%}.p-noite,.p-madrugada{--sol-x:89%}
+@media(max-width:640px){.p-dia{--sol-x:91%}.p-noite,.p-madrugada{--sol-x:92%}.login-art>.reflexo{height:10%}}
+.login-art:not([class*=" p-"])>.reflexo{display:none}
+@keyframes tremula{0%,100%{transform:scaleX(1);opacity:.85}50%{transform:scaleX(.55) translateX(4px);opacity:.4}}
+/* a luz do sol banha a cena; o personagem "pega" a luz do horario */
+.login-art::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--luz);mix-blend-mode:soft-light}
+.p-noite .cg-heroi,.p-madrugada .cg-heroi{filter:brightness(.7) saturate(.75) hue-rotate(-8deg)}
+.p-entardecer .cg-heroi{filter:sepia(.22) saturate(1.15) brightness(.92)}
+.p-amanhecer .cg-heroi{filter:sepia(.14) brightness(.96)}
+/* sol com brilho difuso (halo) em volta */
+.ceu .sol{box-shadow:0 0 40px 12px rgba(255,236,180,.28),0 0 120px 40px rgba(255,236,180,.12)}
+.ceu .sol.poente{box-shadow:0 0 60px 20px rgba(255,140,70,.3),0 0 160px 60px rgba(255,120,60,.15)}
+/* textura de "grao" bem leve sobre toda a cena (tira o aspecto de desenho chapado) */
+.login-art>.grao{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* estacoes com a luz do horario */
+.e-outono{--arv-meio:#5a3c22;--arv:#3c2716}
+.e-outono.p-dia{--arv-meio:#8a5a2a;--arv:#6a3f1a;--arv-longe:#9a7a4a}
+.e-outono.p-entardecer{--arv-meio:#5a3020;--arv:#3a1f16}
+.e-inverno.p-dia{--serra-a:#a9bdb6;--serra-b:#94aba3;--arv-longe:#7d9890}
+.e-primavera.p-dia{--arv-longe:#6a9a7f}
