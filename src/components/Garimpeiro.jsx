@@ -19,14 +19,14 @@ export default function Garimpeiro() {
       <svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" className="cena-garimpo" aria-hidden="true">
       <path d="M0 230 C120 190 220 205 320 220 S520 180 640 205 800 215 800 215 V400 H0Z" fill="#12392f" />
       <path d="M0 262 C140 238 260 252 380 258 S600 236 800 252 V400 H0Z" fill="#164336" />
-      <path d="M60 180 L38 262 L82 262Z" fill="#0d2f26" />
-      <path d="M110 155 L88 262 L132 262Z" fill="#0d2f26" />
-      <path d="M150 190 L128 262 L172 262Z" fill="#0d2f26" />
-      <path d="M640 165 L618 262 L662 262Z" fill="#0d2f26" />
-      <path d="M690 140 L668 262 L712 262Z" fill="#0d2f26" />
-      <path d="M740 180 L718 262 L762 262Z" fill="#0d2f26" />
-      <path d="M250 200 L228 262 L272 262Z" fill="#0d2f26" />
-      <path d="M560 195 L538 262 L582 262Z" fill="#0d2f26" />
+      <g className="cg-arvore" style={{ animationDuration: "5.2s", animationDelay: "0s" }} fill="#0d2f26"><path d="M57.5 262 L58.4 227.6 L61.6 227.6 L62.5 262Z" /><path d="M60 243.1 L67.7 231.0" stroke="#0d2f26" strokeWidth="2.4" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "3.1s" }}><ellipse cx="60.0" cy="201.0" rx="25.5" ry="17.7" /><ellipse cx="43.4" cy="206.6" rx="16.6" ry="13.3" /><ellipse cx="77.7" cy="205.5" rx="17.7" ry="13.7" /><ellipse cx="62.2" cy="191.1" rx="15.5" ry="12.2" /></g></g>
+      <g className="cg-arvore" style={{ animationDuration: "6.1s", animationDelay: "-1.3s" }} fill="#0d2f26"><path d="M107.5 262 L108.4 217.1 L111.6 217.1 L112.5 262Z" /><path d="M110 237.3 L120.1 221.6" stroke="#0d2f26" strokeWidth="2.4" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "3.7s" }}><ellipse cx="110.0" cy="182.4" rx="33.2" ry="23.1" /><ellipse cx="88.3" cy="189.7" rx="21.7" ry="17.3" /><ellipse cx="133.1" cy="188.2" rx="23.1" ry="17.9" /><ellipse cx="112.9" cy="169.4" rx="20.2" ry="15.9" /></g></g>
+      <g className="cg-arvore" style={{ animationDuration: "4.7s", animationDelay: "-2.6s" }} fill="#0d2f26"><path d="M147.5 262 L148.4 231.8 L151.6 231.8 L152.5 262Z" /><path d="M150 245.4 L156.8 234.8" stroke="#0d2f26" strokeWidth="2.4" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "2.8s" }}><ellipse cx="150.0" cy="208.5" rx="22.4" ry="15.6" /><ellipse cx="135.4" cy="213.3" rx="14.6" ry="11.7" /><ellipse cx="165.6" cy="212.4" rx="15.6" ry="12.1" /><ellipse cx="151.9" cy="199.7" rx="13.6" ry="10.7" /></g></g>
+      <g className="cg-arvore" style={{ animationDuration: "5.8s", animationDelay: "-0.7s" }} fill="#0d2f26"><path d="M637.5 262 L638.4 221.3 L641.6 221.3 L642.5 262Z" /><path d="M640 239.6 L649.2 225.3" stroke="#0d2f26" strokeWidth="2.4" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "3.5s" }}><ellipse cx="640.0" cy="189.9" rx="26.2" ry="23.6" /><ellipse cx="623.0" cy="197.7" rx="18.3" ry="16.2" /><ellipse cx="658.3" cy="196.4" rx="18.9" ry="16.2" /><ellipse cx="641.3" cy="175.5" rx="17.8" ry="15.7" /></g></g>
+      <g className="cg-arvore" style={{ animationDuration: "6.6s", animationDelay: "-3.1s" }} fill="#0d2f26"><path d="M687.5 262 L688.4 210.8 L691.6 210.8 L692.5 262Z" /><path d="M690 233.8 L701.5 215.9" stroke="#0d2f26" strokeWidth="2.4" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "4.0s" }}><ellipse cx="690.0" cy="171.3" rx="37.9" ry="26.4" /><ellipse cx="665.3" cy="179.5" rx="24.7" ry="19.8" /><ellipse cx="716.4" cy="177.9" rx="26.4" ry="20.4" /><ellipse cx="693.3" cy="156.5" rx="23.1" ry="18.1" /></g></g>
+      <g className="cg-arvore" style={{ animationDuration: "4.9s", animationDelay: "-1.9s" }} fill="#0d2f26"><path d="M737.5 262 L738.4 227.6 L741.6 227.6 L742.5 262Z" /><path d="M740 243.1 L747.7 231.0" stroke="#0d2f26" strokeWidth="2.4" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "2.9s" }}><ellipse cx="740.0" cy="201.0" rx="16.6" ry="25.5" /><ellipse cx="732.3" cy="211.0" rx="13.3" ry="15.5" /><ellipse cx="748.9" cy="209.9" rx="13.3" ry="15.5" /><ellipse cx="740.0" cy="187.7" rx="11.1" ry="13.3" /></g></g>
+      <g className="cg-arvore" style={{ animationDuration: "5.5s", animationDelay: "-4.2s" }} fill="#0d2f26"><path d="M247.5 262 L248.4 236.0 L251.6 236.0 L252.5 262Z" /><path d="M250 247.7 L255.9 238.6" stroke="#0d2f26" strokeWidth="2.4" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "3.3s" }}><ellipse cx="250.0" cy="215.9" rx="19.3" ry="13.4" /><ellipse cx="237.4" cy="220.1" rx="12.6" ry="10.0" /><ellipse cx="263.4" cy="219.3" rx="13.4" ry="10.4" /><ellipse cx="251.7" cy="208.4" rx="11.7" ry="9.2" /></g></g>
+      <g className="cg-arvore" style={{ animationDuration: "6.3s", animationDelay: "-2.2s" }} fill="#0d2f26"><path d="M557.5 262 L558.4 233.9 L561.6 233.9 L562.5 262Z" /><path d="M560 246.5 L566.3 236.7" stroke="#0d2f26" strokeWidth="2.4" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "3.8s" }}><ellipse cx="560.0" cy="212.2" rx="13.6" ry="20.8" /><ellipse cx="553.7" cy="220.3" rx="10.9" ry="12.7" /><ellipse cx="567.2" cy="219.4" rx="10.9" ry="12.7" /><ellipse cx="560.0" cy="201.3" rx="9.0" ry="10.9" /></g></g>
       <path d="M0 290 C160 280 300 286 400 286 S640 280 800 290 V400 H0Z" fill="#1b5141" />
       <path d="M0 312 C200 304 600 304 800 312 V400 H0Z" fill="#174a3d" />
       
@@ -74,16 +74,16 @@ export default function Garimpeiro() {
       <circle cx="414" cy="296" r="2.4" fill="#9fd0c0" opacity="0">{animado && <><animate attributeName="opacity" dur="11s" repeatCount="indefinite" calcMode="linear" keyTimes="0.000;0.391;0.396;0.441;0.446;1.000" values="0;0;1;1;0;0" /><animate attributeName="cy" dur="11s" repeatCount="indefinite" keyTimes="0;0.391;0.441;1" values="296;296;318;318" /></>}</circle>
       <circle cx="432" cy="296" r="2.4" fill="#9fd0c0" opacity="0">{animado && <><animate attributeName="opacity" dur="11s" repeatCount="indefinite" calcMode="linear" keyTimes="0.000;0.403;0.408;0.453;0.458;1.000" values="0;0;1;1;0;0" /><animate attributeName="cy" dur="11s" repeatCount="indefinite" keyTimes="0;0.403;0.453;1" values="296;296;318;318" /></>}</circle>
       </g>
-      <path d="M0 318 C100 312 200 322 300 316 S500 312 600 318 700 322 800 316 V400 H0Z" fill="#1a5244" opacity=".88" />
+      <path className="cg-espelho" d="M0 318 C100 312 200 322 300 316 S500 312 600 318 700 322 800 316 V400 H0Z" fill="#1a5244" opacity=".88" />
       <g className="cg-correnteza">
-      <path d="M40 340h60" stroke="#f3ecdc" strokeOpacity=".14" strokeWidth="2" strokeLinecap="round" />
-      <path d="M180 356h90" stroke="#f3ecdc" strokeOpacity=".14" strokeWidth="2" strokeLinecap="round" />
-      <path d="M330 338h50" stroke="#f3ecdc" strokeOpacity=".14" strokeWidth="2" strokeLinecap="round" />
-      <path d="M470 350h80" stroke="#f3ecdc" strokeOpacity=".14" strokeWidth="2" strokeLinecap="round" />
-      <path d="M620 342h70" stroke="#f3ecdc" strokeOpacity=".14" strokeWidth="2" strokeLinecap="round" />
-      <path d="M720 362h50" stroke="#f3ecdc" strokeOpacity=".14" strokeWidth="2" strokeLinecap="round" />
-      <path d="M90 376h70" stroke="#f3ecdc" strokeOpacity=".14" strokeWidth="2" strokeLinecap="round" />
-      <path d="M540 378h90" stroke="#f3ecdc" strokeOpacity=".14" strokeWidth="2" strokeLinecap="round" />
+      <path className="cg-onda" style={{ animationDuration: "5.5s", animationDelay: "-0.0s" }} d="M40 340h60" stroke="#f3ecdc" strokeOpacity=".22" strokeWidth="2" strokeLinecap="round" />
+      <path className="cg-onda" style={{ animationDuration: "6.8s", animationDelay: "-1.7s" }} d="M180 356h90" stroke="#f3ecdc" strokeOpacity=".22" strokeWidth="2" strokeLinecap="round" />
+      <path className="cg-onda" style={{ animationDuration: "8.1s", animationDelay: "-3.4s" }} d="M330 338h50" stroke="#f3ecdc" strokeOpacity=".22" strokeWidth="2" strokeLinecap="round" />
+      <path className="cg-onda" style={{ animationDuration: "9.4s", animationDelay: "-0.1s" }} d="M470 350h80" stroke="#f3ecdc" strokeOpacity=".22" strokeWidth="2" strokeLinecap="round" />
+      <path className="cg-onda" style={{ animationDuration: "6.7s", animationDelay: "-1.8s" }} d="M620 342h70" stroke="#f3ecdc" strokeOpacity=".22" strokeWidth="2" strokeLinecap="round" />
+      <path className="cg-onda" style={{ animationDuration: "8.0s", animationDelay: "-3.5s" }} d="M720 362h50" stroke="#f3ecdc" strokeOpacity=".22" strokeWidth="2" strokeLinecap="round" />
+      <path className="cg-onda" style={{ animationDuration: "9.3s", animationDelay: "-0.2s" }} d="M90 376h70" stroke="#f3ecdc" strokeOpacity=".22" strokeWidth="2" strokeLinecap="round" />
+      <path className="cg-onda" style={{ animationDuration: "6.6s", animationDelay: "-1.9s" }} d="M540 378h90" stroke="#f3ecdc" strokeOpacity=".22" strokeWidth="2" strokeLinecap="round" />
       </g>
       <g className="cg-heroi">
       <ellipse cx="400" cy="322" rx="46" ry="6" fill="none" stroke="#f3ecdc" strokeOpacity=".25" strokeWidth="1.5" />

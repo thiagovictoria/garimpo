@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 // Ceu da tela de entrada, que muda com o horario de quem esta acessando (relogio do aparelho).
 // madrugada (0-5h) · amanhecer (5-8h) · dia (8-17h) · entardecer (17-19h) · noite (19-24h)
 // O fundo da faixa vem de .login-art.p-<periodo> (styles.css); aqui ficam sol/lua, estrelas, nuvens,
@@ -30,21 +32,42 @@ function Estrelas({ n }) {
   ));
 }
 
+// Nuvens: todas seguem o vento (da esquerda para a direita), devagar e em velocidades diferentes
+// (as mais altas/longe andam mais devagar). Nascem e somem so na metade direita do ceu, longe do texto.
+const NUVENS = [[8, 1, 140, -20], [17, .8, 190, -110], [4, .6, 240, -60], [24, .7, 170, -150]];
 function Nuvens() {
-  return (
-    <svg className="nuvens" viewBox="0 0 200 60" preserveAspectRatio="none">
-      <g className="nv nv1"><ellipse cx="176" cy="48" rx="14" ry="4" /><ellipse cx="184" cy="45" rx="9" ry="5" /></g>
-      <g className="nv nv2"><ellipse cx="130" cy="30" rx="20" ry="5" /><ellipse cx="142" cy="26" rx="11" ry="6" /></g>
-      <g className="nv nv3"><ellipse cx="150" cy="10" rx="13" ry="4" /><ellipse cx="158" cy="7" rx="8" ry="5" /></g>
+  return NUVENS.map(([top, esc, dur, atraso], i) => (
+    <svg key={i} className="nuvem" viewBox="0 0 120 40" style={{ top: top + "%", "--esc": esc, animationDuration: dur + "s", animationDelay: atraso + "s" }}>
+      <circle cx="34" cy="26" r="12" /><circle cx="54" cy="18" r="15" /><circle cx="76" cy="23" r="12" /><circle cx="92" cy="28" r="8" />
+      <rect x="22" y="26" width="78" height="10" rx="5" />
     </svg>
-  );
+  ));
 }
 
+// Passaros: um bando de 3 a 5, batendo asa, que atravessa o lado direito do ceu e vai embora.
+// A cada passagem o caminho, a altura, a velocidade e o intervalo mudam (sorteados), como na natureza.
+const rnd = (a, b) => a + Math.random() * (b - a);
+function novoVoo() {
+  const subindo = Math.random() < 0.6;            // a maioria sai subindo; as vezes chegam descendo
+  const ida = { x0: 104, y0: rnd(26, 40), x1: rnd(52, 64), y1: -14 };
+  const c = subindo ? ida : { x0: ida.x1, y0: ida.y1, x1: ida.x0, y1: rnd(20, 34) };
+  return { ...c, dur: rnd(16, 26), n: 3 + Math.floor(Math.random() * 3), pausa: rnd(4, 14), id: Math.random() };
+}
 function Passaros() {
+  const [v, setV] = useState(() => ({ ...novoVoo(), atraso: rnd(0, 3) }));
+  useEffect(() => {
+    const t = setTimeout(() => setV({ ...novoVoo(), atraso: 0 }), ((v.atraso || 0) + v.dur + v.pausa) * 1000);
+    return () => clearTimeout(t);
+  }, [v]);
+  const pos = [[0, 0], [-18, 8], [16, 10], [-32, 18], [30, 20]];
   return (
-    <svg className="passaros" viewBox="0 0 60 20">
-      <path d="M2 8q4-4 8 0q4-4 8 0" /><path d="M24 4q3-3 6 0q3-3 6 0" /><path d="M40 12q3-3 6 0q3-3 6 0" />
-    </svg>
+    <div key={v.id} className="bando" style={{ "--x0": v.x0 + "%", "--y0": v.y0 + "%", "--x1": v.x1 + "%", "--y1": v.y1 + "%", animationDuration: v.dur + "s", animationDelay: (v.atraso || 0) + "s" }}>
+      {pos.slice(0, v.n).map(([dx, dy], i) => (
+        <svg key={i} className="ave" viewBox="0 0 20 10" style={{ left: dx + "px", top: dy + "px", animationDuration: rnd(.42, .6) + "s", animationDelay: -rnd(0, .5) + "s" }}>
+          <path d="M1 6q4-5 9 0q5-5 9 0" />
+        </svg>
+      ))}
+    </div>
   );
 }
 
