@@ -669,8 +669,8 @@ body:has(.login){padding-bottom:0}
 @media (prefers-reduced-motion:reduce){.ceu *{animation:none!important}}
 @media(max-width:640px){.ceu-noite .lua{right:4%;top:6%;width:26px;font-size:26px}.ceu-dia .sol{left:90%;top:46%;width:60px}.ceu-dia .passaros{left:6%;top:70%}}
 /* entrada: fundo da pagina = verde em cima, escuro embaixo (o que aparece ao arrastar alem da borda) e sem o elastico */
-html:has(.login){background:linear-gradient(var(--mata) 50%,var(--bg) 50%);overscroll-behavior:none}
-body:has(.login){background:transparent;overscroll-behavior:none}
+html:has(.login){background:linear-gradient(var(--mata) 50%,var(--bg) 50%)}
+body:has(.login){background:transparent}
 .login-art[class*=" p-"] p,.login-art[class*=" p-"] h1{text-shadow:0 1px 10px rgba(5,15,12,.45)}
 /* icone dos seletores do topo: so no celular, onde o nome (Periodo/Plataforma) some */
 .sel-ic{display:none}
@@ -688,11 +688,9 @@ body:has(.login){background:transparent;overscroll-behavior:none}
   .filtros-mais{overscroll-behavior:contain;touch-action:auto}
   .filtros-mais .folha{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 }
-/* celular: a entrada fica presa a parte visivel da tela (acompanha o teclado), sem rolar */
+/* celular: digitando (teclado aberto), a cena some e fica so o formulario */
 @media(max-width:640px){
-  html:has(.login),body:has(.login){overflow:hidden;height:100%}
-  .login{position:fixed;left:0;right:0;top:var(--vv-t,0px);height:var(--vv-h,100dvh)}
-  .login.teclado .login-art{height:0;padding:0;opacity:0}
-  .login.teclado .login-form{align-items:flex-start;padding-top:16px}
+  .login.teclado .login-art{display:none}
+  .login.teclado .login-form{align-items:flex-start;padding-top:18px}
 }
 @media(max-width:640px){.cena-garimpo .cg-heroi{transform:translateX(96px)}}
