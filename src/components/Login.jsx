@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { sb } from "../config.js";
 import { Simbolo } from "./Logo.jsx";
 import Garimpeiro from "./Garimpeiro.jsx";
-import Ceu, { PERIODOS, periodoAgora } from "./Ceu.jsx";
+import Ceu, { ESTACOES, PERIODOS, Vento, estacaoAgora, periodoAgora } from "./Ceu.jsx";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -14,6 +14,9 @@ export default function Login() {
   // ceu conforme o horario local de quem acessa (para ver outro: ?ceu=<periodo> no endereco)
   const pedido = new URLSearchParams(location.search).get("ceu");
   const periodo = PERIODOS.includes(pedido) ? pedido : periodoAgora();
+  // estacao do ano do lugar de quem acessa (para ver outra: ?estacao=primavera|verao|outono|inverno)
+  const pedidaE = new URLSearchParams(location.search).get("estacao");
+  const estacao = ESTACOES.includes(pedidaE) ? pedidaE : estacaoAgora();
 
   async function entrar(e) {
     e.preventDefault();
@@ -44,14 +47,15 @@ export default function Login() {
 
   return (
     <div className="login">
-      <section className={"login-art" + (periodo ? " p-" + periodo : "")}>
-        <Ceu periodo={periodo} />
+      <section className={"login-art" + (periodo ? " p-" + periodo : "") + " e-" + estacao}>
+        <Ceu periodo={periodo} estacao={estacao} />
         <div>
           {/* o simbolo e o proprio "g": logo + "arimpo" = garimpo */}
           <h1 className="login-marca" aria-label="garimpo"><Simbolo destaque /><span aria-hidden="true">arimpo</span></h1>
           <p>Encontre as vagas que <b>combinam com você</b>.</p>
         </div>
         <Garimpeiro />
+        <Vento estacao={estacao} />
       </section>
       <section className="login-form">
         <form onSubmit={entrar}>

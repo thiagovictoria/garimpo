@@ -5,6 +5,32 @@ import { useEffect, useState } from "react";
 // O fundo da faixa vem de .login-art.p-<periodo> (styles.css); aqui ficam sol/lua, estrelas, nuvens,
 // e passaros. Com "reduzir movimento" ligado no sistema, tudo fica parado (so CSS).
 export const PERIODOS = ["madrugada", "amanhecer", "dia", "entardecer", "noite"];
+export const ESTACOES = ["primavera", "verao", "outono", "inverno"];
+
+// Estacao do lugar de quem acessa: o hemisferio vem do fuso horario do aparelho (sem pedir localizacao).
+// Hemisferio sul: primavera set-nov, verao dez-fev, outono mar-mai, inverno jun-ago. No norte, o contrario.
+const FUSOS_SUL = /^(America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Maceio|Belem|Araguaina|Santarem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Rio_Branco|Eirunepe|Noronha|Argentina|Buenos_Aires|Cordoba|Mendoza|Santiago|Punta_Arenas|Montevideo|Asuncion|La_Paz|Lima|Guayaquil)|Australia\/|Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia|Noumea|Efate)|Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Luanda|Lubumbashi|Blantyre|Dar_es_Salaam)|Indian\/(Mauritius|Reunion|Antananarivo)|Antarctica\/)/;
+export function estacaoAgora(d = new Date()) {
+  let sul = false;
+  try { sul = FUSOS_SUL.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); } catch { /* sem fuso: norte */ }
+  const m = d.getMonth();                        // 0 = janeiro
+  const norte = m <= 1 || m === 11 ? "inverno" : m <= 4 ? "primavera" : m <= 7 ? "verao" : "outono";
+  const troca = { inverno: "verao", verao: "inverno", primavera: "outono", outono: "primavera" };
+  return sul ? troca[norte] : norte;
+}
+
+// folhas (outono), petalas (primavera) e flocos de neblina/garoa (inverno) levados pelo vento
+const PARTICULAS = [[4, 62, 7, 0], [12, 58, 8.5, -3], [18, 66, 6.5, -5.5], [70, 60, 7.5, -1.5], [78, 64, 9, -4], [86, 57, 6.8, -6], [92, 63, 8, -2.4], [24, 61, 9.5, -7]];
+export function Vento({ estacao }) {
+  if (!["primavera", "outono"].includes(estacao)) return null;
+  return (
+    <div className={"vento vento-" + estacao} aria-hidden="true">
+      {PARTICULAS.map(([x, y, d, a], i) => (
+        <i key={i} style={{ left: x + "%", top: y + "%", animationDuration: d + "s", animationDelay: a + "s" }} />
+      ))}
+    </div>
+  );
+}
 
 export function periodoAgora(d = new Date()) {
   const h = d.getHours();
@@ -71,13 +97,14 @@ function Passaros() {
   );
 }
 
-export default function Ceu({ periodo }) {
+export default function Ceu({ periodo, estacao }) {
   if (!periodo) return null;
+  const inverno = estacao === "inverno";
   return (
     <div className={"ceu ceu-" + periodo} aria-hidden="true">
       {periodo === "madrugada" && <><Estrelas n={20} /><span className="lua cheia" /><i className="cadente" /></>}
       {periodo === "amanhecer" && <><Estrelas n={5} /><span className="sol nascendo" /><i className="nevoa" /><Passaros /></>}
-      {periodo === "dia" && <><span className="sol alto" /><Nuvens /><Passaros /></>}
+      {periodo === "dia" && <><span className="sol alto" /><Nuvens />{inverno && <Nuvens />}{!inverno && <Passaros />}</>}
       {periodo === "entardecer" && <><span className="sol poente" /><Nuvens /><Passaros /></>}
       {periodo === "noite" && <><Estrelas n={14} /><span className="lua" /></>}
     </div>
