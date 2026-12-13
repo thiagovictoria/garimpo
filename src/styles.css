@@ -871,3 +871,4 @@ body:has(.login){background:transparent}
 .cena-garimpo .cg-coco{fill:#3e2c1e}
 /* palmeiras balancam mais (folhas longas) */
 .cena-garimpo .cg-arvore.palma .cg-copa{transform-origin:50% 50%}
+.cena-garimpo .cg-ramo{stroke:var(--tronco)}
