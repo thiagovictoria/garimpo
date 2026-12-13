@@ -4,6 +4,44 @@
 // Com "reduzir movimento" ligado no sistema, a cena fica parada (sem as animacoes).
 import { useEffect, useState } from "react";
 
+
+// Bichos no pasto (gado e um cavalo): pastam baixando a cabeca, e alguns andam devagar pelo morro.
+// Cada um e desenhado com os pes em (0,0), virado para a direita.
+function Vaca({ x, y, s = 1, virada, malhada, anda, atraso = 0 }) {
+  return (
+    <g className={"cg-bicho" + (anda ? " anda" : "")} style={{ animationDelay: atraso + "s", "--anda": anda ? anda + "px" : undefined }}>
+      <g transform={`translate(${x} ${y}) scale(${virada ? -s : s} ${s})`}>
+        <path className="cg-rabo" d="M-12 -11 q-3 3 -2 8" fill="none" strokeWidth="1.2" strokeLinecap="round" />
+        <rect x="-11" y="-5.5" width="2" height="5.5" rx=".8" /><rect x="-6.5" y="-5.5" width="2" height="5.5" rx=".8" />
+        <rect x="2.5" y="-5.5" width="2" height="5.5" rx=".8" /><rect x="7" y="-5.5" width="2" height="5.5" rx=".8" />
+        <rect x="-13" y="-14" width="24" height="10" rx="4.5" />
+        {malhada && <><ellipse className="cg-malha" cx="-6" cy="-10" rx="4" ry="2.6" /><ellipse className="cg-malha" cx="4" cy="-8.5" rx="3" ry="2" /></>}
+        <g className="cg-cabeca" style={{ animationDelay: (atraso * 1.7) + "s" }}>
+          <path d="M9 -12 L14 -12 L15 -7 L11 -7Z" />
+          <ellipse cx="15.5" cy="-8" rx="3.6" ry="2.6" />
+          <path d="M13.5 -10.5 l-1 -2.2 M16.5 -10.6 l1.2 -2" fill="none" strokeWidth=".9" strokeLinecap="round" />
+        </g>
+      </g>
+    </g>
+  );
+}
+function Cavalo({ x, y, s = 1, virada, anda, atraso = 0 }) {
+  return (
+    <g className={"cg-bicho" + (anda ? " anda" : "")} style={{ animationDelay: atraso + "s", "--anda": anda ? anda + "px" : undefined }}>
+      <g transform={`translate(${x} ${y}) scale(${virada ? -s : s} ${s})`}>
+        <path className="cg-rabo" d="M-11 -13 q-5 4 -4 11" fill="none" strokeWidth="2" strokeLinecap="round" />
+        <rect x="-10" y="-7" width="1.8" height="7" rx=".8" /><rect x="-6" y="-7" width="1.8" height="7" rx=".8" />
+        <rect x="4" y="-7" width="1.8" height="7" rx=".8" /><rect x="8" y="-7" width="1.8" height="7" rx=".8" />
+        <rect x="-12" y="-15" width="23" height="9" rx="4.5" />
+        <g className="cg-cabeca" style={{ animationDelay: (atraso * 1.3) + "s" }}>
+          <path d="M8 -14 L13 -22 L16.5 -20 L12 -11Z" />
+          <path d="M13 -22 L19 -18.5 L18 -16 L13.5 -18Z" />
+        </g>
+      </g>
+    </g>
+  );
+}
+
 export default function Garimpeiro() {
   const [animado, setAnimado] = useState(true);
   useEffect(() => {
@@ -47,8 +85,7 @@ export default function Garimpeiro() {
       <path className="cg-serra" d="M0 214 C60 196 110 188 170 200 S270 176 330 190 430 170 500 186 610 172 680 188 760 184 800 190 V262 H0Z" fill="url(#gSerra)" opacity=".75" />
       <path className="cg-serra" d="M0 224 C90 206 150 214 230 206 S360 196 450 208 580 198 660 210 760 204 800 212 V262 H0Z" fill="url(#gSerra)" />
       <path d="M0 230 C120 190 220 205 320 220 S520 180 640 205 800 215 800 215 V400 H0Z" fill="url(#gMorro1)" />
-      <path className="cg-textura" d="M0 230 C120 190 220 205 320 220 S520 180 640 205 800 215 800 215 V400 H0Z" fill="#000" filter="url(#fTerra)" opacity=".42" />
-      <path className="cg-textura" d="M0 230 C120 190 220 205 320 220 S520 180 640 205 800 215 800 215 V400 H0Z" fill="#000" filter="url(#fMato)" opacity=".42" />
+      <path className="cg-textura" d="M0 230 C120 190 220 205 320 220 S520 180 640 205 800 215 800 215 V400 H0Z" fill="#000" filter="url(#fTerra)" opacity=".18" />
       {/* fileira de arvores pequenas na crista do morro (bem longe) */}
       <g className="cg-longe" style={{ fill: "var(--arv-longe)" }}>
         {[[18,226,5],[34,222,6],[200,214,5],[214,216,4],[290,218,6],[470,198,5],[486,196,6],[500,200,4],[596,196,5],[770,212,6],[786,214,4]].map(([x,y,r],i) => (
@@ -56,8 +93,15 @@ export default function Garimpeiro() {
         ))}
       </g>
       <path d="M0 262 C140 238 260 252 380 258 S600 236 800 252 V400 H0Z" fill="url(#gMorro2)" />
-      <path className="cg-textura" d="M0 262 C140 238 260 252 380 258 S600 236 800 252 V400 H0Z" fill="#000" filter="url(#fTerra)" opacity=".5" />
-      <path className="cg-textura" d="M0 262 C140 238 260 252 380 258 S600 236 800 252 V400 H0Z" fill="#000" filter="url(#fMato)" opacity=".5" />
+      <path className="cg-textura" d="M0 262 C140 238 260 252 380 258 S600 236 800 252 V400 H0Z" fill="#000" filter="url(#fTerra)" opacity=".18" />
+      {/* gado e cavalo no pasto (longe, pequenos) */}
+      <g className="cg-pasto">
+        <Vaca x={176} y={249} s={.55} malhada atraso={0} />
+        <Vaca x={214} y={251} s={.5} virada atraso={-2.4} anda={-26} />
+        <Cavalo x={318} y={253} s={.5} atraso={-1.1} anda={30} />
+        <Vaca x={598} y={242} s={.5} malhada virada atraso={-3.7} />
+        <Vaca x={530} y={247} s={.45} atraso={-5.2} anda={22} />
+      </g>
       <g className="cg-arvore" style={{ animationDuration: "5.2s", animationDelay: "0s", fill: "var(--arv)", color: "var(--arv)" }}><ellipse className="cg-sombra" cx="64.0" cy="262" rx="30.6" ry="2.6" /><path d="M56.6 262 Q58.2 238.2 58.7 214.4 L61.3 214.4 Q61.8 238.2 63.4 262Z" /><g transform="translate(60.0 214.4) scale(1.22) translate(-60.0 -201.0)"><path d="M60.0 216.9 Q63.0 206.3 74.0 199.2 M60.0 220.5 Q57.0 209.8 47.2 201.9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "3.1s" }}><ellipse cx="60.0" cy="201.0" rx="25.5" ry="17.7" /><ellipse cx="43.4" cy="206.6" rx="16.6" ry="13.3" /><ellipse cx="77.7" cy="205.5" rx="17.7" ry="13.7" /><ellipse cx="62.2" cy="191.1" rx="15.5" ry="12.2" /><ellipse className="cg-luz" cx="68.9" cy="194.8" rx="19.1" ry="9.7" /></g><path className="cg-galhos" d="M60.0 210.6 L52.0 188.9 M60.0 204.6 L69.0 186.9 M60.0 208.6 L61.0 180.9 M56.0 192.8 L47.0 186.8 M65.0 195.8 L74.0 189.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><g className="cg-flores"><circle cx="76.6" cy="209.5" r="1.8" /><circle cx="55.9" cy="192.1" r="2.5" /><circle cx="55.9" cy="196.1" r="2.0" /><circle cx="35.0" cy="198.6" r="2.0" /><circle cx="50.3" cy="212.5" r="2.4" /><circle cx="34.1" cy="206.0" r="2.2" /><circle cx="67.5" cy="200.5" r="2.6" /><circle cx="41.8" cy="211.2" r="1.9" /><circle cx="52.4" cy="214.1" r="2.5" /></g></g></g>
       <g className="cg-arvore" style={{ animationDuration: "6.1s", animationDelay: "-1.3s", fill: "var(--arv)", color: "var(--arv)" }}><ellipse className="cg-sombra" cx="114.0" cy="262" rx="39.8" ry="2.6" /><path d="M106.6 262 Q108.2 231.0 108.7 199.9 L111.3 199.9 Q111.8 231.0 113.4 262Z" /><g transform="translate(110.0 199.9) scale(1.22) translate(-110.0 -182.4)"><path d="M110.0 203.2 Q113.0 189.3 128.3 180.1 M110.0 207.8 Q107.0 194.0 93.4 183.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "3.7s" }}><ellipse cx="110.0" cy="182.4" rx="33.2" ry="23.1" /><ellipse cx="88.3" cy="189.7" rx="21.7" ry="17.3" /><ellipse cx="133.1" cy="188.2" rx="23.1" ry="17.9" /><ellipse cx="112.9" cy="169.4" rx="20.2" ry="15.9" /><ellipse className="cg-luz" cx="121.6" cy="174.3" rx="24.9" ry="12.7" /></g><path className="cg-galhos" d="M110.0 193.7 L102.0 163.5 M110.0 187.7 L119.0 161.5 M110.0 191.7 L111.0 155.5 M106.0 171.6 L97.0 165.6 M115.0 174.6 L124.0 168.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><g className="cg-flores"><circle cx="116.2" cy="160.4" r="2.0" /><circle cx="123.4" cy="179.4" r="2.1" /><circle cx="132.9" cy="183.3" r="2.1" /><circle cx="121.9" cy="193.8" r="2.1" /><circle cx="126.6" cy="165.8" r="1.8" /><circle cx="125.2" cy="195.4" r="2.6" /><circle cx="110.5" cy="181.8" r="2.3" /><circle cx="91.8" cy="197.3" r="1.8" /><circle cx="113.7" cy="173.4" r="1.9" /></g></g></g>
       <g className="cg-arvore" style={{ animationDuration: "4.7s", animationDelay: "-2.6s", fill: "var(--arv-meio)", color: "var(--arv-meio)" }}><ellipse className="cg-sombra" cx="154.0" cy="262" rx="26.9" ry="2.6" /><path d="M146.6 262 Q148.2 241.1 148.7 220.3 L151.3 220.3 Q151.8 241.1 153.4 262Z" /><g transform="translate(150.0 220.3) scale(1.22) translate(-150.0 -208.5)"><path d="M150.0 222.5 Q153.0 213.2 162.3 206.9 M150.0 225.7 Q147.0 216.3 138.8 209.3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "2.8s" }}><ellipse cx="150.0" cy="208.5" rx="22.4" ry="15.6" /><ellipse cx="135.4" cy="213.3" rx="14.6" ry="11.7" /><ellipse cx="165.6" cy="212.4" rx="15.6" ry="12.1" /><ellipse cx="151.9" cy="199.7" rx="13.6" ry="10.7" /><ellipse className="cg-luz" cx="157.8" cy="203.0" rx="16.8" ry="8.6" /></g><path className="cg-galhos" d="M150.0 217.3 L142.0 199.0 M150.0 211.3 L159.0 197.0 M150.0 215.3 L151.0 191.0 M146.0 201.2 L137.0 195.2 M155.0 204.2 L164.0 198.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><g className="cg-flores"><circle cx="169.6" cy="210.0" r="1.9" /><circle cx="155.8" cy="203.7" r="2.4" /><circle cx="160.3" cy="219.6" r="2.5" /><circle cx="157.6" cy="197.8" r="2.5" /><circle cx="137.0" cy="210.2" r="2.0" /><circle cx="145.1" cy="201.3" r="1.7" /><circle cx="155.1" cy="211.3" r="2.6" /><circle cx="162.3" cy="205.5" r="2.1" /><circle cx="141.1" cy="199.7" r="2.2" /></g></g></g>
@@ -67,8 +111,7 @@ export default function Garimpeiro() {
       <g className="cg-arvore" style={{ animationDuration: "5.5s", animationDelay: "-4.2s", fill: "var(--arv-meio)", color: "var(--arv-meio)" }}><ellipse className="cg-sombra" cx="254.0" cy="262" rx="23.2" ry="2.6" /><path d="M246.6 262 Q248.2 244.0 248.7 226.0 L251.3 226.0 Q251.8 244.0 253.4 262Z" /><g transform="translate(250.0 226.0) scale(1.22) translate(-250.0 -215.9)"><path d="M250.0 228.0 Q253.0 219.9 260.6 214.6 M250.0 230.6 Q247.0 222.6 240.3 216.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "3.3s" }}><ellipse cx="250.0" cy="215.9" rx="19.3" ry="13.4" /><ellipse cx="237.4" cy="220.1" rx="12.6" ry="10.0" /><ellipse cx="263.4" cy="219.3" rx="13.4" ry="10.4" /><ellipse cx="251.7" cy="208.4" rx="11.7" ry="9.2" /><ellipse className="cg-luz" cx="256.8" cy="211.2" rx="14.5" ry="7.4" /></g><path className="cg-galhos" d="M250.0 224.1 L242.0 209.2 M250.0 218.1 L259.0 207.2 M250.0 222.1 L251.0 201.2 M246.0 209.7 L237.0 203.7 M255.0 212.7 L264.0 206.7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><g className="cg-flores"><circle cx="248.8" cy="210.0" r="2.3" /><circle cx="235.5" cy="212.0" r="2.5" /><circle cx="251.2" cy="212.7" r="2.2" /><circle cx="258.6" cy="214.7" r="2.3" /><circle cx="233.8" cy="221.6" r="2.1" /><circle cx="241.0" cy="213.2" r="2.3" /><circle cx="251.5" cy="205.1" r="2.3" /><circle cx="249.6" cy="211.0" r="2.5" /><circle cx="254.7" cy="205.4" r="2.6" /></g></g></g>
       <g className="cg-arvore" style={{ animationDuration: "6.3s", animationDelay: "-2.2s", fill: "var(--arv-meio)", color: "var(--arv-meio)" }}><ellipse className="cg-sombra" cx="564.0" cy="262" rx="16.3" ry="2.6" /><path d="M556.6 262 Q558.2 242.6 558.7 223.2 L561.3 223.2 Q561.8 242.6 563.4 262Z" /><g transform="translate(560.0 223.2) scale(1.22) translate(-560.0 -212.2)"><path d="M560.0 230.9 Q563.0 218.4 567.5 210.1 M560.0 235.1 Q557.0 222.6 553.2 213.2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><g className="cg-copa" style={{ animationDuration: "3.8s" }}><ellipse cx="560.0" cy="212.2" rx="13.6" ry="20.8" /><ellipse cx="553.7" cy="220.3" rx="10.9" ry="12.7" /><ellipse cx="567.2" cy="219.4" rx="10.9" ry="12.7" /><ellipse cx="560.0" cy="201.3" rx="9.0" ry="10.9" /><ellipse className="cg-luz" cx="564.8" cy="204.9" rx="10.2" ry="11.4" /></g><path className="cg-galhos" d="M560.0 224.3 L552.0 200.4 M560.0 218.3 L569.0 198.4 M560.0 222.3 L561.0 192.4 M556.0 205.4 L547.0 199.4 M565.0 208.4 L574.0 202.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><g className="cg-flores"><circle cx="553.3" cy="213.8" r="2.3" /><circle cx="560.8" cy="197.5" r="2.5" /><circle cx="554.2" cy="216.7" r="1.8" /><circle cx="559.1" cy="212.5" r="1.9" /><circle cx="559.3" cy="227.1" r="1.8" /><circle cx="567.2" cy="200.4" r="1.7" /><circle cx="566.9" cy="200.4" r="2.2" /><circle cx="551.5" cy="213.0" r="1.8" /><circle cx="558.9" cy="208.4" r="1.8" /></g></g></g>
       <path d="M0 290 C160 280 300 286 400 286 S640 280 800 290 V400 H0Z" style={{ fill: "var(--margem)" }} />
-      <path className="cg-textura" d="M0 290 C160 280 300 286 400 286 S640 280 800 290 V400 H0Z" fill="#000" filter="url(#fTerra)" opacity=".45" />
-      <path className="cg-textura" d="M0 290 C160 280 300 286 400 286 S640 280 800 290 V400 H0Z" fill="#000" filter="url(#fMato)" opacity=".45" />
+      <path className="cg-textura" d="M0 290 C160 280 300 286 400 286 S640 280 800 290 V400 H0Z" fill="#000" filter="url(#fTerra)" opacity=".18" />
       <path d="M0 312 C200 304 600 304 800 312 V400 H0Z" style={{ fill: "var(--margem2)" }} />
       
       <g className="cg-heroi" id="heroi">

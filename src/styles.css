@@ -771,22 +771,22 @@ body:has(.login){background:transparent}
    arv-longe/arv-meio/arv = arvores de longe a perto (mais escuras quanto mais perto); agua = rio (reflete o ceu). */
 .login-art{--serra-a:#1d4a40;--serra-b:#17402f;--morro1-a:#164034;--morro1-b:#12392f;--morro2-a:#184a3b;--morro2-b:#143f33;
   --arv-longe:#1a4639;--arv-meio:#123a2f;--arv:#0c2a22;--margem:#1b5141;--margem2:#174a3d;
-  --agua-a:#2a6152;--agua-b:#1b5244;--agua-c:#123c32;--reflexo:#f3dfa4;--rx:700px;--luz:transparent}
+  --agua-a:#2d5868;--agua-b:#1d4656;--agua-c:#102f3c;--reflexo:#f3dfa4;--rx:700px;--luz:transparent}
 .login-art.p-dia{--serra-a:#8fb7a6;--serra-b:#79a593;--morro1-a:#4f8a74;--morro1-b:#3f775f;--morro2-a:#3a7360;--morro2-b:#2c614f;
   --arv-longe:#5a8f79;--arv-meio:#2f6450;--arv:#1d4a3a;--margem:#2e6652;--margem2:#285c49;
-  --agua-a:#6fa592;--agua-b:#4a8572;--agua-c:#2a5f4f;--reflexo:#fff6d8;--rx:640px;
+  --agua-a:#7db2c6;--agua-b:#4a86a0;--agua-c:#25566c;--reflexo:#fff6d8;--rx:640px;
   --luz:radial-gradient(circle at 80% 22%,rgba(255,246,210,.38),rgba(255,246,210,0) 45%)}
 .login-art.p-amanhecer{--serra-a:#b99a86;--serra-b:#9b8576;--morro1-a:#6e6a5a;--morro1-b:#5a5a4c;--morro2-a:#4b5547;--morro2-b:#3b483c;
   --arv-longe:#7a7466;--arv-meio:#414b3f;--arv:#28332b;--margem:#3c4c40;--margem2:#334438;
-  --agua-a:#a8907a;--agua-b:#6e6a5c;--agua-c:#2f3f37;--reflexo:#ffd9a0;--rx:576px;
+  --agua-a:#b4a6a6;--agua-b:#6a7486;--agua-c:#2c3a4a;--reflexo:#ffd9a0;--rx:576px;
   --luz:radial-gradient(circle at 72% 70%,rgba(255,200,140,.5),rgba(255,200,140,0) 55%)}
 .login-art.p-entardecer{--serra-a:#a86a5e;--serra-b:#8a5a55;--morro1-a:#5e3f45;--morro1-b:#4c343b;--morro2-a:#3e2f35;--morro2-b:#31272d;
   --arv-longe:#6a4a4c;--arv-meio:#2f2328;--arv:#1c161a;--margem:#33292c;--margem2:#2a2226;
-  --agua-a:#9a6450;--agua-b:#5e4040;--agua-c:#2a2226;--reflexo:#ffb36b;--rx:560px;
+  --agua-a:#a8707a;--agua-b:#5a4a68;--agua-c:#262640;--reflexo:#ffb36b;--rx:560px;
   --luz:radial-gradient(circle at 70% 74%,rgba(255,150,80,.55),rgba(255,150,80,0) 55%)}
 .login-art.p-madrugada{--serra-a:#173636;--serra-b:#132e2e;--morro1-a:#10292a;--morro1-b:#0d2424;--morro2-a:#0f2a26;--morro2-b:#0b2320;
   --arv-longe:#143131;--arv-meio:#0b201e;--arv:#071715;--margem:#0f2b26;--margem2:#0c2521;
-  --agua-a:#2a4d4e;--agua-b:#163536;--agua-c:#0a1d1d;--reflexo:#f6ecd0;--rx:700px}
+  --agua-a:#22404e;--agua-b:#142e3a;--agua-c:#081a24;--reflexo:#f6ecd0;--rx:700px}
 /* reflexo do sol/lua: na linha do astro, tremulando */
 .login-art>.reflexo{position:absolute;z-index:1;left:var(--sol-x,88%);bottom:0;height:12%;width:clamp(40px,7%,90px);transform:translateX(-50%);pointer-events:none;
   background:linear-gradient(var(--reflexo),transparent);opacity:.32;filter:blur(6px);mix-blend-mode:screen}
@@ -835,3 +835,20 @@ body:has(.login){background:transparent}
 .p-dia .cena-garimpo .cg-luz{opacity:.16}.p-entardecer .cena-garimpo .cg-luz{fill:#ffb070;opacity:.18}.p-noite .cena-garimpo .cg-luz,.p-madrugada .cena-garimpo .cg-luz{opacity:.05}
 .cena-garimpo .cg-sombra{fill:#000;opacity:.18}
 @media(max-width:640px){.ceu .sol.poente,.ceu .sol.nascendo{width:72px;top:78%}}
+
+/* bichos: cor do couro conforme a luz; pastam baixando a cabeca e alguns andam devagar e param */
+.cena-garimpo .cg-bicho{fill:var(--bicho,#3a2a20);stroke:var(--bicho,#3a2a20)}
+.cena-garimpo .cg-bicho rect,.cena-garimpo .cg-bicho ellipse,.cena-garimpo .cg-bicho path{stroke:none}
+.cena-garimpo .cg-bicho .cg-rabo,.cena-garimpo .cg-bicho path[fill=none]{fill:none;stroke:var(--bicho,#3a2a20)}
+.cena-garimpo .cg-malha{fill:var(--malha,#e9e2d2)}
+.p-dia .cena-garimpo{--bicho:#5a3f2c;--malha:#f1ece0}
+.p-amanhecer .cena-garimpo,.p-entardecer .cena-garimpo{--bicho:#2a1f1e;--malha:#8a7a70}
+.p-noite .cena-garimpo,.p-madrugada .cena-garimpo{--bicho:#0c1d1a;--malha:#2a3a36}
+.cena-garimpo .cg-cabeca{transform-box:view-box;animation:pasta 7s ease-in-out infinite}
+.cena-garimpo .cg-bicho .cg-cabeca{transform-box:fill-box;transform-origin:0% 100%}
+@keyframes pasta{0%,18%{transform:rotate(0)}26%,62%{transform:rotate(38deg)}70%,100%{transform:rotate(0)}}
+.cena-garimpo .cg-rabo{transform-box:fill-box;transform-origin:50% 0;animation:rabo 2.6s ease-in-out infinite alternate}
+@keyframes rabo{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+.cena-garimpo .cg-bicho.anda{transform-box:fill-box;transform-origin:center;animation:passeio 46s ease-in-out infinite}
+@keyframes passeio{0%,12%{transform:translateX(0) scaleX(1)}42%{transform:translateX(var(--anda)) scaleX(1)}46%,58%{transform:translateX(var(--anda)) scaleX(-1)}88%{transform:translateX(0) scaleX(-1)}92%,100%{transform:translateX(0) scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.cena-garimpo .cg-cabeca,.cena-garimpo .cg-rabo,.cena-garimpo .cg-bicho{animation:none!important}}
