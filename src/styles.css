@@ -755,7 +755,6 @@ body:has(.login){background:transparent}
 .e-inverno .cena-garimpo .cg-nu{display:inline}
 .cena-garimpo .cg-nu path{fill:none;stroke:var(--tronco);stroke-linecap:round}
 .cena-garimpo .cg-nu .cg-neve-galho path{stroke:var(--neve)}
-.e-inverno .cena-garimpo .palma{display:none}
 .e-inverno .cena-garimpo .arauc .cg-copa ellipse{fill:var(--neve);stroke:var(--arv-meio);stroke-width:.9}
 .e-inverno .cena-garimpo .cg-neve-chao{display:inline;fill:var(--neve)}
 .e-inverno .cena-garimpo .cg-neve-chao.funda{fill:var(--neve-2)}
@@ -911,3 +910,24 @@ body:has(.login){background:transparent}
 .e-verao.p-dia{--arv-meio:#2c6b4c;--arv:#1b5038;--arv-longe:#4f9474}
 .p-amanhecer .cena-garimpo .cg-frutas,.p-entardecer .cena-garimpo .cg-frutas{filter:brightness(.72) saturate(.85)}
 .p-noite .cena-garimpo .cg-frutas,.p-madrugada .cena-garimpo .cg-frutas{filter:brightness(.38) saturate(.6)}
+/* coqueiros e araucarias tambem mudam com as estacoes (sem perder as folhas: sao perenes) */
+.cena-garimpo .cg-flor-palma,.cena-garimpo .cg-pinhas,.cena-garimpo .cg-coco-extra{display:none}
+.cena-garimpo .cg-flor-palma circle{fill:#efe2b0}.cena-garimpo .cg-pinhas ellipse{fill:#6b3f1f;stroke:#3e2412;stroke-width:.5}
+/* primavera: coqueiro em flor (cachos creme) e araucaria com brotos verde-claros nas pontas */
+.e-primavera .cena-garimpo .cg-flor-palma{display:inline}
+.e-primavera .cena-garimpo .arauc .cg-copa ellipse:nth-child(odd){fill:color-mix(in srgb,var(--perene) 60%,#a9d880)}
+/* verao: coqueiro carregado de cocos verdes e folhagem cheia; araucaria verde intensa */
+.e-verao .cena-garimpo .cg-coco-extra{display:inline}
+.e-verao .cena-garimpo .palma .cg-coco{fill:color-mix(in srgb,var(--perene) 35%,#7d9a2e)}
+.e-verao .cena-garimpo :is(.palma,.arauc) .cg-copa{fill:color-mix(in srgb,var(--perene) 85%,#1f8a4e)}
+/* outono: palmas de baixo amareladas/secas, cocos maduros (marrons); araucaria com pinhas e grimpas amarronzadas */
+.e-outono .cena-garimpo .palma .cg-copa path:nth-child(1),.e-outono .cena-garimpo .palma .cg-copa path:nth-child(6){fill:color-mix(in srgb,var(--perene) 40%,#c09a40)}
+.e-outono .cena-garimpo .palma .cg-copa path:nth-child(7){fill:color-mix(in srgb,var(--perene) 35%,#8a6a3a)}
+.e-outono .cena-garimpo .palma .cg-coco{fill:#6e4524}
+.e-outono .cena-garimpo .cg-pinhas{display:inline}
+.e-outono .cena-garimpo .arauc .cg-copa ellipse:nth-child(4n+2){fill:color-mix(in srgb,var(--perene) 55%,#9a7a3a)}
+/* inverno: coqueiro fica, com neve por cima das palmas e cor apagada; sem cocos */
+.e-inverno .cena-garimpo .palma .cg-copa{filter:drop-shadow(0 -1.3px 0 var(--neve));fill:color-mix(in srgb,var(--perene) 80%,#7d8f8a)}
+.e-inverno .cena-garimpo .palma .cg-coco{display:none}
+.p-amanhecer .cena-garimpo :is(.cg-flor-palma,.cg-pinhas),.p-entardecer .cena-garimpo :is(.cg-flor-palma,.cg-pinhas){filter:brightness(.72)}
+.p-noite .cena-garimpo :is(.cg-flor-palma,.cg-pinhas),.p-madrugada .cena-garimpo :is(.cg-flor-palma,.cg-pinhas){filter:brightness(.4)}
