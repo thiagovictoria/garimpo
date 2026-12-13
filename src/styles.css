@@ -837,13 +837,14 @@ body:has(.login){background:transparent}
 @media(max-width:640px){.ceu .sol.poente,.ceu .sol.nascendo{width:72px;top:78%}}
 
 /* bichos: cor do couro conforme a luz; pastam baixando a cabeca e alguns andam devagar e param */
-.cena-garimpo .cg-bicho{fill:var(--bicho,#3a2a20);stroke:var(--bicho,#3a2a20)}
-.cena-garimpo .cg-bicho rect,.cena-garimpo .cg-bicho ellipse,.cena-garimpo .cg-bicho path{stroke:none}
-.cena-garimpo .cg-bicho .cg-rabo,.cena-garimpo .cg-bicho path[fill=none]{fill:none;stroke:var(--bicho,#3a2a20)}
-.cena-garimpo .cg-malha{fill:var(--malha,#e9e2d2)}
-.p-dia .cena-garimpo{--bicho:#5a3f2c;--malha:#f1ece0}
-.p-amanhecer .cena-garimpo,.p-entardecer .cena-garimpo{--bicho:#2a1f1e;--malha:#8a7a70}
-.p-noite .cena-garimpo,.p-madrugada .cena-garimpo{--bicho:#0c1d1a;--malha:#2a3a36}
+/* cor de cada bicho vem do sorteio; a luz do horario escurece (de noite viram silhuetas) */
+.cena-garimpo .cg-pasto{filter:brightness(.62) saturate(.7)}
+.p-dia .cena-garimpo .cg-pasto{filter:brightness(.82) saturate(.75) contrast(.92)}
+.p-amanhecer .cena-garimpo .cg-pasto,.p-entardecer .cena-garimpo .cg-pasto{filter:brightness(.42) sepia(.35) saturate(.8)}
+.p-noite .cena-garimpo .cg-pasto,.p-madrugada .cena-garimpo .cg-pasto{filter:brightness(.18) saturate(.3)}
+/* o cachorro anda mais rapido e abana o rabo mais */
+.cena-garimpo .cg-bicho.cao.anda{animation-duration:22s}
+.cena-garimpo .cg-bicho.cao .cg-rabo{animation-duration:.5s}
 .cena-garimpo .cg-cabeca{transform-box:view-box;animation:pasta 7s ease-in-out infinite}
 .cena-garimpo .cg-bicho .cg-cabeca{transform-box:fill-box;transform-origin:0% 100%}
 @keyframes pasta{0%,18%{transform:rotate(0)}26%,62%{transform:rotate(38deg)}70%,100%{transform:rotate(0)}}
@@ -860,3 +861,13 @@ body:has(.login){background:transparent}
 .ceu .sol.poente{box-shadow:0 0 30px 8px rgba(255,140,70,.18)}
 .ceu .sol.poente::before{background:radial-gradient(circle,rgba(255,170,90,.3) 0 24%,rgba(255,130,70,.1) 44%,rgba(255,120,60,0) 72%)}
 @keyframes coroa-leve{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.06);opacity:.95}}
+
+/* troncos e galhos marrons (escurecem com a luz do horario) */
+.login-art{--tronco:#2a1e16}
+.login-art.p-dia{--tronco:#5e4430}.login-art.p-amanhecer{--tronco:#3f3027}.login-art.p-entardecer{--tronco:#2c1f1c}.login-art.p-noite,.login-art.p-madrugada{--tronco:#18130f}
+.cena-garimpo .cg-tronco{fill:var(--tronco)}
+.cena-garimpo .cg-galhos{stroke:var(--tronco)}
+.cena-garimpo .cg-tronco-palma{stroke:var(--tronco)}
+.cena-garimpo .cg-coco{fill:#3e2c1e}
+/* palmeiras balancam mais (folhas longas) */
+.cena-garimpo .cg-arvore.palma .cg-copa{transform-origin:50% 50%}
