@@ -839,11 +839,11 @@ body:has(.login){background:transparent}
 /* bichos: cor do couro conforme a luz; pastam baixando a cabeca e alguns andam devagar e param */
 /* cor de cada bicho vem do sorteio; a luz do horario escurece (de noite viram silhuetas) */
 .cena-garimpo .cg-pasto{filter:brightness(.62) saturate(.7)}
-.p-dia .cena-garimpo .cg-pasto{filter:brightness(.82) saturate(.75) contrast(.92)}
-.p-amanhecer .cena-garimpo .cg-pasto,.p-entardecer .cena-garimpo .cg-pasto{filter:brightness(.42) sepia(.35) saturate(.8)}
-.p-noite .cena-garimpo .cg-pasto,.p-madrugada .cena-garimpo .cg-pasto{filter:brightness(.18) saturate(.3)}
+.p-dia .cena-garimpo .cg-pasto{filter:none}
+.p-amanhecer .cena-garimpo .cg-pasto,.p-entardecer .cena-garimpo .cg-pasto{filter:brightness(.6) sepia(.25)}
+.p-noite .cena-garimpo .cg-pasto,.p-madrugada .cena-garimpo .cg-pasto{display:none}
 /* o cachorro anda mais rapido e abana o rabo mais */
-.cena-garimpo .cg-bicho.cao.anda{animation-duration:22s}
+
 .cena-garimpo .cg-bicho.cao .cg-rabo{animation-duration:.5s}
 .cena-garimpo .cg-cabeca{transform-box:view-box;animation:pasta 7s ease-in-out infinite}
 .cena-garimpo .cg-bicho .cg-cabeca{transform-box:fill-box;transform-origin:0% 100%}
