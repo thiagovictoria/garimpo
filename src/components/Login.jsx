@@ -34,6 +34,14 @@ export default function Login() {
     return () => { if (m && cor) { m.setAttribute("content", cor); document.head.appendChild(m); } };
   }, []);
 
+  // Celular: enquanto o e-mail ou a senha estao em foco (teclado aberto), arrastar o dedo nao rola nada.
+  // Fora disso, tudo normal (inclusive puxar para atualizar).
+  useEffect(() => {
+    const mover = (e) => { if (document.activeElement?.matches?.(".login-form input")) e.preventDefault(); };
+    document.addEventListener("touchmove", mover, { passive: false });
+    return () => document.removeEventListener("touchmove", mover);
+  }, []);
+
   return (
     <div className="login">
       <section className={"login-art" + (periodo ? " p-" + periodo : "")}>
