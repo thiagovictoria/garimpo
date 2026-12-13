@@ -525,7 +525,7 @@ dialog::backdrop{background:rgba(5,8,10,.62)}
 .sobre-topo p{margin:4px 0 0;color:var(--mute);font-size:calc(13px * var(--fs))}
 .sobre-x{border:0;background:transparent;color:var(--mute);font-size:calc(16px * var(--fs));width:30px;height:30px;border-radius:8px;cursor:pointer}
 .sobre-x:hover{background:var(--alert-ink);color:light-dark(#fff,#0c1411)}
-.sobre-lista{overflow-y:auto;display:grid;margin:0 -4px;padding:0 4px}
+.sobre-lista{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;margin:0 -4px;padding:0 4px}
 .sobre-lista .rep-item span{display:grid;gap:2px}
 .sobre-lista .rep-item small{color:var(--mute)}
 .sobre-lista .rep-item .btn{min-height:28px;padding:0 10px;font-size:calc(12.5px * var(--fs));font-weight:500;flex:none}
@@ -689,3 +689,4 @@ body:has(.login){background:transparent}
   .filtros-mais .folha{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 }
 @media(max-width:640px){.cena-garimpo .cg-heroi{transform:translateX(62px)}}
+.sobre{touch-action:none}.sobre .sobre-lista{touch-action:pan-y}
