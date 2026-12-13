@@ -910,24 +910,37 @@ body:has(.login){background:transparent}
 .e-verao.p-dia{--arv-meio:#2c6b4c;--arv:#1b5038;--arv-longe:#4f9474}
 .p-amanhecer .cena-garimpo .cg-frutas,.p-entardecer .cena-garimpo .cg-frutas{filter:brightness(.72) saturate(.85)}
 .p-noite .cena-garimpo .cg-frutas,.p-madrugada .cena-garimpo .cg-frutas{filter:brightness(.38) saturate(.6)}
-/* coqueiros e araucarias tambem mudam com as estacoes (sem perder as folhas: sao perenes) */
-.cena-garimpo .cg-flor-palma,.cena-garimpo .cg-pinhas,.cena-garimpo .cg-coco-extra{display:none}
-.cena-garimpo .cg-flor-palma circle{fill:#efe2b0}.cena-garimpo .cg-pinhas ellipse{fill:#6b3f1f;stroke:#3e2412;stroke-width:.5}
-/* primavera: coqueiro em flor (cachos creme) e araucaria com brotos verde-claros nas pontas */
-.e-primavera .cena-garimpo .cg-flor-palma{display:inline}
-.e-primavera .cena-garimpo .arauc .cg-copa ellipse:nth-child(odd){fill:color-mix(in srgb,var(--perene) 60%,#a9d880)}
-/* verao: coqueiro carregado de cocos verdes e folhagem cheia; araucaria verde intensa */
-.e-verao .cena-garimpo .cg-coco-extra{display:inline}
-.e-verao .cena-garimpo .palma .cg-coco{fill:color-mix(in srgb,var(--perene) 35%,#7d9a2e)}
-.e-verao .cena-garimpo :is(.palma,.arauc) .cg-copa{fill:color-mix(in srgb,var(--perene) 85%,#1f8a4e)}
-/* outono: palmas de baixo amareladas/secas, cocos maduros (marrons); araucaria com pinhas e grimpas amarronzadas */
-.e-outono .cena-garimpo .palma .cg-copa path:nth-child(1),.e-outono .cena-garimpo .palma .cg-copa path:nth-child(6){fill:color-mix(in srgb,var(--perene) 40%,#c09a40)}
-.e-outono .cena-garimpo .palma .cg-copa path:nth-child(7){fill:color-mix(in srgb,var(--perene) 35%,#8a6a3a)}
-.e-outono .cena-garimpo .palma .cg-coco{fill:#6e4524}
-.e-outono .cena-garimpo .cg-pinhas{display:inline}
-.e-outono .cena-garimpo .arauc .cg-copa ellipse:nth-child(4n+2){fill:color-mix(in srgb,var(--perene) 55%,#9a7a3a)}
-/* inverno: coqueiro fica, com neve por cima das palmas e cor apagada; sem cocos */
+/* coqueiros e araucarias: o coqueiro produz o ano todo (flores, cocos verdes e maduros juntos);
+   a araucaria e dioica: o macho solta polen nos mingotes na primavera; a femea tem pinhas verdes
+   na primavera e maduras no outono, quando os pinhoes caem */
+.cena-garimpo .cg-pinhas,.cena-garimpo .cg-mingotes,.cena-garimpo .cg-pinhoes{display:none}
+.cena-garimpo .cg-flor-palma circle{fill:#efe2b0}
+.cena-garimpo .cg-coco-extra{display:inline}
+.cena-garimpo .palma .cg-coco{fill:color-mix(in srgb,var(--perene) 35%,#7d9a2e)}
+.cena-garimpo .palma .cg-copa>circle.cg-coco:last-of-type{fill:#5a3a1e}
+.cena-garimpo .cg-flor-palma circle:nth-child(n+5){display:none}
+.cena-garimpo .cg-pinhas ellipse{fill:#6b3f1f;stroke:#3e2412;stroke-width:.5}
+.cena-garimpo .cg-pinhoes ellipse{fill:#7a4524}
+.cena-garimpo .cg-mingotes rect{fill:#b58a3e}
+.e-primavera .cena-garimpo .macho .cg-mingotes{display:inline}
+.e-primavera .cena-garimpo .femea .cg-pinhas{display:inline}
+.e-primavera .cena-garimpo .femea .cg-pinhas ellipse{fill:color-mix(in srgb,var(--perene) 45%,#7da34a);stroke:none;transform-box:fill-box;transform-origin:center;transform:scale(.7)}
+.e-outono .cena-garimpo .femea :is(.cg-pinhas,.cg-pinhoes){display:inline}
 .e-inverno .cena-garimpo .palma .cg-copa{filter:drop-shadow(0 -1.3px 0 var(--neve));fill:color-mix(in srgb,var(--perene) 80%,#7d8f8a)}
-.e-inverno .cena-garimpo .palma .cg-coco{display:none}
-.p-amanhecer .cena-garimpo :is(.cg-flor-palma,.cg-pinhas),.p-entardecer .cena-garimpo :is(.cg-flor-palma,.cg-pinhas){filter:brightness(.72)}
-.p-noite .cena-garimpo :is(.cg-flor-palma,.cg-pinhas),.p-madrugada .cena-garimpo :is(.cg-flor-palma,.cg-pinhas){filter:brightness(.4)}
+.e-inverno .cena-garimpo .palma :is(.cg-coco,.cg-flor-palma){display:none}
+.p-amanhecer .cena-garimpo :is(.cg-flor-palma,.cg-pinhas,.cg-mingotes,.cg-pinhoes),.p-entardecer .cena-garimpo :is(.cg-flor-palma,.cg-pinhas,.cg-mingotes,.cg-pinhoes){filter:brightness(.72)}
+.p-noite .cena-garimpo :is(.cg-flor-palma,.cg-pinhas,.cg-mingotes,.cg-pinhoes),.p-madrugada .cena-garimpo :is(.cg-flor-palma,.cg-pinhas,.cg-mingotes,.cg-pinhoes){filter:brightness(.4)}
+/* frutos e cones caidos no chao: coco seco o ano todo; mingotes secos sob o macho depois do polen (primavera);
+   pinha e pinhoes sob a femea no outono */
+.cena-garimpo .cg-coco-chao ellipse{fill:#5a3a1e}
+.cena-garimpo .cg-mingotes-chao,.cena-garimpo .cg-pinha-chao{display:none}
+.cena-garimpo .cg-mingotes-chao rect{fill:#8a6a34}
+.cena-garimpo .cg-mingotes rect{fill:#a08a45}
+.cena-garimpo .cg-pinha-chao circle{fill:#6b3f1f}.cena-garimpo .cg-pinha-chao path{fill:none;stroke:#3e2412;stroke-width:.6}
+.e-primavera .cena-garimpo .cg-mingotes-chao{display:inline}
+.e-outono .cena-garimpo .cg-pinha-chao{display:inline}
+.e-inverno .cena-garimpo .cg-coco-chao{display:none}
+.p-amanhecer .cena-garimpo :is(.cg-coco-chao,.cg-mingotes-chao,.cg-pinha-chao),.p-entardecer .cena-garimpo :is(.cg-coco-chao,.cg-mingotes-chao,.cg-pinha-chao){filter:brightness(.72)}
+.p-noite .cena-garimpo :is(.cg-coco-chao,.cg-mingotes-chao,.cg-pinha-chao),.p-madrugada .cena-garimpo :is(.cg-coco-chao,.cg-mingotes-chao,.cg-pinha-chao){filter:brightness(.4)}
+/* o coco maduro na copa fica a frente dos verdes */
+.cena-garimpo .palma .cg-copa>circle.cg-coco:last-of-type{fill:#5a3a1e}
