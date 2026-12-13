@@ -850,8 +850,8 @@ body:has(.login){background:transparent}
 @keyframes pasta{0%,18%{transform:rotate(0)}26%,62%{transform:rotate(38deg)}70%,100%{transform:rotate(0)}}
 .cena-garimpo .cg-rabo{transform-box:fill-box;transform-origin:50% 0;animation:rabo 2.6s ease-in-out infinite alternate}
 @keyframes rabo{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
-.cena-garimpo .cg-bicho.anda{transform-box:fill-box;transform-origin:center;animation:passeio 46s ease-in-out infinite}
-@keyframes passeio{0%,12%{transform:translateX(0) scaleX(1)}42%{transform:translateX(var(--anda)) scaleX(1)}46%,58%{transform:translateX(var(--anda)) scaleX(-1)}88%{transform:translateX(0) scaleX(-1)}92%,100%{transform:translateX(0) scaleX(1)}}
+.cena-garimpo .cg-bicho.anda{transform-box:fill-box;transform-origin:center;animation:passeio 46s linear infinite}
+@keyframes passeio{0%,8%{transform:translateX(0) scaleX(1)}40%,47.9%{transform:translateX(var(--anda)) scaleX(1)}48%,56%{transform:translateX(var(--anda)) scaleX(-1)}88%,95.9%{transform:translateX(0) scaleX(-1)}96%,100%{transform:translateX(0) scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.cena-garimpo .cg-cabeca,.cena-garimpo .cg-rabo,.cena-garimpo .cg-bicho{animation:none!important}}
 /* sol mais discreto: menos halo, raios bem leves, pulso suave */
 .ceu .sol{box-shadow:0 0 22px 6px rgba(255,236,180,.16)}
