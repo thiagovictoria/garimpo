@@ -60,16 +60,18 @@ function Bicho({ tipo, x, y, s, virada, anda, atraso, cor, cabeca, dur }) {
 
 // lugares possiveis no pasto (longe do garimpeiro e das arvores grandes); a cada visita usa alguns
 const LUGARES = [[160, 251, .62], [200, 253, .66], [240, 254, .64], [290, 256, .68], [330, 256, .66], [500, 249, .6], [540, 250, .62], [585, 247, .6], [620, 248, .62], [660, 250, .64]];
-// pasto fixo: um cavalo e um boi pretos, e um cavalo e um boi marrom-escuros; lugar e direcao sorteados
-const PASTO = [["cavalo", "#1c1714"], ["boi", "#1f1a17"], ["cavalo", "#6b4528"], ["boi", "#5e3d24"]];
+// pasto fixo: dois pares, cada um com um cavalo e um boi de cores diferentes (preto x marrom-escuro).
+// cada par fica junto num lado do rio; dentro do par, os dois andam em sentidos contrarios.
+const PASTO = [["cavalo", "#1c1714"], ["boi", "#5e3d24"], ["cavalo", "#6b4528"], ["boi", "#1f1a17"]];
 function sortearPasto() {
-  const lugares = [...LUGARES].sort(() => Math.random() - .5);
-  // cada par (preto / marrom) anda em sentidos contrarios: um sorteia o lado, o outro vai para o oposto
-  const lado = [Math.random() < .5 ? -1 : 1, Math.random() < .5 ? -1 : 1];
+  const mistura = (l) => [...l].sort(() => Math.random() - .5);
+  const esq = mistura(LUGARES.filter(([x]) => x < 400)), dir = mistura(LUGARES.filter(([x]) => x >= 400));
+  const lados = Math.random() < .5 ? [esq, dir] : [dir, esq];
+  const sentido = [Math.random() < .5 ? -1 : 1, Math.random() < .5 ? -1 : 1];
   return PASTO.map(([tipo, cor], i) => {
-    const [x, y, s] = lugares[i];
-    const sentido = i % 2 === 0 ? lado[i >> 1] : -lado[i >> 1];
-    const anda = sentido * (34 + Math.random() * 40);
+    const par = i >> 1;
+    const [x, y, s] = lados[par][i % 2];
+    const anda = (i % 2 === 0 ? sentido[par] : -sentido[par]) * (34 + Math.random() * 40);
     const dur = 30 + Math.random() * 30;
     return { tipo, x, y, s, cor, cabeca: null, anda, dur, virada: anda < 0, atraso: -Math.random() * dur, id: i };
   });
