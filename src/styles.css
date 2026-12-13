@@ -700,3 +700,7 @@ body:has(.login){background:transparent}
   .folha-topo::before{display:none}
 }
 :root[data-tema="claro"]{--shadow:0 1px 2px rgba(15,46,38,.10),0 4px 14px rgba(15,46,38,.06)}
+/* tema claro: colunas das Candidaturas claras, com sombra e faixa na cor da etapa no topo */
+:root[data-tema="claro"] .kcol{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow);border-top:4px solid var(--etapa)}
+:root[data-tema="claro"] .kcard{background:#eef2ea;box-shadow:none}
+:root[data-tema="claro"] .kcol.sobre{background:var(--primary-soft);border-color:var(--primary);border-top-color:var(--etapa)}
