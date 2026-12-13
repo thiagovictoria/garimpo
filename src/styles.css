@@ -852,3 +852,11 @@ body:has(.login){background:transparent}
 .cena-garimpo .cg-bicho.anda{transform-box:fill-box;transform-origin:center;animation:passeio 46s ease-in-out infinite}
 @keyframes passeio{0%,12%{transform:translateX(0) scaleX(1)}42%{transform:translateX(var(--anda)) scaleX(1)}46%,58%{transform:translateX(var(--anda)) scaleX(-1)}88%{transform:translateX(0) scaleX(-1)}92%,100%{transform:translateX(0) scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.cena-garimpo .cg-cabeca,.cena-garimpo .cg-rabo,.cena-garimpo .cg-bicho{animation:none!important}}
+/* sol mais discreto: menos halo, raios bem leves, pulso suave */
+.ceu .sol{box-shadow:0 0 22px 6px rgba(255,236,180,.16)}
+.ceu .sol::before{inset:-35%;background:radial-gradient(circle,rgba(255,240,190,.28) 0 25%,rgba(255,226,150,.08) 45%,rgba(255,220,140,0) 70%);animation-name:coroa-leve}
+.ceu .sol::after{opacity:.12;inset:-90%}
+.ceu .sol.alto{background:radial-gradient(circle at 45% 42%,#fff6dc 0 30%,#ffe7a6 55%,#f5d27a 70%,rgba(245,210,122,0) 72%);opacity:.9}
+.ceu .sol.poente{box-shadow:0 0 30px 8px rgba(255,140,70,.18)}
+.ceu .sol.poente::before{background:radial-gradient(circle,rgba(255,170,90,.3) 0 24%,rgba(255,130,70,.1) 44%,rgba(255,120,60,0) 72%)}
+@keyframes coroa-leve{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.06);opacity:.95}}
