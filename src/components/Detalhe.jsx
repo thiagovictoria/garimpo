@@ -90,6 +90,27 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
 
   const fecharRep = () => { setRepAberto(false); setRepBusca(""); };
 
+  // Caixa aberta (Corrigir link / Juntar repetida): a tela fica parada. No celular, arrastar o dedo
+  // so rola a lista de vagas parecidas, por dentro da caixa; em qualquer outro ponto nada se mexe
+  // (nem a pagina, nem o detalhe, nem o "arrasto" do Safari com o teclado aberto).
+  useEffect(() => {
+    if (!editLink && !repAberto) return;
+    let y0 = 0;
+    const inicio = (e) => { y0 = e.touches[0].clientY; };
+    const mover = (e) => {
+      const lista = e.target.closest?.(".sobre-lista");
+      if (lista && lista.scrollHeight > lista.clientHeight) {
+        const dy = e.touches[0].clientY - y0;
+        const noTopo = lista.scrollTop <= 0, noFim = lista.scrollTop + lista.clientHeight >= lista.scrollHeight - 1;
+        if (!((noTopo && dy > 0) || (noFim && dy < 0))) return;   // rolando por dentro: deixa
+      }
+      e.preventDefault();
+    };
+    document.addEventListener("touchstart", inicio, { passive: true });
+    document.addEventListener("touchmove", mover, { passive: false });
+    return () => { document.removeEventListener("touchstart", inicio); document.removeEventListener("touchmove", mover); };
+  }, [editLink, repAberto]);
+
   return (
     <dialog ref={dlg} aria-labelledby="dTitle" onClose={onFechar} className={editLink || repAberto ? "travado" : undefined}
       onCancel={(e) => { if (editLink || repAberto) { e.preventDefault(); setEditLink(false); fecharRep(); } }}
