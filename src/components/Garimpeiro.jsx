@@ -30,7 +30,7 @@ function Bicho({ tipo, x, y, s, virada, anda, atraso, cor, cabeca, dur }) {
       <path d="M7 -19 Q10 -27 14 -31 L18 -29 Q14 -24 12.5 -15Z" />
       <path d="M14 -31 Q16 -34 18 -33 L23 -26.5 Q23.5 -24.5 21.6 -24.6 L17.5 -27Z" />
       <path d="M15 -32.5 l.6 -2.6 l1.2 2.2Z" />
-      <path d="M8 -20 Q11 -28 14.6 -31" fill="none" stroke={cor === "#e2ddd0" ? "#8f8c86" : "#141110"} strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M8 -20 Q11 -28 14.6 -31" fill="none" stroke={cor} strokeWidth="1.8" strokeLinecap="round" />
     </g>
   </>);
   else if (tipo === "cachorro") desenho = (<>
@@ -73,13 +73,16 @@ function sortearPasto() {
     const tipo = r < .35 ? "vaca" : r < .65 ? "boi" : r < .9 ? "cavalo" : "cachorro";
     const paleta = tipo === "cavalo" ? CORES.cavalo : tipo === "cachorro" ? CORES.cachorro : CORES.gado;
     const cor = sorteia(paleta);
-    const cabeca = tipo !== "cachorro" && Math.random() < .2 ? sorteia(paleta) : null;   // as vezes a cabeca e de outra cor (mesclado)
+    const cabeca = null;   // cor unica, sem mesclar
     const anda = Math.random() < .75 ? (Math.random() < .5 ? -1 : 1) * (34 + Math.random() * 40) : 0;
-    return { tipo, x, y, s: tipo === "cachorro" ? s * .95 : s, cor, cabeca, anda, dur: 30 + Math.random() * 30, virada: anda ? anda < 0 : Math.random() < .5, atraso: -Math.random() * 6, id: i };
+    const dur = 30 + Math.random() * 30;
+    // cada um em seu tempo: comeca num ponto qualquer do proprio percurso
+    return { tipo, x, y, s: tipo === "cachorro" ? s * .95 : s, cor, cabeca, anda, dur, virada: anda ? anda < 0 : Math.random() < .5, atraso: -Math.random() * dur, id: i };
   });
   if (!lista.some((b) => b.tipo === "cachorro") && Math.random() < .5) {   // as vezes um cachorro acompanha o gado
     const [x, y, s] = LUGARES.find(([lx]) => !lugares.some(([ux]) => ux === lx)) || LUGARES[0];
-    lista.push({ tipo: "cachorro", x, y, s: s * .95, cor: sorteia(CORES.cachorro), anda: 60, dur: 16, virada: false, atraso: -Math.random() * 6, id: 99 });
+    const a = Math.random() < .5 ? 60 : -60;
+    lista.push({ tipo: "cachorro", x, y, s: s * .95, cor: sorteia(CORES.cachorro), anda: a, virada: a < 0, dur: 16, atraso: -Math.random() * 16, id: 99 });
   }
   return lista;
 }
