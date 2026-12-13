@@ -64,11 +64,14 @@ const LUGARES = [[160, 251, .62], [200, 253, .66], [240, 254, .64], [290, 256, .
 const PASTO = [["cavalo", "#1c1714"], ["boi", "#1f1a17"], ["cavalo", "#6b4528"], ["boi", "#5e3d24"]];
 function sortearPasto() {
   const lugares = [...LUGARES].sort(() => Math.random() - .5);
+  // cada par (preto / marrom) anda em sentidos contrarios: um sorteia o lado, o outro vai para o oposto
+  const lado = [Math.random() < .5 ? -1 : 1, Math.random() < .5 ? -1 : 1];
   return PASTO.map(([tipo, cor], i) => {
     const [x, y, s] = lugares[i];
-    const anda = Math.random() < .75 ? (Math.random() < .5 ? -1 : 1) * (34 + Math.random() * 40) : 0;
+    const sentido = i % 2 === 0 ? lado[i >> 1] : -lado[i >> 1];
+    const anda = sentido * (34 + Math.random() * 40);
     const dur = 30 + Math.random() * 30;
-    return { tipo, x, y, s, cor, cabeca: null, anda, dur, virada: anda ? anda < 0 : Math.random() < .5, atraso: -Math.random() * dur, id: i };
+    return { tipo, x, y, s, cor, cabeca: null, anda, dur, virada: anda < 0, atraso: -Math.random() * dur, id: i };
   });
 }
 
