@@ -17,8 +17,8 @@
 :root[data-tema="claro"]{color-scheme:light}
 :root{
   /* claro "Salvia": fundo areia da tela de entrada + cartoes verde-acinzentados */
-  --bg:light-dark(#f5f1e8,#0c1411);--surface:light-dark(#e9ebe2,#131d19);--surface-2:light-dark(#dfe3d7,#1a2722);
-  --line:light-dark(#d6dccd,#24332d);--ink:light-dark(#18241f,#ece7dc);--mute:light-dark(#56635c,#a3aca5);--faint:light-dark(#8a958e,#6e7a73);
+  --bg:light-dark(#e3e8df,#0c1411);--surface:light-dark(#f6f8f3,#131d19);--surface-2:light-dark(#eaefe5,#1a2722);
+  --line:light-dark(#c9d3c2,#24332d);--ink:light-dark(#18241f,#ece7dc);--mute:light-dark(#56635c,#a3aca5);--faint:light-dark(#8a958e,#6e7a73);
   --mata:#0f2e26;--mata-2:#163d33;--areia:#f3ecdc;
   --primary:light-dark(#1f5c4c,#5bb79d);--primary-hover:light-dark(#174a3d,#77c9b1);--primary-ink:light-dark(#ffffff,#0c1411);
   --primary-text:light-dark(#1f5c4c,#7fd0b8);--primary-soft:light-dark(#e2efe9,#173a31);
@@ -26,9 +26,9 @@
   --bar:light-dark(#2f6b5a,#5fae96);
   --s1:light-dark(#2e8a6c,#1a9a77);--s2:light-dark(#d1a23a,#c98500);--s3:light-dark(#5a8fc9,#3987e5);--s4:light-dark(#d06a5a,#e0604c);--s5:light-dark(#8a72c9,#9a80e0);
   --alert-ink:light-dark(#b3402f,#ff8f7d);--alert-soft:light-dark(#f8ebe8,#2c1a18);
-  --grid:light-dark(#dfe3d7,#1a2722);
+  --grid:light-dark(#dde5d6,#1a2722);
   --ia:light-dark(#8250DF,#A78BFA);--ia-soft:light-dark(#f1ecfe,#221d33);
-  --shadow:light-dark(0 1px 3px rgba(15,46,38,.08),0 1px 2px rgba(0,0,0,.2))}
+  --shadow:0 1px 2px rgba(0,0,0,.2)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:140px}
 /* Telas grandes (monitor 27" etc.): amplia o painel inteiro, como um zoom automatico.
@@ -699,3 +699,4 @@ body:has(.login){background:transparent}
   .filtros-mais .folha{width:min(440px,100%);border:1px solid var(--faint);border-radius:16px;padding:18px 18px 20px;max-height:min(calc(100dvh - 32px),620px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
   .folha-topo::before{display:none}
 }
+:root[data-tema="claro"]{--shadow:0 1px 2px rgba(15,46,38,.10),0 4px 14px rgba(15,46,38,.06)}
