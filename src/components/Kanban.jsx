@@ -27,7 +27,7 @@ export default function Kanban({ itens, onMudar, onAbrir }) {
   return (
     <div className="kanban" role="list" aria-label="Candidaturas por etapa">
       {ETAPAS_KANBAN.map((c) => (
-        <section key={c} role="listitem" className={"kcol" + (sobre === c ? " sobre" : "")}
+        <section key={c} role="listitem" className={"kcol" + (sobre === c ? " sobre" : "")} style={{ "--etapa": COR_ETAPA[c] }}
           onDragOver={(e) => { if (arrastando) { e.preventDefault(); setSobre(c); } }}
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setSobre(null); }}
           onDrop={(e) => { e.preventDefault(); soltar(c); }}>
