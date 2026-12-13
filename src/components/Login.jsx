@@ -55,7 +55,9 @@ export default function Login() {
           <p>Encontre as vagas que <b>combinam com você</b>.</p>
         </div>
         <Garimpeiro />
+        <div className="reflexo" aria-hidden="true"><i /><i /><i /><i /></div>
         <Vento estacao={estacao} />
+        <div className="grao" aria-hidden="true" />
       </section>
       <section className="login-form">
         <form onSubmit={entrar}>
