@@ -9,9 +9,9 @@ import { useEffect, useState } from "react";
 // a cor de cada um (cor unica, como na vida real vista de longe) e quem anda. Pastam baixando a cabeca.
 // Cada bicho e desenhado com os pes em (0,0), virado para a direita.
 const CORES = {
-  gado: ["#efeadf", "#a9a69f", "#26201c", "#3b2a20", "#d8ceb8", "#5c5650"],
-  cavalo: ["#1f1a17", "#e2ddd0", "#8f8c86", "#3a2618", "#2d2420"],
-  cachorro: ["#1f1a17", "#ece6d8", "#3a2a1f", "#8a857d"],
+  gado: ["#8e8b85", "#a9a69f", "#26201c", "#3b2a20", "#77736d", "#5c5650"],
+  cavalo: ["#1f1a17", "#7d7a75", "#8f8c86", "#3a2618", "#2d2420"],
+  cachorro: ["#1f1a17", "#6f6b66", "#3a2a1f", "#8a857d"],
 };
 const sorteia = (l) => l[Math.floor(Math.random() * l.length)];
 
