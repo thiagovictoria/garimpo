@@ -688,9 +688,4 @@ body:has(.login){background:transparent}
   .filtros-mais{overscroll-behavior:contain;touch-action:auto}
   .filtros-mais .folha{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 }
-/* celular: digitando (teclado aberto), a cena some e fica so o formulario */
-@media(max-width:640px){
-  .login.teclado .login-art{display:none}
-  .login.teclado .login-form{align-items:flex-start;padding-top:18px}
-}
 @media(max-width:640px){.cena-garimpo .cg-heroi{transform:translateX(62px)}}

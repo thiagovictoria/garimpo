@@ -34,12 +34,8 @@ export default function Login() {
     return () => { if (m && cor) { m.setAttribute("content", cor); document.head.appendChild(m); } };
   }, []);
 
-  // Celular: enquanto se digita (teclado aberto), a cena some e fica so o formulario; volta ao sair do campo.
-  // So muda a classe; a pagina continua rolando normalmente (inclusive puxar para atualizar).
-  const [digitando, setDigitando] = useState(false);
-
   return (
-    <div className={"login" + (digitando ? " teclado" : "")}>
+    <div className="login">
       <section className={"login-art" + (periodo ? " p-" + periodo : "")}>
         <Ceu periodo={periodo} />
         <div>
@@ -50,8 +46,7 @@ export default function Login() {
         <Garimpeiro />
       </section>
       <section className="login-form">
-        <form onSubmit={entrar} onFocus={(e) => e.target.matches("input") && setDigitando(true)}
-          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setDigitando(false)}>
+        <form onSubmit={entrar}>
           <h2>Entrar</h2>
           <label>
             E-mail
