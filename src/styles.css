@@ -172,7 +172,7 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .plat-sel select{min-height:34px;padding:2px 30px 2px 12px;font-size:calc(14px * var(--fs));border-radius:99px;background-color:#123a30;color:#f1f5f2;border:1px solid #2b5a4c}
 .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:0 14px;min-height:36px;font-size:calc(14px * var(--fs));font-weight:500;color:var(--ink)}
 .chip{transition:background .15s,border-color .15s,color .15s}
-.chip:not([aria-pressed=true]):hover{background:var(--surface-2);border-color:var(--primary);color:var(--primary-text)}
+
 .chip .n{font-weight:600;font-size:calc(12px * var(--fs));padding:0 7px;border-radius:99px;background:var(--surface-2);color:var(--mute)}
 .chip[aria-pressed=true]{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-text)}
 .chip[aria-pressed=true] .n{background:var(--primary);color:var(--primary-ink)}
@@ -707,3 +707,12 @@ body:has(.login){background:transparent}
 /* contagem de cada coluna: pilula na cor da etapa, numero sempre em branco (o dourado da Entrevista
    fica um tom mais escuro na pilula para o branco continuar legivel) */
 .khead b{background:var(--etapa-n,var(--etapa));color:#fff;font-weight:700;min-width:26px;text-align:center}
+/* filtros (situacoes, busca, listas): o mesmo retorno nos dois temas.
+   Computador: passar o mouse acende a borda e tinge o fundo de verde. Celular: o toque da o mesmo retorno. */
+.chip,.filtros input,.filtros select,.filtros-btn{transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+@media (hover:hover){
+  .chip:not([aria-pressed=true]):hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-text)}
+  .filtros select:hover,.filtros input:hover,.filtros-btn:hover{border-color:var(--primary);background-color:var(--primary-soft)}
+}
+.chip:not([aria-pressed=true]):active,.filtros select:active,.filtros-btn:active{background-color:var(--primary-soft);border-color:var(--primary)}
+.filtros select:focus-visible,.filtros input:focus-visible{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
