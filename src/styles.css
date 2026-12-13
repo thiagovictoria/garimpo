@@ -733,7 +733,7 @@ body:has(.login){background:transparent}
 .cena-garimpo .cg-correnteza{animation:none}
 .cena-garimpo .cg-onda{animation:onda linear infinite}
 @keyframes onda{0%{transform:translateX(-40px);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translateX(70px);opacity:0}}
-.cena-garimpo .cg-espelho{animation:espelho 7s ease-in-out infinite}
+.cena-garimpo .cg-espelho{animation:none}
 @keyframes espelho{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}
 @media (prefers-reduced-motion:reduce){.cena-garimpo .cg-arvore,.cena-garimpo .cg-copa,.cena-garimpo .cg-onda,.cena-garimpo .cg-espelho,.ceu .bando,.ceu .ave,.ceu .nuvem{animation:none!important}.ceu .nuvem{opacity:.8;left:70%}}
 @media(max-width:640px){.ceu .nuvem{width:70px;height:24px}@keyframes vento{0%{left:62%;opacity:0}15%{opacity:1}80%{opacity:1}100%{left:104%;opacity:0}}}
@@ -814,3 +814,24 @@ body:has(.login){background:transparent}
 .e-outono.p-entardecer{--arv-meio:#5a3020;--arv:#3a1f16}
 .e-inverno.p-dia{--serra-a:#a9bdb6;--serra-b:#94aba3;--arv-longe:#7d9890}
 .e-primavera.p-dia{--arv-longe:#6a9a7f}
+
+/* aneis na agua em volta das pernas: abrem e somem */
+.cena-garimpo .cg-anel{transform-box:fill-box;transform-origin:center;opacity:0;animation:anel 3.9s ease-out infinite}
+@keyframes anel{0%{transform:scale(.55);opacity:.55;stroke-width:1.6}100%{transform:scale(1.9);opacity:0;stroke-width:.4}}
+/* sol realista: nucleo quente, coroa que pulsa e raios suaves girando bem devagar */
+.ceu .sol{isolation:isolate}
+.ceu .sol::before{content:"";position:absolute;inset:-60%;border-radius:50%;z-index:-1;
+  background:radial-gradient(circle,rgba(255,240,190,.55) 0 22%,rgba(255,226,150,.22) 38%,rgba(255,220,140,0) 70%);animation:coroa 4.5s ease-in-out infinite}
+.ceu .sol::after{content:"";position:absolute;inset:-140%;border-radius:50%;z-index:-2;opacity:.35;
+  background:repeating-conic-gradient(from 0deg,rgba(255,240,200,.35) 0 4deg,rgba(255,240,200,0) 4deg 18deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:raios 90s linear infinite}
+.ceu .sol.alto{background:radial-gradient(circle at 45% 42%,#fffdf2 0 30%,#ffeeb0 52%,#ffd970 70%,rgba(255,217,112,0) 72%)}
+.ceu .sol.nascendo,.ceu .sol.poente{background:radial-gradient(circle at 50% 46%,#fff1c8 0 24%,#ffc070 48%,#ff9a4a 66%,rgba(255,154,74,0) 70%)}
+.ceu .sol.poente::before{background:radial-gradient(circle,rgba(255,170,90,.6) 0 22%,rgba(255,130,70,.25) 40%,rgba(255,120,60,0) 72%)}
+@keyframes coroa{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
+@keyframes raios{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cena-garimpo .cg-anel,.ceu .sol::before,.ceu .sol::after{animation:none!important}}
+.cena-garimpo .cg-luz{fill:#fff4d6;opacity:.1;mix-blend-mode:soft-light}
+.p-dia .cena-garimpo .cg-luz{opacity:.16}.p-entardecer .cena-garimpo .cg-luz{fill:#ffb070;opacity:.18}.p-noite .cena-garimpo .cg-luz,.p-madrugada .cena-garimpo .cg-luz{opacity:.05}
+.cena-garimpo .cg-sombra{fill:#000;opacity:.18}
+@media(max-width:640px){.ceu .sol.poente,.ceu .sol.nascendo{width:72px;top:78%}}
