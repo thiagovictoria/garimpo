@@ -1121,3 +1121,13 @@ body:has(.login){background:transparent}
 .notas-resumo .sep{background:color-mix(in srgb,var(--mute) 45%,transparent)}
 :root[data-tema="claro"] .notas-resumo li{background:var(--surface-2)}
 :root[data-tema="claro"] .notas-resumo .sep{background:color-mix(in srgb,var(--mute) 70%,transparent)}
+
+/* ---- alinhamento fino das colunas de numeros (rosca, De onde vem, barras) ---- */
+/* 1) o percentual (12px) senta na mesma linha de base do numero (14px) */
+.rosca-leg small,.origem small,.hbars.pct .hb>small{position:relative;top:calc(1.45px * var(--fs))}
+.notas-resumo small{position:relative;top:calc(1.2px * var(--fs))}
+/* 2) a legenda da rosca usa as mesmas colunas e o mesmo respiro lateral de "De onde vem" */
+.rosca.lado .rosca-leg li{grid-template-columns:10px minmax(0,1fr) 2.2em 3em;gap:10px;margin:0 -8px 0 0;padding:4px 8px 4px 6px}
+.rosca.lado .rosca-leg b{text-align:right}
+/* 3) titulos dos paineis da pilha alinhados com os dos vizinhos */
+@media(min-width:761px){.pilha .panel{padding:18px 20px}}
