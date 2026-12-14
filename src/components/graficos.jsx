@@ -46,7 +46,7 @@ export function Legenda({ series }) {
  * categorias: [{rotulo, dica, valores: {serie: n}}]; series: [{k, nome, cor}]
  */
 // altura omitida: o grafico ocupa o espaco que sobrar no cartao (classe .fig.auto)
-export function Colunas({ categorias, series, altura, unidade = "vagas", selecionado = null, onSelecionar, media = false }) {
+export function Colunas({ categorias, series, altura, unidade = "vagas", selecionado = null, onSelecionar, media = false, fraca = null }) {
   const [ref, W, Hmedida] = useTamanho();
   const [foco, setFoco] = useState(null);
   const temGrupo = categorias.some((c) => c.grupo);
@@ -54,6 +54,7 @@ export function Colunas({ categorias, series, altura, unidade = "vagas", selecio
   const n = categorias.length;
   const totais = categorias.map((c) => series.reduce((s, x) => s + (c.valores[x.k] || 0), 0));
   const max = teto(Math.max(1, ...totais));
+  const somaTotal = totais.reduce((t, v) => t + v, 0);
   const ih = H - base - topo;
   // com a linha de mediana, reserva uma faixa a direita so para o rotulo (nunca fica sobre as colunas)
   const dir = media ? 62 : 0;
@@ -100,9 +101,10 @@ export function Colunas({ categorias, series, altura, unidade = "vagas", selecio
                   acum += v;
                   const ultimo = j === vis.length - 1;
                   const h = Math.max(0, y0 - y1 - (j > 0 ? 2 : 0)); // 2px de respiro entre segmentos
+                  const fo = fraca && fraca(i) ? 0.38 : 1;
                   return ultimo
-                    ? <path key={s.k} d={colunaPath(x, y1, larg, h, 4)} fill={s.cor} />
-                    : <rect key={s.k} x={x} y={y1} width={larg} height={h} fill={s.cor} />;
+                    ? <path key={s.k} d={colunaPath(x, y1, larg, h, 4)} fill={s.cor} fillOpacity={fo} />
+                    : <rect key={s.k} x={x} y={y1} width={larg} height={h} fill={s.cor} fillOpacity={fo} />;
                 })}
                 {totais[i] > 0 && banda >= 16 && <text className="cap" x={cx} y={y(totais[i]) - 6} textAnchor="middle">{totais[i]}</text>}
                 {i % passoRotulo === 0 && <text x={cx} y={temGrupo ? H - 24 : H - 6} textAnchor="middle">{c.rotulo}</text>}
@@ -141,27 +143,33 @@ export function Colunas({ categorias, series, altura, unidade = "vagas", selecio
             ? series.map((s) => (
                 <span key={s.k}><i style={{ background: s.cor }} />{s.nome}: {categorias[foco].valores[s.k] || 0}</span>
               )).concat(<span key="t">Total: {totais[foco]}</span>)
-            : <span>{totais[foco]} {unidade}</span>}
+            : <span>{totais[foco]} {unidade} · {somaTotal ? Math.round((totais[foco] / somaTotal) * 100) : 0}%</span>}
         </div>
       )}
     </div>
   );
 }
 
-/** Barras horizontais simples (HTML). itens: [{rotulo, valor, dica?}] */
-export function Barras({ itens, cor = "var(--bar)", preencher = false, selecionado = null, onSelecionar }) {
+/** Barras horizontais simples (HTML). itens: [{rotulo, valor, dica?}]
+ *  pct: mostra o percentual do total em destaque a direita e a contagem como legenda do rotulo;
+ *  ao passar o mouse aparece a dica "N vagas · X% do total de T". */
+export function Barras({ itens, cor = "var(--bar)", preencher = false, selecionado = null, onSelecionar, pct = false }) {
   const max = Math.max(1, ...itens.map((i) => i.valor));
+  const total = itens.reduce((t, i) => t + i.valor, 0);
+  const fmtPct = (v) => (total ? Math.round((v / total) * 100) : 0) + "%";
   return (
-    <div className={"hbars" + (preencher ? " fill" : "")}>
+    <div className={"hbars" + (preencher ? " fill" : "") + (pct ? " pct" : "")}>
       {itens.map((i) => {
         const apagada = selecionado !== null && selecionado !== i.rotulo;
+        const dica = pct ? `${i.valor} vagas · ${fmtPct(i.valor)} do total de ${total}` : (i.dica || `${i.rotulo}: ${i.valor}`);
         return (
           <button type="button" className={"hb" + (selecionado === i.rotulo ? " on" : "")} key={i.rotulo}
-            title={i.dica || `${i.rotulo}: ${i.valor}`} disabled={!onSelecionar || i.soLeitura}
+            title={pct ? undefined : dica} aria-label={`${i.rotulo}: ${dica}`} disabled={!onSelecionar || i.soLeitura}
             style={{ opacity: apagada ? 0.4 : 1 }} onClick={() => onSelecionar && !i.soLeitura && onSelecionar(i.rotulo)}>
-            <span>{i.rotulo}</span>
+            {pct ? <span className="hb-rot">{i.rotulo}<small>{i.valor} {i.valor === 1 ? "vaga" : "vagas"}</small></span> : <span>{i.rotulo}</span>}
             <div className="tr"><i style={{ width: (i.valor / max) * 100 + "%", background: cor, opacity: i.valor ? 1 : 0.25 }} /></div>
-            <b>{i.valor}</b>
+            <b>{pct ? fmtPct(i.valor) : i.valor}</b>
+            {pct && <em className="hb-tip" role="tooltip"><strong>{i.valor} {i.valor === 1 ? "vaga" : "vagas"} · {fmtPct(i.valor)}</strong>do total de {total}</em>}
           </button>
         );
       })}

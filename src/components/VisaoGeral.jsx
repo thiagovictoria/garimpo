@@ -82,6 +82,9 @@ export default function VisaoGeral({ itens, periodo, todasOrigens = itens, plat 
     valores: { n: 0 },
   }));
   filtrar("nota").forEach((it) => { const f = faixaNota(it.vaga.nota_match); if (f !== null) faixas[f].valores.n++; });
+  const totalNotas = faixas.reduce((t, f) => t + f.valores.n, 0);
+  const nBoas = faixas.slice(6).reduce((t, f) => t + f.valores.n, 0);
+  const pctBoas = totalNotas ? Math.round((nBoas / totalNotas) * 100) : 0;
 
   // --- melhores para avaliar ---
   // todas as vagas para avaliar com nota 60 ou mais (a lista rola por dentro do quadro)
@@ -161,8 +164,12 @@ export default function VisaoGeral({ itens, periodo, todasOrigens = itens, plat 
 
           <section className="panel w4 l2">
             <h3>Distribuição das notas</h3>
+            <div className="notas-resumo">
+              <div className="boas"><b>{pctBoas}%</b><small>nota 60 ou mais · {nBoas} {nBoas === 1 ? "vaga" : "vagas"}</small></div>
+              <div><b>{totalNotas ? 100 - pctBoas : 0}%</b><small>abaixo de 60 · {totalNotas - nBoas} {totalNotas - nBoas === 1 ? "vaga" : "vagas"}</small></div>
+            </div>
             <Colunas categorias={faixas} series={[{ k: "n", nome: "Vagas", cor: "var(--bar)" }]}
-              selecionado={sel.nota} onSelecionar={alternar("nota")} />
+              selecionado={sel.nota} onSelecionar={alternar("nota")} fraca={(i) => i < 6} />
           </section>
 
           <section className="panel w4 l2">
@@ -175,11 +182,11 @@ export default function VisaoGeral({ itens, periodo, todasOrigens = itens, plat 
           <div className="pilha">
             <section className="panel">
               <h3>Modelo de trabalho</h3>
-              <Barras itens={modelos} preencher selecionado={sel.modelo} onSelecionar={alternar("modelo")} />
+              <Barras itens={modelos} pct preencher selecionado={sel.modelo} onSelecionar={alternar("modelo")} />
             </section>
             <section className="panel">
               <h3>Localidades</h3>
-              <Barras itens={localidades} preencher selecionado={sel.local} onSelecionar={alternar("local")} />
+              <Barras itens={localidades} pct preencher selecionado={sel.local} onSelecionar={alternar("local")} />
             </section>
           </div>
         </div>
