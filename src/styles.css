@@ -1111,3 +1111,8 @@ body:has(.login){background:transparent}
 .foot{font-size:calc(11.5px * var(--fs))}
 .box p{font-size:calc(14px * var(--fs))}
 .dacoes .btn{font-size:calc(13px * var(--fs));font-weight:600}
+/* resumo das notas: cada item vira uma pilula, com um filete separando a legenda (cor + faixa) do resultado */
+.notas-resumo{gap:8px 10px}
+.notas-resumo li{background:var(--surface-2);border-radius:99px;padding:4px 12px 4px 10px;gap:8px}
+.notas-resumo .sep{display:block;width:1px;height:14px;background:var(--line);margin:0 2px}
+.notas-resumo b{margin-left:0}

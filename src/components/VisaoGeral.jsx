@@ -165,8 +165,8 @@ export default function VisaoGeral({ itens, periodo, todasOrigens = itens, plat 
           <section className="panel w4 l2">
             <h3>Distribuição das notas</h3>
             <ul className="notas-resumo">
-              <li title="Nota 60 ou mais"><i className="forte" /><span>≥ 60</span><b>{nBoas}</b><small>{pctBoas}%</small></li>
-              <li title="Nota abaixo de 60"><i className="fraca" /><span>&lt; 60</span><b>{totalNotas - nBoas}</b><small>{totalNotas ? 100 - pctBoas : 0}%</small></li>
+              <li title="Nota 60 ou mais"><i className="forte" /><span>≥ 60</span><em className="sep" aria-hidden="true" /><b>{nBoas}</b><small>{pctBoas}%</small></li>
+              <li title="Nota abaixo de 60"><i className="fraca" /><span>&lt; 60</span><em className="sep" aria-hidden="true" /><b>{totalNotas - nBoas}</b><small>{totalNotas ? 100 - pctBoas : 0}%</small></li>
             </ul>
             <Colunas categorias={faixas} series={[{ k: "n", nome: "Vagas", cor: "var(--bar)" }]}
               selecionado={sel.nota} onSelecionar={alternar("nota")} fraca={(i) => i < 6} />
