@@ -166,9 +166,10 @@ export function Barras({ itens, cor = "var(--bar)", preencher = false, seleciona
           <button type="button" className={"hb" + (selecionado === i.rotulo ? " on" : "")} key={i.rotulo}
             title={pct ? undefined : dica} aria-label={`${i.rotulo}: ${dica}`} disabled={!onSelecionar || i.soLeitura}
             style={{ opacity: apagada ? 0.4 : 1 }} onClick={() => onSelecionar && !i.soLeitura && onSelecionar(i.rotulo)}>
-            {pct ? <span className="hb-rot">{i.rotulo}<small>{i.valor} {i.valor === 1 ? "vaga" : "vagas"}</small></span> : <span>{i.rotulo}</span>}
+            <span>{i.rotulo}</span>
             <div className="tr"><i style={{ width: (i.valor / max) * 100 + "%", background: cor, opacity: i.valor ? 1 : 0.25 }} /></div>
             <b>{pct ? fmtPct(i.valor) : i.valor}</b>
+            {pct && <small>{i.valor}</small>}
             {pct && <em className="hb-tip" role="tooltip"><strong>{i.valor} {i.valor === 1 ? "vaga" : "vagas"} · {fmtPct(i.valor)}</strong>do total de {total}</em>}
           </button>
         );
