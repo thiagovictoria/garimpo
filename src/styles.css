@@ -1101,3 +1101,13 @@ body:has(.login){background:transparent}
 .hbars.pct .hb:first-child .hb-tip{bottom:auto;top:calc(100% + 4px)}
 /* o resumo das notas segue a legenda de "Vagas encontradas por dia" (13px, rotulo em cinza) */
 .notas-resumo li{font-size:calc(13px * var(--fs));color:var(--mute)}.notas-resumo b{color:var(--ink)}
+/* ===== escala tipografica unica do garimpo =====
+   titulo de detalhe 22 Manrope · titulo de quadro 16 Manrope · cabecalho de coluna 14 Manrope
+   titulo de item 16 (lista) / 14 (cartao compacto) Inter 600 · corpo 14 · subtitulo de item 13 cinza
+   rotulo/legenda 13 cinza · secundario e pilulas 12 · rodape 11,5 cinza · botoes 14 (compactos 13) */
+.co{font-size:calc(13px * var(--fs))}
+.pill,.row .pill{font-size:calc(12px * var(--fs))}
+.kcard small{font-size:calc(13px * var(--fs))}
+.foot{font-size:calc(11.5px * var(--fs))}
+.box p{font-size:calc(14px * var(--fs))}
+.dacoes .btn{font-size:calc(13px * var(--fs));font-weight:600}
