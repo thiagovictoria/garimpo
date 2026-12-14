@@ -1116,3 +1116,8 @@ body:has(.login){background:transparent}
 .notas-resumo li{background:var(--surface-2);border-radius:99px;padding:4px 12px 4px 10px;gap:8px}
 .notas-resumo .sep{display:block;width:1px;height:14px;background:var(--line);margin:0 2px}
 .notas-resumo b{margin-left:0}
+/* pilulas do resumo: um pouco mais visiveis no escuro; filete mais marcado no claro */
+.notas-resumo li{background:color-mix(in srgb,var(--surface-2) 93%,#ffffff 7%)}
+.notas-resumo .sep{background:color-mix(in srgb,var(--mute) 45%,transparent)}
+:root[data-tema="claro"] .notas-resumo li{background:var(--surface-2)}
+:root[data-tema="claro"] .notas-resumo .sep{background:color-mix(in srgb,var(--mute) 70%,transparent)}
