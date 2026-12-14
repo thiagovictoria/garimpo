@@ -194,8 +194,9 @@ textarea{min-height:96px;resize:vertical;width:100%}
 .espera .orbita{animation:orbita 1.8s linear infinite}
 @keyframes orbita{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
 .espera .robo{color:var(--ia)}
-.espera .robo svg{width:42%;height:42%;animation:robo 2s ease-in-out infinite}
-@keyframes robo{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.espera .robo svg{position:static;inset:auto;width:44%;height:44%;transform-origin:50% 90%;animation:robo 2.4s ease-in-out infinite}
+/* o robo fica no centro do anel, balancando de leve e dando pulinhos, enquanto o arco roxo gira em volta */
+@keyframes robo{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-6%) rotate(-8deg)}40%{transform:translateY(0) rotate(0)}60%{transform:translateY(-6%) rotate(8deg)}80%{transform:translateY(0) rotate(0)}}
 .ia-tip{display:none;position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);z-index:20;
   align-items:center;gap:6px;white-space:nowrap;font:500 calc(12px * var(--fs))/1.3 Inter,sans-serif;padding:5px 10px;border-radius:8px;
   color:var(--ia);background:var(--ia-soft);border:1px solid var(--ia)}
