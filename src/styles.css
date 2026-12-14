@@ -1056,3 +1056,21 @@ body:has(.login){background:transparent}
 .e-primavera .cena-garimpo .mangueira .cg-frutas .f-manga{fill:#6f8f34;transform:scale(.72)}
 .cena-garimpo .cg-frutas ellipse{transform-box:fill-box;transform-origin:center}
 .login-art.e-primavera .cena-garimpo .mangueira .cg-frutas .f-manga{fill:#86a63f;transform:scale(.78)}
+/* ===== luar: a noite a lua ilumina o ambiente (crescente = mais fraco, cheia = mais forte) */
+.login-art{--luar:0}.login-art.p-noite{--luar:.65}.login-art.p-madrugada{--luar:1}
+.cena-garimpo .cg-luar{fill:none;stroke:url(#gLuar);stroke-width:1.3;stroke-linecap:round;opacity:calc(var(--luar) * .9);display:none}
+:is(.p-noite,.p-madrugada) .cena-garimpo .cg-luar{display:inline}
+/* claridade vinda do lado da lua sobre a paisagem */
+.login-art>.luar{display:none;position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 70% 85% at var(--sol-x,88%) 10%,rgba(170,195,225,calc(var(--luar) * .22)),rgba(170,195,225,calc(var(--luar) * .08)) 45%,transparent 75%)}
+.login-art:is(.p-noite,.p-madrugada)>.luar{display:block}
+/* halo maior em volta da lua */
+.p-noite .ceu .lua,.p-madrugada .ceu .lua{filter:drop-shadow(0 0 18px rgba(243,232,200,.45)) drop-shadow(0 0 60px rgba(200,215,240,.25))}
+.p-madrugada .ceu .lua.cheia{filter:drop-shadow(0 0 26px rgba(250,240,210,.6)) drop-shadow(0 0 90px rgba(200,215,240,.35))}
+/* contorno prateado do lado da lua (alto/direita) em arvores e no garimpeiro */
+:is(.p-noite,.p-madrugada) .cena-garimpo :is(.cg-copa,.palma,.arauc .cg-copa,.cg-nu){filter:drop-shadow(1.1px -1.1px 0 rgba(205,222,242,calc(var(--luar) * .32)))}
+:is(.p-noite,.p-madrugada) .cena-garimpo .cg-heroi{filter:brightness(.7) saturate(.75) hue-rotate(-8deg) drop-shadow(1.2px -1.2px 0 rgba(215,228,245,calc(var(--luar) * .5)))}
+:is(.p-noite,.p-madrugada) .cena-garimpo .cg-bicho{filter:drop-shadow(.8px -.8px 0 rgba(205,222,242,.4))}
+/* trilha de luz da lua na agua: mais longa e prateada */
+/* a noite, sem a faixa de reflexo na agua */
+.login-art:is(.p-noite,.p-madrugada)>.reflexo{display:none}

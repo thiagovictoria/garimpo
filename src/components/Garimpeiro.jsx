@@ -125,13 +125,16 @@ export default function Garimpeiro() {
         <g id="folha"><path d="M0 -3.2C1.8 -1.2 1.4 1.6 0 3.2C-1.4 1.6 -1.8 -1.2 0 -3.2Z" /><path d="M0 -2.6V2.8" fill="none" stroke="rgba(0,0,0,.28)" strokeWidth=".35" /></g>
         <g id="trombeta"><path d="M0 0C-.9 -1.2 -1.3 -2.6 -1.1 -3.6Q0 -4.4 1.1 -3.6C1.3 -2.6 .9 -1.2 0 0Z" /><ellipse cx="0" cy="-3.5" rx=".55" ry=".35" fill="rgba(120,60,0,.35)" /></g>
         <g id="flor"><ellipse cx="0" cy="-1.5" rx="1.1" ry="1.6" /><ellipse cx="0" cy="-1.5" rx="1.1" ry="1.6" transform="rotate(72)" /><ellipse cx="0" cy="-1.5" rx="1.1" ry="1.6" transform="rotate(144)" /><ellipse cx="0" cy="-1.5" rx="1.1" ry="1.6" transform="rotate(216)" /><ellipse cx="0" cy="-1.5" rx="1.1" ry="1.6" transform="rotate(288)" /><circle r=".75" fill="#f4cf55" /></g>
+        <linearGradient id="gLuar" gradientUnits="userSpaceOnUse" x1="260" y1="0" x2="800" y2="0"><stop offset="0" stopColor="#d6e4f2" stopOpacity="0" /><stop offset=".7" stopColor="#d6e4f2" stopOpacity=".55" /><stop offset="1" stopColor="#eef4fb" stopOpacity=".9" /></linearGradient>
       </defs>
       {/* serras ao longe: mais claras e com a cor do ceu (perspectiva atmosferica) */}
       <path className="cg-serra" d="M0 214 C60 196 110 188 170 200 S270 176 330 190 430 170 500 186 610 172 680 188 760 184 800 190 V262 H0Z" fill="url(#gSerra)" opacity=".75" />
+      <path className="cg-luar" d="M0 214 C60 196 110 188 170 200 S270 176 330 190 430 170 500 186 610 172 680 188 760 184 800 190" />
       <path className="cg-serra" d="M0 224 C90 206 150 214 230 206 S360 196 450 208 580 198 660 210 760 204 800 212 V262 H0Z" fill="url(#gSerra)" />
       <path d="M0 230 C120 190 220 205 320 220 S520 180 640 205 800 215 800 215 V400 H0Z" fill="url(#gMorro1)" />
       <path className="cg-neve-chao" d="M0 230 C120 190 220 205 320 220 S520 180 640 205 800 215 800 215 V400 H0Z" />
       <path className="cg-textura" d="M0 230 C120 190 220 205 320 220 S520 180 640 205 800 215 800 215 V400 H0Z" fill="#000" filter="url(#fTerra)" opacity=".18" />
+      <path className="cg-luar" d="M0 230 C120 190 220 205 320 220 S520 180 640 205 800 215 800 215" />
       {/* fileira de arvores pequenas na crista do morro (bem longe) */}
       <g className="cg-longe" style={{ fill: "var(--arv-longe)" }}>
         {[[18,226,5],[34,222,6],[200,214,5],[214,216,4],[290,218,6],[470,198,5],[486,196,6],[500,200,4],[596,196,5],[770,212,6],[786,214,4]].map(([x,y,r],i) => (
