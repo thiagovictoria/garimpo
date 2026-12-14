@@ -143,7 +143,7 @@ export function Colunas({ categorias, series, altura, unidade = "vagas", selecio
             ? series.map((s) => (
                 <span key={s.k}><i style={{ background: s.cor }} />{s.nome}: {categorias[foco].valores[s.k] || 0}</span>
               )).concat(<span key="t">Total: {totais[foco]}</span>)
-            : <span>{totais[foco]} {unidade} · {somaTotal ? Math.round((totais[foco] / somaTotal) * 100) : 0}%</span>}
+            : <span>{totais[foco]} de {somaTotal} {unidade} · {somaTotal ? Math.round((totais[foco] / somaTotal) * 100) : 0}%</span>}
         </div>
       )}
     </div>
@@ -161,7 +161,7 @@ export function Barras({ itens, cor = "var(--bar)", preencher = false, seleciona
     <div className={"hbars" + (preencher ? " fill" : "") + (pct ? " pct" : "")}>
       {itens.map((i) => {
         const apagada = selecionado !== null && selecionado !== i.rotulo;
-        const dica = pct ? `${i.valor} vagas · ${fmtPct(i.valor)} do total de ${total}` : (i.dica || `${i.rotulo}: ${i.valor}`);
+        const dica = pct ? `${i.valor} de ${total} vagas · ${fmtPct(i.valor)}` : (i.dica || `${i.rotulo}: ${i.valor}`);
         return (
           <button type="button" className={"hb" + (selecionado === i.rotulo ? " on" : "")} key={i.rotulo}
             title={pct ? undefined : dica} aria-label={`${i.rotulo}: ${dica}`} disabled={!onSelecionar || i.soLeitura}
@@ -170,7 +170,7 @@ export function Barras({ itens, cor = "var(--bar)", preencher = false, seleciona
             <div className="tr"><i style={{ width: (i.valor / max) * 100 + "%", background: cor, opacity: i.valor ? 1 : 0.25 }} /></div>
             <b>{i.valor}</b>
             {pct && <small>{fmtPct(i.valor)}</small>}
-            {pct && <em className="hb-tip" role="tooltip"><strong>{i.valor} {i.valor === 1 ? "vaga" : "vagas"} · {fmtPct(i.valor)}</strong>do total de {total}</em>}
+            {pct && <em className="hb-tip" role="tooltip"><strong>{i.rotulo}</strong>{i.valor} de {total} vagas · {fmtPct(i.valor)}</em>}
           </button>
         );
       })}
