@@ -1077,7 +1077,7 @@ body:has(.login){background:transparent}
 .login-art:is(.p-noite,.p-madrugada)>.reflexo{display:none}
 /* percentuais (opcao C + E), na mesma tipografia da legenda de "Vagas encontradas":
    percentual em negrito (14px) e a contagem em cinza pequeno, em colunas alinhadas */
-.hbars.pct button.hb,.hbars.pct .hb{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.6em 2.4em;position:relative}
+.hbars.pct button.hb,.hbars.pct .hb{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.6em 3.2em;position:relative}
 .hbars.pct .hb>small{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
 .hb-tip{display:none;position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);pointer-events:none;z-index:5;
   background:var(--ink);color:var(--bg);font-style:normal;font-size:calc(13px * var(--fs));padding:8px 10px;border-radius:8px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.2)}
@@ -1088,3 +1088,8 @@ body:has(.login){background:transparent}
 .notas-resumo i{width:12px;height:12px;border-radius:3px;background:var(--bar)}.notas-resumo i.fraca{opacity:.38}
 .notas-resumo b{font-variant-numeric:tabular-nums}
 .notas-resumo small{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+/* mesma escala de texto nos tres quadros: rotulos e numeros em 14px, percentuais em cinza ~11,7px */
+.rosca.lado .rosca-leg li,.origem{font-size:calc(14px * var(--fs))}
+.origens-tit b{font-size:calc(14px * var(--fs))}
+.origens-tit span,.origens-nota{font-size:calc(11.5px * var(--fs))}
+.origem{grid-template-columns:90px minmax(0,1fr) 2.2em 3em}

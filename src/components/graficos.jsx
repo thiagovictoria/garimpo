@@ -168,8 +168,8 @@ export function Barras({ itens, cor = "var(--bar)", preencher = false, seleciona
             style={{ opacity: apagada ? 0.4 : 1 }} onClick={() => onSelecionar && !i.soLeitura && onSelecionar(i.rotulo)}>
             <span>{i.rotulo}</span>
             <div className="tr"><i style={{ width: (i.valor / max) * 100 + "%", background: cor, opacity: i.valor ? 1 : 0.25 }} /></div>
-            <b>{pct ? fmtPct(i.valor) : i.valor}</b>
-            {pct && <small>{i.valor}</small>}
+            <b>{i.valor}</b>
+            {pct && <small>{fmtPct(i.valor)}</small>}
             {pct && <em className="hb-tip" role="tooltip"><strong>{i.valor} {i.valor === 1 ? "vaga" : "vagas"} · {fmtPct(i.valor)}</strong>do total de {total}</em>}
           </button>
         );
