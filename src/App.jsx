@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { atras, hm } from "./tempo.js";
+import { buscarColeta, resumirColeta } from "./coletas.js";
+import ColetasMenu from "./components/ColetasMenu.jsx";
 import { ABAS, CAND_COLS, ETAPA, LISTA_COLS, PLATAFORMAS, REC, SITUACOES, STATUS, foraDoFunil, juntarRepetidas, nomePlataforma, parada, sb } from "./config.js";
 import Kanban from "./components/Kanban.jsx";
 import { fLocal, fModalidade, guardar, ms } from "./format.js";
@@ -37,20 +40,6 @@ const ICONE_ABA = {
 };
 const unicos = (lista) => [...new Set(lista)].sort((a, b) => a.localeCompare(b, "pt-BR"));
 const RECARREGAR_MIN = 5; // busca dados novos sozinho a cada 5 minutos
-// "há 34 min", "há 2 h", "há 3 dias"
-const atras = (d) => {
-  const min = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 60000));
-  if (min < 60) return `há ${min} min`;
-  if (min < 1440) return `há ${Math.floor(min / 60)} h`;
-  return `há ${Math.floor(min / 1440)} dia${min >= 2880 ? "s" : ""}`;
-};
-// "17:10" (ou "28/11 17:10" se nao for hoje)
-const hm = (d) => {
-  const x = new Date(d);
-  const hoje = new Date().toDateString() === x.toDateString();
-  return x.toLocaleString("pt-BR", hoje ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-};
-
 export default function App() {
   const [sessao, setSessao] = useState(undefined); // undefined = ainda verificando
   const [todos, setItens] = useState([]);   // todas as vagas; "itens" = so as da plataforma escolhida
@@ -78,6 +67,7 @@ export default function App() {
   const [atualizadoEm, setAtualizadoEm] = useState(null);
   const [menu, setMenu] = useState(false);
   const [verColetas, setVerColetas] = useState(false);
+  const [coleta, setColeta] = useState(null);   // andamento do ciclo atual, lido do GitHub
   const [tema, setTema] = useState(() => document.documentElement.dataset.tema || "escuro");
   function trocarTema(t) {
     setTema(t);
@@ -124,6 +114,24 @@ export default function App() {
   }, []);
 
   const logado = !!sessao;
+  // andamento do ciclo (GitHub): ao entrar, a cada recarga e, com o menu aberto, a cada 30 s se estiver em andamento (2 min se nao)
+  const lerColeta = useCallback(async () => {
+    try { const c = await buscarColeta(); setColeta(c); return c; }
+    catch { setColeta((c) => (c ? { ...c, erroAtualizar: true } : c)); return null; }
+  }, []);
+  useEffect(() => { if (logado) lerColeta(); }, [logado, lerColeta, atualizadoEm]);
+  useEffect(() => {
+    if (!logado || !menu) return;
+    let vivo = true, t;
+    const volta = async () => {
+      const c = await lerColeta();
+      if (!vivo) return;
+      const andando = c && (resumirColeta(c).andamento || c.aguardandoInicio);
+      t = setTimeout(volta, andando ? 30000 : 120000);
+    };
+    t = setTimeout(volta, 30000);
+    return () => { vivo = false; clearTimeout(t); };
+  }, [logado, menu, lerColeta]);
   const uid = sessao && sessao.user.id;
   useEffect(() => { if (uid) urlFoto(uid).then(setFoto); else setFoto(null); }, [uid]);
 
@@ -276,9 +284,9 @@ export default function App() {
     : { avaliar: "Nenhuma vaga esperando avaliação.", eliminadas: "Nenhuma vaga eliminada esperando revisão.", encerradas: "Nenhuma vaga encerrada antes de você decidir.", descartadas: "Nenhuma vaga descartada." }[sit];
   const limpar = () => { setSelVisao(semSelecao()); setParadas(false); escolherPlat("todas"); };
   // situacao mostrada no pontinho do botao da conta
-  const algumaFalhou = Object.values(ultimas).some((e) => e && e.sucesso === false);
+  const algumaFalhou = coleta ? (resumirColeta(coleta).falhou + resumirColeta(coleta).nao_rodou > 0) : Object.values(ultimas).some((e) => e && e.sucesso === false);
   const situacao = carregando ? { classe: "on", texto: "Atualizando…" }
-    : algumaFalhou ? { classe: "erro", texto: "A última coleta de uma plataforma falhou" }
+    : algumaFalhou ? { classe: "erro", texto: coleta && coleta.nenhumaRodou ? "O ciclo de coleta não rodou" : "Uma plataforma falhou no último ciclo" }
     : { classe: "ok", texto: atualizadoEm ? "Dados atualizados às " + hm(atualizadoEm) : "Dados atualizados" };
   const itemAberto = aberta && todos.find((x) => x.chave_unica === aberta.chave_unica);
 
@@ -326,49 +334,8 @@ export default function App() {
                   <p>{sessao.user.email}</p>
                   <div className="menu-info">
                     <div className={"st " + situacao.classe}><i />{situacao.texto}</div>
-                    <div className="coletas-tit">Última coleta</div>
-                    {(() => {
-                      // resumo numa linha; a lista abre em "ver". O que falhou aparece sempre, logo abaixo.
-                      const lista = Object.keys(PLATAFORMAS).map((p) => {
-                        const e = ultimas[p];
-                        return { p, quando: e && (e.terminado_em || e.ciclo), st: !e ? "sem" : e.sucesso === false ? "erro" : "ok" };
-                      });
-                      const ok = lista.filter((x) => x.st === "ok").length;
-                      const ult = lista.map((x) => x.quando).filter(Boolean).sort().pop();
-                      const ruins = lista.filter((x) => x.st !== "ok");
-                      return (
-                        <>
-                          <button type="button" className={"coletas-res" + (ruins.length ? " ruim" : "")} aria-expanded={verColetas}
-                            onClick={() => setVerColetas(!verColetas)}>
-                            <span>
-                              <b>{ok} de {lista.length} coletas OK</b>
-                              <small>{ult ? `última às ${hm(ult)} · ${atras(ult)}` : "sem coletas registradas"}</small>
-                            </span>
-                            <span className="seta">{verColetas ? "ocultar ▴" : "ver ▾"}</span>
-                          </button>
-                          {!verColetas && ruins.map((x) => (
-                            <div key={x.p} className="coletas-falha">✕ {PLATAFORMAS[x.p]} {x.st === "erro" ? `falhou${x.quando ? " às " + hm(x.quando) : ""}` : "sem coleta registrada"}</div>
-                          ))}
-                        </>
-                      );
-                    })()}
-                    {verColetas && <div className="coletas">
-                      {Object.keys(PLATAFORMAS).map((p) => {
-                        const e = ultimas[p];
-                        const quando = e && (e.terminado_em || e.ciclo);
-                        const st = !e ? "sem" : e.sucesso === false ? "erro" : "ok";
-                        return (
-                          <div key={p} className={"coleta " + st}>
-                            <span className="ic" aria-hidden="true">{st === "ok"
-                              ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                              : st === "erro" ? "✕" : "–"}</span>
-                            <span className="nome">{PLATAFORMAS[p]}</span>
-                            <span className="hora">{quando ? hm(quando) : "sem coleta"}</span>
-                            <span className="rel">{st === "erro" ? "falhou" : quando ? atras(quando) : ""}</span>
-                          </div>
-                        );
-                      })}
-                    </div>}
+                    <div className="coletas-tit">Coleta de vagas</div>
+                    <ColetasMenu coleta={coleta} ultimas={ultimas} aberto={verColetas} setAberto={setVerColetas} />
                   </div>
                   <div className="tema">
                     <span>Tema</span>

@@ -1134,3 +1134,20 @@ body:has(.login){background:transparent}
 /* centro dos digitos do percentual = centro dos digitos do numero (medido nos pixels) */
 .rosca-leg small,.origem small,.hbars.pct .hb>small{position:static;top:auto;transform:translateY(calc(0.2px * var(--fs)))}
 .notas-resumo small{position:static;top:auto;transform:translateY(calc(0.25px * var(--fs)))}
+
+/* ---- Coleta de vagas: andamento do ciclo (lido do GitHub) ---- */
+.coletas-res.andamento b{color:#8cbcf5}
+.coleta.rodando{border-color:#2f5b8f}
+.coleta.rodando .ic{background:color-mix(in srgb,#3987e5 24%,transparent);color:#8cbcf5}
+.coleta.rodando .ic::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:coleta-gira 1s linear infinite}
+@keyframes coleta-gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.coleta.rodando .ic::before{animation-duration:3s}}
+.coleta.rodando .hora{color:#8cbcf5}
+.coleta.aguardando .ic{background:var(--line);color:var(--mute)}
+.coleta.aguardando .nome,.coleta.aguardando .hora{color:var(--mute)}
+.coleta.nao_rodou .ic{background:var(--alert-soft);color:var(--alert-ink)}
+.coleta.erro .rel a,.coleta.falhou .rel a,.coleta.nao_rodou .rel a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.coleta.falhou,.coleta.nao_rodou{border-color:#7a3a30}
+.coleta.falhou .ic{background:var(--alert-soft);color:var(--alert-ink)}
+.coleta.falhou .rel,.coleta.nao_rodou .rel{color:var(--alert-ink);font-weight:600}
+.coletas-nota{margin-top:2px;font-size:calc(12px * var(--fs));color:#8fa197;line-height:1.35}
