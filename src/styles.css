@@ -366,7 +366,7 @@ dialog::backdrop{background:rgba(5,8,10,.62)}
 /* kanban de candidaturas */
 .kanban{display:grid;grid-template-columns:repeat(5,minmax(min(220px,calc((100% - 48px) / 5)),1fr));gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
 .kcol{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:340px;scroll-snap-align:start;transition:background .15s,border-color .15s}
-.kcol.sobre{border-color:var(--primary);background:var(--primary-soft)}
+.kcol.alvo{border-color:var(--primary);background:var(--primary-soft)}
 .khead{display:flex;align-items:center;gap:8px;font-size:calc(14px * var(--fs));padding:4px 4px 0}
 .khead i{width:9px;height:9px;border-radius:50%}
 .khead b{margin-left:auto;font-size:calc(12px * var(--fs));font-weight:600;padding:1px 8px;border-radius:99px;background:var(--surface);color:var(--mute)}
@@ -697,7 +697,7 @@ body:has(.login){background:transparent}
 /* tema claro: colunas das Candidaturas claras, com sombra e faixa na cor da etapa no topo */
 :root[data-tema="claro"] .kcol{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}
 :root[data-tema="claro"] .kcard{background:#eef2ea;box-shadow:none}
-:root[data-tema="claro"] .kcol.sobre{background:var(--primary-soft);border-color:var(--primary)}
+:root[data-tema="claro"] .kcol.alvo{background:var(--primary-soft);border-color:var(--primary)}
 /* contagem de cada coluna: pilula na cor da etapa, numero sempre em branco (o dourado da Entrevista
    fica um tom mais escuro na pilula para o branco continuar legivel) */
 .khead b{background:var(--etapa-n,var(--etapa));color:#fff;font-weight:700;min-width:26px;text-align:center}
@@ -1168,3 +1168,7 @@ body:has(.login){background:transparent}
 .kdesisti small{color:var(--mute);font-size:calc(12px * var(--fs))}
 .motivos-lista{display:grid;gap:8px}
 .btn.motivo{justify-content:flex-start;text-align:left;padding:11px 14px}
+/* arraste do Kanban (proprio) */
+.kghost{transition:none!important;animation:none!important;position:fixed!important;left:0;top:0;z-index:60;pointer-events:none;margin:0;opacity:.95;cursor:grabbing;box-shadow:0 14px 34px rgba(0,0,0,.35);border-color:var(--primary)}
+body.arrastando-kanban,body.arrastando-kanban *{cursor:grabbing!important;user-select:none!important}
+.kcard{user-select:none}
