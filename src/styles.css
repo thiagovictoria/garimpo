@@ -1162,3 +1162,9 @@ body:has(.login){background:transparent}
 }
 @media(min-width:641px){.box.hero .possivel>span:first-child{flex:1 1 320px;min-width:0}.box.hero .possivel-acoes{flex:none;margin-left:auto}}
 @media(max-width:640px){.box.hero .possivel,.box.hero .copias,.box.hero .link-acoes{grid-column:1/-1}}
+
+/* ---- Desistencia ---- */
+.kdesisti{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+.kdesisti small{color:var(--mute);font-size:calc(12px * var(--fs))}
+.motivos-lista{display:grid;gap:8px}
+.btn.motivo{justify-content:flex-start;text-align:left;padding:11px 14px}

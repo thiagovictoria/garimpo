@@ -119,7 +119,7 @@ function ResumoCandidaturas({ itens, paradas, onParadas }) {
   const insc = itens.filter((i) => (ETAPA[i.status] ?? 0) >= 2);
   const n = insc.length, pct = (x) => (n ? Math.round((x / n) * 100) : 0);
   const avancou = insc.filter((i) => AVANCOU.includes(i.status)).length;
-  const retorno = avancou + insc.filter((i) => i.status === "reprovado").length;   // teve resposta, boa ou ruim
+  const retorno = avancou + insc.filter((i) => i.status === "reprovado" && i.encerrada_por !== "eu").length;   // teve resposta, boa ou ruim (desistencia sua nao e resposta)
   const nParadas = insc.filter((i) => parada(i)).length;
   const alternar = () => onParadas && onParadas(!paradas);
   return (

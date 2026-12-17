@@ -190,10 +190,15 @@ export default function App() {
     if (ok) { setItens((l) => l.map((x) => (x.chave_unica === it.chave_unica ? { ...x, possivel: null } : x))); avisar("Ok, não é repetida"); }
   }
 
+  // desistencia: vai para Nao avancou, marcada como sua (nao conta como resposta da empresa)
+  const desistir = (it, motivo) => mudar(it, "reprovado", { encerrada_por: "eu", motivo_saida: motivo || null });
+
   // muda a situacao (e o que mais vier em extra); silencioso = sem "Desfazer"
   async function mudar(it, novo, extra = {}, silencioso = false) {
-    const antes = { status: it.status, data_inscricao: it.data_inscricao, inscrito_por: it.inscrito_por, observacoes: it.observacoes, etapa: it.etapa };
+    const antes = { status: it.status, data_inscricao: it.data_inscricao, inscrito_por: it.inscrito_por, observacoes: it.observacoes, etapa: it.etapa, encerrada_por: it.encerrada_por ?? null, motivo_saida: it.motivo_saida ?? null };
     const patch = { ...extra, status: novo };
+    // saiu de "Nao avancou": limpa a marca de desistencia
+    if (novo !== "reprovado" && it.encerrada_por && !("encerrada_por" in extra)) { patch.encerrada_por = null; patch.motivo_saida = null; }
     // marcou "Inscrito": ja entra em "Em analise" e guarda a data da inscricao
     if (["inscrita", "em_analise"].includes(novo) && !it.data_inscricao && !("data_inscricao" in extra)) {
       patch.data_inscricao = new Date().toISOString();
@@ -450,6 +455,7 @@ export default function App() {
           it={itemAberto}
           onFechar={() => setAberta(null)}
           onSalvar={(it, status, extra) => mudar(it, status, extra, true)}
+          onDesistir={desistir}
           todos={itens}
           onJuntar={juntar}
           onNaoRepetida={naoRepetida}

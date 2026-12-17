@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { COR_REC, ETAPAS_KANBAN, NOME_ETAPA, colunaKanban } from "../config.js";
+import { COR_REC, ETAPAS_KANBAN, NOME_ETAPA, colunaKanban, desisti } from "../config.js";
 import { fLocal, ms } from "../format.js";
 import { Anel } from "./graficos.jsx";
 
@@ -49,6 +49,7 @@ export default function Kanban({ itens, onMudar, onAbrir }) {
                     title={"Possível repetida de: " + it.possivel.vaga.titulo + " · " + (it.possivel.vaga.empresa || "")}>⚠️ Possível repetida</button>
                 )}
                 {it.etapa && <p className="knota">{it.etapa}</p>}
+                {desisti(it) && <p className="kdesisti"><span className="pill">Desisti</span>{it.motivo_saida && <small>{it.motivo_saida}</small>}</p>}
               </article>
             ))}
             {!porColuna[c].length && <p className="kvazio">{arrastando ? "Solte aqui" : "Nenhuma vaga"}</p>}

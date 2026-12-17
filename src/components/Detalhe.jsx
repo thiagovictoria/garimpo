@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { COR_REC, CRIT, STATUS, escolhasStatus, linkVaga, nomePlataforma, sb, similaridade, soDia } from "../config.js";
+import { COR_REC, CRIT, STATUS, MOTIVOS_SAIDA, desisti, escolhasStatus, podeDesistir, linkVaga, nomePlataforma, sb, similaridade, soDia } from "../config.js";
 import { fData, fHora, fLocal, fModalidade, fSal } from "../format.js";
 import { Anel } from "./graficos.jsx";
 import { Globo, Recomendacao } from "./VagaLinha.jsx";
@@ -10,7 +10,7 @@ function Lista({ itens }) {
 }
 
 // Painel lateral com tudo sobre a vaga e o formulario da candidatura
-export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos = [], onJuntar, onNaoRepetida }) {
+export default function Detalhe({ it, onFechar, onSalvar, onDesistir, onLink, aviso, todos = [], onJuntar, onNaoRepetida }) {
   const dlg = useRef(null);
   const v = it.vaga;
   const [descricao, setDescricao] = useState("Carregando…");
@@ -29,6 +29,7 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
   const [verOriginal, setVerOriginal] = useState(false);
   // "É repetida?": escolher a vaga original entre as parecidas (ou buscando pelo nome)
   const [repAberto, setRepAberto] = useState(false);
+  const [desAberto, setDesAberto] = useState(false);
   const [repBusca, setRepBusca] = useState("");
   const parecidas = repAberto
     ? todos.filter((x) => x.chave_unica !== it.chave_unica)
@@ -94,7 +95,7 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
   // so rola a lista de vagas parecidas, por dentro da caixa; em qualquer outro ponto nada se mexe
   // (nem a pagina, nem o detalhe, nem o "arrasto" do Safari com o teclado aberto).
   useEffect(() => {
-    if (!editLink && !repAberto) return;
+    if (!editLink && !repAberto && !desAberto) return;
     let y0 = 0;
     const inicio = (e) => { y0 = e.touches[0].clientY; };
     const mover = (e) => {
@@ -109,11 +110,11 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
     document.addEventListener("touchstart", inicio, { passive: true });
     document.addEventListener("touchmove", mover, { passive: false });
     return () => { document.removeEventListener("touchstart", inicio); document.removeEventListener("touchmove", mover); };
-  }, [editLink, repAberto]);
+  }, [editLink, repAberto, desAberto]);
 
   return (
-    <dialog ref={dlg} aria-labelledby="dTitle" onClose={onFechar} className={editLink || repAberto ? "travado" : undefined}
-      onCancel={(e) => { if (editLink || repAberto) { e.preventDefault(); setEditLink(false); fecharRep(); } }}
+    <dialog ref={dlg} aria-labelledby="dTitle" onClose={onFechar} className={editLink || repAberto || desAberto ? "travado" : undefined}
+      onCancel={(e) => { if (editLink || repAberto || desAberto) { e.preventDefault(); setEditLink(false); setDesAberto(false); fecharRep(); } }}
       onClick={(e) => e.target === dlg.current && dlg.current.close()}>
       <div className="dh">
         <h2 id="dTitle">{v.titulo}</h2>
@@ -137,6 +138,9 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
               )}
               {(
                 <button type="button" className="btn sm h-roxo" onClick={() => setRepAberto(true)} title="Já viu essa vaga em outra plataforma? Junte as duas para não contar em dobro">Juntar repetida</button>
+              )}
+              {podeDesistir(it) && (
+                <button type="button" className="btn sm h-vermelho" onClick={() => setDesAberto(true)} title="Você se candidatou e decidiu sair do processo: vai para Não avançou, sem contar como resposta da empresa">Desisti</button>
               )}
               {it.link_correto && (
                 <span className="link-tag" title={it.link_corrigido_em ? "Corrigido em " + fData(it.link_corrigido_em) : undefined}>link corrigido por você</span>
@@ -185,6 +189,22 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
                       </div>
                     ))}
                   </div>
+                </div>
+              </div>
+            )}
+            {desAberto && (
+              <div className="sobre" onClick={(e) => e.target === e.currentTarget && setDesAberto(false)}>
+                <div className="sobre-caixa estreita" role="dialog" aria-label="Desisti">
+                  <div className="sobre-topo">
+                    <div><h3>Desisti desta vaga</h3><p>Por quê? A vaga vai para Não avançou e não conta como resposta da empresa.</p></div>
+                    <button type="button" className="sobre-x" aria-label="Fechar" onClick={() => setDesAberto(false)}>✕</button>
+                  </div>
+                  <div className="motivos-lista">
+                    {MOTIVOS_SAIDA.map((m) => (
+                      <button key={m} type="button" className="btn motivo" onClick={async () => { setDesAberto(false); const ok = await onDesistir(it, m); if (ok) carregarHistorico(); }}>{m}</button>
+                    ))}
+                  </div>
+                  <div className="sobre-botoes"><button className="btn sm" type="button" onClick={() => setDesAberto(false)}>Cancelar</button></div>
                 </div>
               </div>
             )}
@@ -247,6 +267,7 @@ export default function Detalhe({ it, onFechar, onSalvar, onLink, aviso, todos =
             <div className="full">
               <button className="btn pri calmo" type="submit" disabled={salvando}>{salvando ? "Salvando…" : "Salvar"}</button>
             </div>
+            {desisti(it) && <p className="full foot">Você desistiu desta candidatura{it.motivo_saida ? ": " + it.motivo_saida : ""}. Ela conta como inscrição, mas não como resposta da empresa.</p>}
           </form>
         </section>
 

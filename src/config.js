@@ -61,7 +61,7 @@ export const CRIT = {
 };
 
 export const CAND_COLS = "chave_unica,status,etapa,inscrito_por,data_inscricao,observacoes,atualizado_em,link_correto,link_corrigido_em," +
-  "repetida_de,repetida_origem,possivel_repetida_de";
+  "repetida_de,repetida_origem,possivel_repetida_de,encerrada_por,motivo_saida";
 
 // ---------- vagas repetidas entre plataformas ----------
 const semAcento = (t) => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -122,3 +122,9 @@ export const ABAS = {
   vagas: (it) => it.status === "nova" || it.status === "descartada",
   candidaturas: (it) => GRUPOS_CAND.includes(it.status),
 };
+
+// Desistencia: voce se candidatou e saiu do processo (status continua "reprovado"; encerrada_por = "eu")
+export const MOTIVOS_SAIDA = ["Teste fora do perfil", "Salário abaixo do esperado", "Local ou modelo de trabalho", "Vaga diferente do anunciado", "Empresa ou processo ruim", "Aceitei outra proposta", "Perdi o interesse"];
+export const desisti = (it) => it.status === "reprovado" && it.encerrada_por === "eu";
+// so enquanto a candidatura esta "Em analise" (em teste ou entrevista voce ainda esta no processo)
+export const podeDesistir = (it) => colunaKanban(it.status) === "em_analise";
