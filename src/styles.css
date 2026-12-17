@@ -1151,3 +1151,14 @@ body:has(.login){background:transparent}
 .coleta.falhou .ic{background:var(--alert-soft);color:var(--alert-ink)}
 .coleta.falhou .rel,.coleta.nao_rodou .rel{color:var(--alert-ink);font-weight:600}
 .coletas-nota{margin-top:2px;font-size:calc(12px * var(--fs));color:#8fa197;line-height:1.35}
+
+/* detalhe da vaga em tela larga: nota ao lado do conteudo (antes o bloco "possivel repetida" empurrava tudo para baixo da nota) */
+@media(min-width:641px){
+  .box.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 24px;align-items:start}
+  .box.hero>.ring{grid-row:1/4;align-self:center}
+  .box.hero>div:not(.ring){display:contents}
+  .box.hero>div:not(.ring)>*{grid-column:2;min-width:0}
+  .box.hero>div:not(.ring)>.possivel,.box.hero>div:not(.ring)>.sobre{grid-column:1/-1}
+}
+@media(min-width:641px){.box.hero .possivel>span:first-child{flex:1 1 320px;min-width:0}.box.hero .possivel-acoes{flex:none;margin-left:auto}}
+@media(max-width:640px){.box.hero .possivel,.box.hero .copias,.box.hero .link-acoes{grid-column:1/-1}}
