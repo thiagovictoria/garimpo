@@ -1173,9 +1173,6 @@ body:has(.login){background:transparent}
 body.arrastando-kanban,body.arrastando-kanban *{cursor:grabbing!important;user-select:none!important}
 .kcard{user-select:none}
 
-.juntadas{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);grid-column:1/-1}
-.box.hero>div:not(.ring)>.juntadas{grid-column:1/-1}
-.juntadas h4{margin:0 0 2px;font-size:calc(14px * var(--fs))}
-.juntadas .rep-item span{display:grid;gap:2px;min-width:0}
-.juntadas .rep-item small{color:var(--mute)}
-.juntadas .link{color:var(--primary-text);font-weight:600;text-decoration:none}
+.n-rep{margin-left:6px;font-size:.8em;line-height:1;padding:2px 6px;border-radius:99px;background:var(--line);color:inherit}
+.abas-rep{display:flex;gap:8px;margin:2px 0 8px}
+.abas-rep .btn.on{border-color:var(--primary-text);color:var(--primary-text);font-weight:600}

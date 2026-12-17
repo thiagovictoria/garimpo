@@ -31,6 +31,7 @@ export default function Detalhe({ it, onFechar, onSalvar, onDesistir, onLink, av
   const [repAberto, setRepAberto] = useState(false);
   const [desAberto, setDesAberto] = useState(false);
   const [repBusca, setRepBusca] = useState("");
+  const [repAba, setRepAba] = useState("juntar");
   const parecidas = repAberto
     ? todos.filter((x) => x.chave_unica !== it.chave_unica)
         .map((x) => ({ x, s: similaridade(v.titulo, x.vaga.titulo) }))
@@ -137,7 +138,7 @@ export default function Detalhe({ it, onFechar, onSalvar, onDesistir, onLink, av
                 <button type="button" className="btn sm h-ouro" onClick={abrirEdicao} title="O link não abre a vaga certa? Cole o endereço correto">Corrigir link</button>
               )}
               {(
-                <button type="button" className="btn sm h-roxo" onClick={() => setRepAberto(true)} title="Já viu essa vaga em outra plataforma? Junte as duas para não contar em dobro">Juntar repetida</button>
+                <button type="button" className="btn sm h-roxo" onClick={() => { setRepAba(it.copias?.length ? "juntadas" : "juntar"); setRepAberto(true); }} title="Vagas repetidas: junte as que são a mesma vaga em outra plataforma, ou separe as já juntadas">Repetidas{it.copias?.length > 0 && <span className="n-rep">{it.copias.length}</span>}</button>
               )}
               {podeDesistir(it) && (
                 <button type="button" className="btn sm h-vermelho" onClick={() => setDesAberto(true)} title="Você se candidatou e decidiu sair do processo: vai para Não avançou, sem contar como resposta da empresa">Desisti</button>
@@ -154,19 +155,6 @@ export default function Detalhe({ it, onFechar, onSalvar, onDesistir, onLink, av
                 {verOriginal && <a className="link-orig" href={v.link} target="_blank" rel="noopener noreferrer">{v.link || "sem link"}</a>}
               </p>
             )}
-            {it.copias?.length > 0 && (
-              <div className="juntadas">
-                <h4>Repetidas juntadas a esta ({it.copias.length})</h4>
-                <p className="link-dica">Não aparecem nas listas nem nas contas. Separe se juntou por engano.</p>
-                {it.copias.map((c) => (
-                  <div className="rep-item" key={c.chave_unica}>
-                    <span><b>{c.vaga.titulo}</b>
-                      <small>{c.vaga.empresa} · <a className="link" href={linkVaga(c)} target="_blank" rel="noopener noreferrer">{nomePlataforma(c.vaga)} ↗</a> · {STATUS[c.status] || c.status}{c.repetida_origem === "auto" ? " · juntada pelo robô" : ""}</small></span>
-                    <button type="button" className="btn sm" onClick={() => onSeparar(c)}>Separar</button>
-                  </div>
-                ))}
-              </div>
-            )}
             {it.possivel && (
               <div className="possivel">
                 <span>⚠️ <b>Possível repetida</b> de: {it.possivel.vaga.titulo} · {it.possivel.vaga.empresa} ({nomePlataforma(it.possivel.vaga)}, {STATUS[it.possivel.status] || it.possivel.status})</span>
@@ -178,21 +166,39 @@ export default function Detalhe({ it, onFechar, onSalvar, onDesistir, onLink, av
             )}
             {repAberto && (
               <div className="sobre" onClick={(e) => e.target === e.currentTarget && fecharRep()}>
-                <div className="sobre-caixa" role="dialog" aria-label="Juntar repetida">
+                <div className="sobre-caixa" role="dialog" aria-label="Vagas repetidas">
                   <div className="sobre-topo">
-                    <div><h3>Juntar repetida</h3><p>Qual vaga é repetida desta? Esta aqui continua; a que você escolher some das listas e das contas.</p></div>
+                    <div><h3>Vagas repetidas</h3></div>
                     <button type="button" className="sobre-x" aria-label="Fechar" onClick={fecharRep}>✕</button>
                   </div>
-                  <input type="search" autoFocus value={repBusca} onChange={(e) => setRepBusca(e.target.value)} placeholder="Buscar por título ou empresa" aria-label="Buscar vaga repetida" />
-                  <div className="sobre-lista">
-                    {parecidas.length === 0 && <p className="link-dica">Nenhuma vaga parecida. Busque pelo nome.</p>}
-                    {parecidas.map((x) => (
-                      <div className="rep-item" key={x.chave_unica}>
-                        <span><b>{x.vaga.titulo}</b><small>{x.vaga.empresa} · {nomePlataforma(x.vaga)} · {STATUS[x.status] || x.status}{(ETAPA[x.status] || 0) > (ETAPA[it.status] || 0) ? " · está mais adiantada que esta" : ""}</small></span>
-                        <button type="button" className="btn sm h-roxo" onClick={() => onJuntar(it, x)}>Juntar</button>
-                      </div>
-                    ))}
+                  <div className="abas-rep" role="tablist">
+                    <button type="button" role="tab" aria-selected={repAba === "juntar"} className={"btn sm" + (repAba === "juntar" ? " on" : "")} onClick={() => setRepAba("juntar")}>Juntar outra</button>
+                    <button type="button" role="tab" aria-selected={repAba === "juntadas"} className={"btn sm" + (repAba === "juntadas" ? " on" : "")} onClick={() => setRepAba("juntadas")}>Já juntadas{it.copias?.length > 0 && <span className="n-rep">{it.copias.length}</span>}</button>
                   </div>
+                  {repAba === "juntar" && (<>
+                    <input type="search" autoFocus value={repBusca} onChange={(e) => setRepBusca(e.target.value)} placeholder="Buscar por título ou empresa" aria-label="Buscar vaga repetida" />
+                    <div className="sobre-lista">
+                      {parecidas.length === 0 && <p className="link-dica">Nenhuma vaga parecida. Busque pelo nome.</p>}
+                      {parecidas.map((x) => (
+                        <div className="rep-item" key={x.chave_unica}>
+                          <span><b>{x.vaga.titulo}</b><small>{x.vaga.empresa} · {nomePlataforma(x.vaga)} · {STATUS[x.status] || x.status}{(ETAPA[x.status] || 0) > (ETAPA[it.status] || 0) ? " · está mais adiantada que esta" : ""}</small></span>
+                          <button type="button" className="btn sm h-roxo" onClick={async () => { const ok = await onJuntar(it, x); if (ok) fecharRep(); }}>Juntar</button>
+                        </div>
+                      ))}
+                    </div>
+                  </>)}
+                  {repAba === "juntadas" && (
+                    <div className="sobre-lista">
+                      {!(it.copias?.length) && <p className="link-dica">Nenhuma repetida juntada.</p>}
+                      {(it.copias || []).map((c) => (
+                        <div className="rep-item" key={c.chave_unica}>
+                          <span><b>{c.vaga.titulo}</b>
+                            <small>{c.vaga.empresa} · <a className="link" href={linkVaga(c)} target="_blank" rel="noopener noreferrer">{nomePlataforma(c.vaga)} ↗</a> · {STATUS[c.status] || c.status}{c.repetida_origem === "auto" ? " · pelo robô" : ""}</small></span>
+                          <button type="button" className="btn sm" onClick={() => onSeparar(c)}>Separar</button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
