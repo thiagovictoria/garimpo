@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { COR_REC, CRIT, STATUS, MOTIVOS_SAIDA, desisti, escolhasStatus, podeDesistir, linkVaga, nomePlataforma, sb, similaridade, soDia } from "../config.js";
+import { COR_REC, CRIT, ETAPA, STATUS, MOTIVOS_SAIDA, desisti, escolhasStatus, podeDesistir, linkVaga, nomePlataforma, sb, similaridade, soDia } from "../config.js";
 import { fData, fHora, fLocal, fModalidade, fSal } from "../format.js";
 import { Anel } from "./graficos.jsx";
 import { Globo, Recomendacao } from "./VagaLinha.jsx";
@@ -10,7 +10,7 @@ function Lista({ itens }) {
 }
 
 // Painel lateral com tudo sobre a vaga e o formulario da candidatura
-export default function Detalhe({ it, onFechar, onSalvar, onDesistir, onLink, aviso, todos = [], onJuntar, onNaoRepetida }) {
+export default function Detalhe({ it, onFechar, onSalvar, onDesistir, onLink, aviso, todos = [], onJuntar, onSeparar, onNaoRepetida }) {
   const dlg = useRef(null);
   const v = it.vaga;
   const [descricao, setDescricao] = useState("Carregando…");
@@ -155,13 +155,17 @@ export default function Detalhe({ it, onFechar, onSalvar, onDesistir, onLink, av
               </p>
             )}
             {it.copias?.length > 0 && (
-              <p className="copias">Também em:{" "}
-                {it.copias.map((c, i) => (
-                  <span key={c.chave_unica}>{i > 0 && " · "}
-                    <a className="link" href={linkVaga(c)} target="_blank" rel="noopener noreferrer">{nomePlataforma(c.vaga)} ↗</a>
-                  </span>
+              <div className="juntadas">
+                <h4>Repetidas juntadas a esta ({it.copias.length})</h4>
+                <p className="link-dica">Não aparecem nas listas nem nas contas. Separe se juntou por engano.</p>
+                {it.copias.map((c) => (
+                  <div className="rep-item" key={c.chave_unica}>
+                    <span><b>{c.vaga.titulo}</b>
+                      <small>{c.vaga.empresa} · <a className="link" href={linkVaga(c)} target="_blank" rel="noopener noreferrer">{nomePlataforma(c.vaga)} ↗</a> · {STATUS[c.status] || c.status}{c.repetida_origem === "auto" ? " · juntada pelo robô" : ""}</small></span>
+                    <button type="button" className="btn sm" onClick={() => onSeparar(c)}>Separar</button>
+                  </div>
                 ))}
-              </p>
+              </div>
             )}
             {it.possivel && (
               <div className="possivel">
@@ -176,15 +180,15 @@ export default function Detalhe({ it, onFechar, onSalvar, onDesistir, onLink, av
               <div className="sobre" onClick={(e) => e.target === e.currentTarget && fecharRep()}>
                 <div className="sobre-caixa" role="dialog" aria-label="Juntar repetida">
                   <div className="sobre-topo">
-                    <div><h3>Juntar repetida</h3><p>Qual é a vaga original? A cópia some das listas e das contas.</p></div>
+                    <div><h3>Juntar repetida</h3><p>Qual vaga é repetida desta? Esta aqui continua; a que você escolher some das listas e das contas.</p></div>
                     <button type="button" className="sobre-x" aria-label="Fechar" onClick={fecharRep}>✕</button>
                   </div>
-                  <input type="search" autoFocus value={repBusca} onChange={(e) => setRepBusca(e.target.value)} placeholder="Buscar por título ou empresa" aria-label="Buscar vaga original" />
+                  <input type="search" autoFocus value={repBusca} onChange={(e) => setRepBusca(e.target.value)} placeholder="Buscar por título ou empresa" aria-label="Buscar vaga repetida" />
                   <div className="sobre-lista">
                     {parecidas.length === 0 && <p className="link-dica">Nenhuma vaga parecida. Busque pelo nome.</p>}
                     {parecidas.map((x) => (
                       <div className="rep-item" key={x.chave_unica}>
-                        <span><b>{x.vaga.titulo}</b><small>{x.vaga.empresa} · {nomePlataforma(x.vaga)} · {STATUS[x.status] || x.status}</small></span>
+                        <span><b>{x.vaga.titulo}</b><small>{x.vaga.empresa} · {nomePlataforma(x.vaga)} · {STATUS[x.status] || x.status}{(ETAPA[x.status] || 0) > (ETAPA[it.status] || 0) ? " · está mais adiantada que esta" : ""}</small></span>
                         <button type="button" className="btn sm h-roxo" onClick={() => onJuntar(it, x)}>Juntar</button>
                       </div>
                     ))}

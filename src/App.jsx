@@ -172,16 +172,35 @@ export default function App() {
     return data[0];
   }
 
-  // junta duas vagas repetidas: a mais adiantada no processo fica como original
+  // junta duas vagas repetidas: a vaga que voce esta vendo (it) e a principal e fica;
+  // a escolhida (outra) vira copia e some das listas e das contas
   async function juntar(it, outra) {
-    const [orig, copia] = (ETAPA[it.status] || 0) > (ETAPA[outra.status] || 0) ? [it, outra] : [outra, it];
+    const orig = it, copia = outra;
+    const filhas = (copia.copias || []).map((c) => c.chave_unica);
+    const antes = { copiaPossivel: copia.possivel_repetida_de ?? null, origPossivel: orig.possivel_repetida_de ?? null };
     const a = await sb.from("garimpo_candidaturas").update({ repetida_de: orig.chave_unica, repetida_origem: "manual", possivel_repetida_de: null })
       .eq("chave_unica", copia.chave_unica).select("chave_unica");
     if (a.error || !a.data?.length) { avisar("Não foi possível juntar" + (a.error ? ": " + a.error.message : "")); return false; }
     await sb.from("garimpo_candidaturas").update({ repetida_de: orig.chave_unica }).eq("repetida_de", copia.chave_unica);
     await sb.from("garimpo_candidaturas").update({ possivel_repetida_de: null }).eq("chave_unica", orig.chave_unica);
-    setAberta(null);
-    avisar("Vagas juntadas: conta uma vez só (" + orig.vaga.titulo + ")");
+    // quem apontava para a copia agora aponta para a principal (filhas); o Desfazer devolve tudo
+    if (filhas.length) await sb.from("garimpo_candidaturas").update({ repetida_de: orig.chave_unica }).in("chave_unica", filhas);
+    avisar("Juntada: “" + copia.vaga.titulo + "” (" + nomePlataforma(copia.vaga) + ") agora está dentro desta vaga", async () => {
+      await sb.from("garimpo_candidaturas").update({ repetida_de: null, repetida_origem: null, possivel_repetida_de: antes.copiaPossivel }).eq("chave_unica", copia.chave_unica);
+      if (filhas.length) await sb.from("garimpo_candidaturas").update({ repetida_de: copia.chave_unica }).in("chave_unica", filhas);
+      await sb.from("garimpo_candidaturas").update({ possivel_repetida_de: antes.origPossivel }).eq("chave_unica", orig.chave_unica);
+      await carregar();
+      avisar("Junção desfeita");
+    });
+    await carregar();
+    return true;
+  }
+  // separa uma copia da vaga principal: volta para as listas com a situacao dela
+  async function separar(copia) {
+    const r = await sb.from("garimpo_candidaturas").update({ repetida_de: null, repetida_origem: "desfeita", possivel_repetida_de: "-" })
+      .eq("chave_unica", copia.chave_unica).select("chave_unica");
+    if (r.error || !r.data?.length) { avisar("Não foi possível separar" + (r.error ? ": " + r.error.message : "")); return false; }
+    avisar("Vaga separada: voltou para as listas (" + copia.vaga.titulo + ")");
     await carregar();
     return true;
   }
@@ -458,6 +477,7 @@ export default function App() {
           onDesistir={desistir}
           todos={itens}
           onJuntar={juntar}
+          onSeparar={separar}
           onNaoRepetida={naoRepetida}
           onLink={async (it, link) => {
             const ok = await gravar(it.chave_unica, { link_correto: link, link_corrigido_em: link ? new Date().toISOString() : null });
