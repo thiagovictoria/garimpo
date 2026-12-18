@@ -152,7 +152,7 @@ function ResumoCandidaturas({ itens, paradas, onParadas }) {
 
 // Os numeros do topo: Visao geral (ja filtrados pelo periodo) e Candidaturas; a aba Vagas nao tem
 export default function Resumo({ itens, aba = "visao", paradas, onParadas, periodo = "7", tempo = null }) {
-  if (aba === "vagas") return null;   // os botoes de situacao da aba ja mostram as contagens
+  if (aba === "vagas" || aba === "estudo") return null;   // os botoes de situacao da aba ja mostram as contagens
   if (aba === "candidaturas") return <ResumoCandidaturas itens={itens} paradas={paradas} onParadas={onParadas} />;
   const paraAvaliar = itens.filter(SITUACOES.avaliar.f);
   // Desconsideradas = encerradas + descartadas por voce (eliminadas pela maquina ficam fora de todas as contas)

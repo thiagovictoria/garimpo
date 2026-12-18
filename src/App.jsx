@@ -11,6 +11,7 @@ import VagaLinha from "./components/VagaLinha.jsx";
 import Detalhe from "./components/Detalhe.jsx";
 import Aviso from "./components/Aviso.jsx";
 import VisaoGeral from "./components/VisaoGeral.jsx";
+import Estudo from "./components/Estudo.jsx";
 import Logo from "./components/Logo.jsx";
 import { enviarFoto, urlFoto } from "./foto.js";
 import { anosDasVagas, aplicarSelecao, montarPeriodo, noPeriodo, predicadoSel, semSelecao } from "./periodo.js";
@@ -31,12 +32,13 @@ const ICONES = {
   foto: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
   sair: <><path d="M15 4h4v16h-4" /><path d="M10 8l-4 4 4 4" /><path d="M6 12h10" /></>,
 };
-const ROTULO_ABAS = [["visao", "Visão geral"], ["vagas", "Vagas"], ["candidaturas", "Candidaturas"]];
+const ROTULO_ABAS = [["visao", "Visão geral"], ["vagas", "Vagas"], ["candidaturas", "Candidaturas"], ["estudo", "Estudo"]];
 // icones das abas: aparecem so no celular, onde as abas viram a barra de baixo
 const ICONE_ABA = {
   visao: <path d="M4 13h4v7H4zM10 4h4v16h-4zM16 9h4v11h-4z" />,
   vagas: <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" />,
   candidaturas: <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" />,
+  estudo: <path d="M4 6l8-3 8 3-8 3zM7 10.5V15c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5" />,
 };
 const unicos = (lista) => [...new Set(lista)].sort((a, b) => a.localeCompare(b, "pt-BR"));
 const RECARREGAR_MIN = 5; // busca dados novos sozinho a cada 5 minutos
@@ -398,7 +400,7 @@ export default function App() {
       )}
 
       <main className="wrap" onClick={() => menu && setMenu(false)}>
-        {aba === "visao" ? (
+        {aba === "estudo" ? <Estudo onEnviado={carregar} avisar={avisar} /> : aba === "visao" ? (
           erro ? <p className="empty" style={{ marginTop: 16 }}>Erro ao carregar: {erro}</p>
           : <VisaoGeral itens={itensPeriodo} periodo={periodo} todasOrigens={todasNoPeriodo}
             plat={plat} onPlat={escolherPlat}
